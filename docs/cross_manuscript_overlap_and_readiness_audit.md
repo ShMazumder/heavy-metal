@@ -1,7 +1,7 @@
 # 📋 Cross-Manuscript Overlap & Submission-Readiness Audit
 
 **Date:** 2026-11-22  
-**Governing Plan:** [`docs/plan_updated.md`](file:///Users/rohansmac/Documents/projects/heavy-metal/docs/plan_updated.md) (Option A: Review First with Parallel Preparation)  
+**Governing Plan:** [`docs/plan_updated.md`](plan_updated.md) (Option A: Review First with Parallel Preparation)  
 **Ethical Framework:** Committee on Publication Ethics (COPE) Guidelines on Redundant Publication and Related Submissions  
 
 ---
@@ -101,7 +101,7 @@ To prevent denominator confusion across manuscripts, spatial coverage statistics
 - **Target Journal:** Nature *Scientific Data* (Gold OA, standard APC US$2,690) or *Data in Brief* ($0 APC).
 - **Technical Integrity:**
   - Exported all 8 tables to Apache Parquet (`data/processed/*.parquet`).
-  - Reconciled station register denominators: 426 total rows (220 coordinate-resolved centroids, 206 descriptive entries); 220 reach join records.
+  - Reconciled station register denominators: 222 normalized physical sites via `Station_UID` (85 georeferenced stations across 58 unique coordinates, 137 descriptive gazetteer entries); 85 UTM 45N reach join records.
   - Zenodo deposit package updated to 7.7 MB.
 - **Submission Prerequisite:**
   1. Resolve APC: Apply for institutional Read & Publish waiver for *Scientific Data*, or pivot to *Data in Brief*.

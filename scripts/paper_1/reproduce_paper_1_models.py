@@ -21,6 +21,7 @@ Performs:
 
 import os
 import sys
+import sqlite3
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
@@ -156,9 +157,10 @@ for metal_name, m_info in METALS.items():
     })
 
 df_bench = pd.DataFrame(benchmark_records)
+df_bench.to_csv(f"{OUT_DIR_V}/reproduced_ml_benchmark.csv", index=False)
 df_spatial_val = pd.DataFrame(spatial_val_records)
 df_spatial_val.to_csv(f"{OUT_DIR_V}/spatial_transferability_validation.csv", index=False)
-print("Saved spatial_transferability_validation.csv")
+print("Saved reproduced_ml_benchmark.csv and spatial_transferability_validation.csv")
 
 # -----------------------------------------------------------------------------
 # 3. FEATURE ABLATION STUDY
@@ -214,8 +216,19 @@ print("Saved feature_ablation_study.csv")
 # -----------------------------------------------------------------------------
 print("\n--- Running 6-Metal Uncertainty Propagation across 55,668 Reaches ---")
 
-reach_df = pd.read_csv(f"{OUT_DIR_VII}/national_river_reach_predictions_risk.csv")
-print(f"Loaded {len(reach_df)} HydroRIVERS reach segments.")
+reach_risk_path = f"{OUT_DIR_VII}/national_river_reach_predictions_risk.csv"
+if os.path.exists(reach_risk_path):
+    reach_df = pd.read_csv(reach_risk_path)
+    print(f"Loaded {len(reach_df)} HydroRIVERS reach segments.")
+else:
+    gpkg_conn = sqlite3.connect('data/raw/hydrorivers_bangladesh.gpkg')
+    reach_df = pd.read_sql_query(
+        'SELECT HYRIV_ID, NEXT_DOWN, MAIN_RIV, LENGTH_KM, UPLAND_SKM, DIS_AV_CMS, ORD_STRA '
+        'FROM hydrorivers_bangladesh',
+        gpkg_conn
+    )
+    gpkg_conn.close()
+    print(f"Loaded {len(reach_df)} HydroRIVERS reach segments directly from raw GeoPackage.")
 
 # Train champion models and bootstrap ensemble for each metal
 uncertainty_summary = []

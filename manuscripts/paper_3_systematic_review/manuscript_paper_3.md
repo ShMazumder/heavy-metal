@@ -51,7 +51,7 @@ Crucially, five foundational questions remain unanswered:
 4. **RQ4 (Structural Sensitivity of Risk Indices):** How robust are multi-metal composite indices ($\mathrm{HPI}$ and Hakanson $RI$)? Are reported values reflecting true environmental risk, or are they constrained by quadratic inverse weighting ($1/S_i^2$) and continental crust baseline choices?
 5. **RQ5 (Evidence Readiness and National Surveillance Blueprint):** What technical standards, QA/QC criteria, statutory realignments (under ECR 2023 Schedule 2), and spatial priorities are necessary to establish an institutionalized national river monitoring program?
 
-To resolve these questions, this study provides the first comprehensive PRISMA 2020- and ROSES-compliant systematic review and critical evidence map of heavy metal contamination in Bangladesh river systems (2010–2024). We audit 28 peer-reviewed field investigations (557 validated assays across 12 river systems) across eight CEE methodological domains, proving the mechanics of index distortion, mapping national surveillance blind spots across 2,224 reaches, and establishing an evidence-readiness framework for future deltaic water governance.
+To resolve these questions, this study provides the first comprehensive PRISMA 2020- and ROSES-compliant systematic review and critical evidence map of heavy metal contamination in Bangladesh river systems (2010–2025). We audit 28 peer-reviewed field investigations (557 validated assays across 12 river systems) across eight CEE methodological domains, proving the mechanics of index distortion, mapping national surveillance blind spots across 2,224 reaches, and establishing an evidence-readiness framework for future deltaic water governance.
 
 ---
 
@@ -81,7 +81,7 @@ Initial bibliographic queries identified 1,420 records (Figure 1). Following ded
 
 ### 2.3 Eight-Domain Critical Methodological Appraisal Framework
 Each study was independently appraised across eight methodological domains adapted from CEE guidelines (CEE, 2018):
-1. **Sampling Design:** High ($\ge 30$ distinct sampling locations or reach replication); Moderate ($10\text{--}29$ locations); Low ($<10$ locations).
+1. **Sampling Design:** High ($\ge 10$ distinct physical sampling stations); Moderate ($5\text{--}9$ physical stations); Low ($<5$ physical stations).
 2. **Temporal Resolution:** High (longitudinal multi-season or multi-year monitoring spanning dry, pre-monsoon, and wet periods); Moderate (two seasons); Low (single cross-sectional grab survey).
 3. **Geographical Provenance:** High (explicit decimal/DMS GPS coordinates); Moderate (digitized from high-resolution site maps); Low (descriptive gazetteer names only).
 4. **Sample Handling:** High (water filtered through 0.45 $\mu\text{m}$ membranes and acidified; sediment sieved through 63 $\mu\text{m}$ or 2 mm mesh and dry-weight standardized); Moderate (unspecified or non-standard).
@@ -156,11 +156,11 @@ The critical appraisal matrix reveals widespread methodological weaknesses acros
 ### Table 2: 8-Domain Quality Appraisal Summary Across 28 Investigations
 | Methodological Domain | High / Robust (%) | Moderate / Partial (%) | Low / Deficient (%) | Primary Deficit Identified |
 |---|---|---|---|---|
-| **Sampling Design** | 28.6% ($n=8$) | 42.9% ($n=12$) | 28.6% ($n=8$) | Insufficient spatial reach replication |
+| **Sampling Design** | **46.4%** ($n=13$) | 21.4% ($n=6$) | 32.1% ($n=9$) | Insufficient spatial reach replication |
 | **Temporal Resolution** | 25.0% ($n=7$) | 28.6% ($n=8$) | **46.4%** ($n=13$) | Cross-sectional single-grab sampling |
 | **Spatial Provenance** | 42.9% ($n=12$) | 17.9% ($n=5$) | **39.3%** ($n=11$) | Omission of verifiable GPS coordinates |
-| **Sample Handling** | **71.4%** ($n=20$) | 28.6% ($n=8$) | 0.0% ($n=0$) | Incomplete 0.45 $\mu\text{m}$ filtration reporting |
-| **Analytical Instrumentation** | 42.9% ($n=12$) | 25.0% ($n=7$) | 32.1% ($n=9$) | Deployment of low-sensitivity Flame-AAS |
+| **Sample Handling** | **82.1%** ($n=23$) | 0.0% ($n=0$) | 17.9% ($n=5$) | Incomplete 0.45 $\mu\text{m}$ filtration reporting |
+| **Analytical Instrumentation** | 42.9% ($n=12$) | 39.3% ($n=11$) | 17.9% ($n=5$) | Deployment of low-sensitivity Flame-AAS |
 | **Analytical QA/QC** | 35.7% ($n=10$) | 28.6% ($n=8$) | **35.7%** ($n=10$) | Total absence of CRM validation |
 | **LOD / Non-Detects** | 32.1% ($n=9$) | 21.4% ($n=6$) | **46.4%** ($n=13$) | Censored non-detect handling omitted |
 | **Granular Reporting** | **71.4%** ($n=20$) | 28.6% ($n=8$) | 0.0% ($n=0$) | Reporting only aggregated basin means |
@@ -184,7 +184,7 @@ Analytical instrumentation exerts an overwhelming influence on reported surface 
 
 Reported medians under Flame-AAS are systematically inflated by **2.0$\times$ to 6.7$\times$** over High-Sensitivity GF-AAS/ICP-MS benchmarks ($p < 0.01$). This inflation is a direct artifact of instrumental detection limit truncation. Flame-AAS operational limits ($0.010\text{--}0.050\text{ mg/L}$) lie above baseline ambient concentrations; censoring non-detects artificially discards the true left tail of the distribution, dramatically elevating reported averages.
 
-Additionally, only **58.7% of surface water assays** verified 0.45 $\mu\text{m}$ membrane filtration. In sediment-rich deltaic waters, digesting unfiltered samples dissolves suspended particulate minerals, reporting geogenic lattice metals as bioactive toxic ions. Restricting analysis strictly to confirmed filtered dissolved assays ($k=10$) demonstrates that true dissolved Lead median is **0.0250 mg/L** (84.0% WHO exceedance), confirming that while dissolved contamination is genuinely severe, unfiltered Flame-AAS reports exaggerate values by over fourfold.
+Additionally, only **58.7% of surface water assays** verified 0.45 $\mu\text{m}$ membrane filtration (while 82.1% of studies across both matrices met standardized handling). In sediment-rich deltaic waters, digesting unfiltered samples dissolves suspended particulate minerals, reporting geogenic lattice metals as bioactive toxic ions. Restricting analysis strictly to confirmed filtered dissolved assays ($k=10$) demonstrates that true dissolved Lead median is **0.0250 mg/L** (84.0% WHO exceedance), confirming that while dissolved contamination is genuinely severe, unfiltered Flame-AAS reports exaggerate values by over fourfold.
 
 ### 3.4 RQ3: Spatial Coordinate Confidence, Geographic Clustering, and Surveillance Blind Spots
 Auditing the national station inventory reveals severe spatial provenance deficits across 222 cataloged physical sampling stations (Table 4).
@@ -199,7 +199,7 @@ Auditing the national station inventory reveals severe spatial provenance defici
 
 Over six in ten sampling stations (**61.7%**, $n=137$) lack coordinates entirely and cannot be mapped or routed. When verified coordinates across all 85 georeferenced stations are snapped to the HydroSHEDS HydroRIVERS reach topology in metric UTM Zone 45N (2,224 reaches, 4,599.1 km; mean metric offset: 379.6 m, median: 262.1 m), national surveillance coverage is critically deficient (Table 5, Figure 3).
 
-![Figure 3: National Evidence Map and Comparative Hydrographic Surveillance Deficits](fig3_spatial.png)
+![Figure 3: National Evidence Map and Comparative Hydrographic Surveillance Deficits](fig3_evidence_map.png)
 
 ### Table 5: Hydrographic Network Surveillance Coverage Deficits
 | Monitoring Population | Buffer / Metric | Covered Length (km) | Covered Share (%) | Uncovered Length (km) | Uncovered Share (%) |
@@ -232,7 +232,7 @@ To transition from fragmented academic publications to evidence-based deltaic wa
 ### Table 6: Operational Evidence-Readiness Framework for River Monitoring
 | Evidentiary Dimension | Historical Academic Practice | Standardized National Surveillance Requirement |
 |---|---|---|
-| **Station Georeferencing** | Descriptive local ghat names; 48.4% lacking coordinates | Mandatory dual handheld GPS decimal coordinates ($\pm 5\text{ m}$) snapped to HydroSHEDS reach IDs. |
+| **Station Georeferencing** | Descriptive local ghat names; 61.7% lacking coordinates | Mandatory dual handheld GPS decimal coordinates ($\pm 5\text{ m}$) snapped to HydroSHEDS reach IDs. |
 | **Phase Integrity** | Bulk unfiltered samples digesting mineral lattices; 41.3% unfiltered | Mandatory on-site vacuum filtration through 0.45 $\mu\text{m}$ cellulose acetate membranes; separate dissolved vs. suspended reporting. |
 | **Analytical Precision** | Low-sensitivity Flame-AAS with high LOD truncation | Deployment of GF-AAS or ICP-MS with limits of detection $<0.001\text{ mg/L}$ aligned with ECR 2023 Schedule 2 limits. |
 | **Analytical QA/QC** | Procedural blanks only; 35.7% lacking CRM validation | Mandatory analysis of certified reference materials (e.g., NIST 1640a, BCR-701) with reported recovery percentages (85–115%). |

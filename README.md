@@ -8,12 +8,12 @@ A multi-publication research repository consolidating, modeling, and synthesizin
 
 | Package | Venue / Target | Description | Status | Build |
 |---|---|---|:---:|:---:|
-| **Paper 1** | *Science of The Total Environment* (STOTEN) | Spatial modeling & ecological risk assessment of river sediments using CatBoost, HydroSHEDS reach topology, and LORO validation penalty ($N=289$) | **Ready** (17 pp) | `cd manuscripts/paper_1_stoten && ./build.sh` |
-| **Paper 2** | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI mathematical critique, and hydrographic surveillance gaps ($N=162$ metal assays, $N=268$ total) | **Ready** (26 pp) | `cd manuscripts/paper_2_environmental_pollution && ./build.sh` |
-| **Paper 3** | *Environmental Research* | Critical systematic review & evidence map: 5 RQs, 8-domain CEE quality appraisal, analytical comparability, and surveillance deficits ($N=557$) | **Ready** (18 pp) | `cd manuscripts/paper_3_systematic_review && ./build.sh` |
-| **Paper 4** | Nature *Scientific Data* | A curated and snapped geospatial database of heavy metal concentrations in Bangladesh rivers (222 physical sites, metric UTM 45N snapping) | **Ready** (8 pp) | `cd manuscripts/paper_4_data_descriptor && ./build.sh` |
-| **Conference 1** | IEEE IGARSS | River-network ML vs. geostatistical collapse across disconnected basins | **Ready** (3 pp) | `cd manuscripts/conference_1_igarss && ./build.sh` |
-| **Conference 2** | IWA World Water Congress | Potable benchmark discordance and surveillance coverage deficits | **Ready** (3 pp) | `cd manuscripts/conference_2_water && ./build.sh` |
+| **Paper 3 (Phase 1 Lead)** | *Environmental Research* | Critical systematic review & evidence map: 5 RQs, 8-domain CEE quality appraisal, analytical comparability, and surveillance deficits ($N=557$) | **Pre-flight: Author Metadata** | `cd manuscripts/paper_3_systematic_review && ./build.sh` |
+| **Paper 2 (Phase 2)** | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI mathematical critique, and hydrographic surveillance gaps ($N=162$ metal assays, $N=268$ total) | **Pre-flight: Author Metadata** | `cd manuscripts/paper_2_environmental_pollution && ./build.sh` |
+| **Paper 4 (Phase 2)** | Nature *Scientific Data* / *Data in Brief* | Curated and UTM 45N snapped geospatial database of heavy metal concentrations in Bangladesh rivers (222 physical sites, 85 georeferenced) | **Hold: APC / Zenodo Draft** | `cd manuscripts/paper_4_data_descriptor && ./build.sh` |
+| **Paper 1 (Phase 3)** | *Science of The Total Environment* (STOTEN) | Spatial modeling & ecological risk assessment of river sediments using CatBoost, HydroSHEDS reach topology, and LORO transferability penalty ($N=289$) | **Reframed: Pre-flight** | `cd manuscripts/paper_1_stoten && ./build.sh` |
+| **Conference 1** | IEEE IGARSS | River-network ML vs. geostatistical collapse across disconnected basins | **Draft Compiled** (3 pp) | `cd manuscripts/conference_1_igarss && ./build.sh` |
+| **Conference 2** | IWA World Water Congress | Potable benchmark discordance and surveillance coverage deficits | **Draft Compiled** (3 pp) | `cd manuscripts/conference_2_water && ./build.sh` |
 
 ---
 
@@ -58,18 +58,18 @@ heavy-metal/
 │   ├── shared/
 │   │   ├── supplementary_table_s1_audited_studies.md  # Master 28-study catalog
 │   │   └── submission_and_venue_guide.md              # Editorial & portal roadmap
-│   ├── submissions/                   # Self-contained submission ZIP archives
+│   ├── submissions/                   # Self-contained submission ZIP archives (frozen pre-metadata)
 │   │   ├── stoten_paper_1_submission.zip
 │   │   ├── env_poll_paper_2_submission.zip
-│   │   ├── chemosphere_paper_2_submission.zip
 │   │   ├── env_intl_paper_3_submission.zip
-│   │   └── scientific_data_paper_4_submission.zip
-│   ├── paper_1_stoten/                # STOTEN LaTeX package (17 pp PDF, build.sh)
+│   │   ├── scientific_data_paper_4_submission.zip
+│   │   └── zenodo_heavy_metal_database_v1.0.0.zip
+│   ├── paper_1_stoten/                # STOTEN LaTeX package (19 pp PDF, build.sh)
 │   ├── paper_2_environmental_pollution/# Environmental Pollution package (26 pp PDF, build.sh)
-│   ├── paper_3_systematic_review/     # Environment International package (16 pp PDF, build.sh)
-│   ├── paper_4_data_descriptor/       # Scientific Data package (8 pp PDF, build.sh)
+│   ├── paper_3_systematic_review/     # Environmental Research package (21 pp PDF, build.sh)
+│   ├── paper_4_data_descriptor/       # Scientific Data package (9 pp PDF, build.sh)
 │   ├── conference_1_igarss/           # IEEE IGARSS package (3 pp PDF, build.sh)
-│   └── conference_2_water/            # IEEE Water Conference package (3 pp PDF, build.sh)
+│   └── conference_2_water/            # IWA Water Conference package (3 pp PDF, build.sh)
 │
 ├── review/
 │   └── paper_2/                       # Chronological peer review history

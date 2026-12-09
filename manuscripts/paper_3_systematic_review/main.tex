@@ -117,14 +117,14 @@ Initial bibliographic queries retrieved 1,420 candidate records (Fig.~\ref{fig:p
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.88\textwidth]{fig1_prisma.png}
-\caption{PRISMA 2020 and ROSES systematic evidence flow diagram illustrating literature identification, screening, eligibility, and final inclusion of peer-reviewed field investigations on heavy metals in Bangladesh rivers (2010--2024).}
+\caption{PRISMA 2020 and ROSES systematic evidence flow diagram illustrating literature identification, screening, eligibility, and final inclusion of peer-reviewed field investigations on heavy metals in Bangladesh rivers (2010--2025).}
 \label{fig:prisma}
 \end{figure}
 
 \subsection{Eight-Domain Critical Methodological Appraisal Framework}
 To establish the evidentiary readiness of the published corpus, each eligible study was independently appraised across eight critical methodological domains adapted from the Collaboration for Environmental Evidence (CEE) guidelines \citep{CEE2018}:
 \begin{enumerate}
-    \item \textbf{Sampling Design (Spatial Granularity):} High ($\ge 30$ distinct sampling locations or replicated reach designs); Moderate ($10\text{--}29$ locations); Low ($<10$ locations).
+    \item \textbf{Sampling Design (Spatial Granularity):} High ($\ge 10$ distinct physical sampling stations); Moderate ($5\text{--}9$ physical stations); Low ($<5$ physical stations).
     \item \textbf{Temporal Design (Seasonal Resolution):} High (longitudinal multi-season or multi-year monitoring spanning dry, pre-monsoon, and wet periods); Moderate (two seasons monitored); Low (single cross-sectional grab survey).
     \item \textbf{Geographical Provenance (Coordinate Confidence):} High (explicit decimal or DMS handheld GPS coordinates reported in primary text); Moderate (coordinates cartographically digitized from high-resolution site maps); Low (descriptive gazetteer names only).
     \item \textbf{Sample Handling (Phase Integrity):} High (water samples filtered through 0.45~$\mu\text{m}$ membrane filters in field/lab and acidified to $\text{pH} < 2$; sediment samples sieved through 63~$\mu\text{m}$ or 2~mm mesh and standardized to dry weight); Moderate (unspecified or non-standard handling).
@@ -140,10 +140,10 @@ To evaluate instrumental bias ($RQ2$), surface water concentrations were stratif
 \subsection{Topological Hydrographic Routing and Spatial Coverage Analysis}
 To quantify geographic surveillance deficits ($RQ3$), all 222 unique physical sampling stations cataloged across the 28 investigations were audited and categorized into coordinate precision tiers. The 85 georeferenced stations (possessing validated WGS84 coordinates) were projected into metric UTM Zone 45N (EPSG:32645) and snapped to the high-resolution HydroSHEDS HydroRIVERS v1.0 fluvial reach topology \citep{Lehner2013}. Major river corridors strictly within Bangladesh were isolated by filtering for Strahler stream order $\ge 4$ and mean annual discharge $Q \ge 50\text{ m}^3/\text{s}$, yielding 2,224 discrete reach segments totaling 4,599.1~km.
 
-Hydrographic surveillance coverage was evaluated across three defined monitoring populations: (1) surface water trace metal monitoring (23 unique coordinates, analyzed in detail in our companion regulatory work; \citealp{Mazumder2026Water}); (2) bed sediment monitoring (36 unique coordinates); and (3) all literature monitoring combined across both water and sediment (58 unique coordinate pairs across 85 georeferenced stations). Network coverage was computed at buffer radii of 10~km, 25~km, and 50~km (straight-line Haversine) and along-network topological stream distance (Dijkstra at 25~km). A 1,000-iteration spatial Monte Carlo null model was evaluated to test whether the empirical spatial distribution reflects extreme spatial clustering or unbiased dispersion.
+Hydrographic surveillance coverage was evaluated across three defined monitoring populations: (1) surface water trace metal monitoring (23 unique coordinates, analyzed in detail in a companion regulatory manuscript in preparation); (2) bed sediment monitoring (36 unique coordinates); and (3) all literature monitoring combined across both water and sediment (58 unique coordinate pairs across 85 georeferenced stations). Network coverage was computed at buffer radii of 10~km, 25~km, and 50~km (straight-line Haversine) and along-network topological stream distance (Dijkstra at 25~km). A 1,000-iteration spatial Monte Carlo null model was evaluated to test whether the empirical spatial distribution reflects extreme spatial clustering or unbiased dispersion.
 
 \subsection{Critical Appraisal Framework for Environmental Risk Indices}
-To address the methodological robustness of environmental risk indices ($RQ4$), we conducted a critical appraisal of multi-metal composite indices reported in the included literature. For surface waters, we reviewed applications of the Heavy Metal Pollution Index ($\mathrm{HPI}$) and Heavy Metal Evaluation Index ($\mathrm{HEI}$), evaluating how inverse guideline weighting affects reported index stability across variable metal panels (contextualized by analytical proofs in our companion regulatory study; \citealp{Mazumder2026Water}). 
+To address the methodological robustness of environmental risk indices ($RQ4$), we conducted a critical appraisal of multi-metal composite indices reported in the included literature. For surface waters, we reviewed applications of the Heavy Metal Pollution Index ($\mathrm{HPI}$) and Heavy Metal Evaluation Index ($\mathrm{HEI}$), evaluating how inverse guideline weighting affects reported index stability across variable metal panels (contextualized by analytical proofs in our companion regulatory study, in preparation). 
 
 For bed sediments, we critically appraised applications of Hakanson's Potential Ecological Risk Index ($RI$; \citealp{Hakanson1980}):
 \begin{equation}
@@ -232,11 +232,11 @@ The critical appraisal matrix across all 28 studies and eight methodological dom
 \toprule
 Methodological Domain & High / Robust (\%) & Moderate / Partial (\%) & Low / Deficient (\%) & Primary Deficit Identified \\
 \midrule
-Sampling Design & 28.6\% ($n=8$) & 42.9\% ($n=12$) & 28.6\% ($n=8$) & Insufficient spatial reach replication \\
+Sampling Design & \textbf{46.4\%} ($n=13$) & 21.4\% ($n=6$) & 32.1\% ($n=9$) & Insufficient spatial reach replication \\
 Temporal Resolution & 25.0\% ($n=7$) & 28.6\% ($n=8$) & \textbf{46.4\%} ($n=13$) & Cross-sectional single-grab sampling \\
 Spatial Provenance & 42.9\% ($n=12$) & 17.9\% ($n=5$) & \textbf{39.3\%} ($n=11$) & Omission of verifiable GPS coordinates \\
-Sample Handling & \textbf{71.4\%} ($n=20$) & 28.6\% ($n=8$) & 0.0\% ($n=0$) & Incomplete 0.45~$\mu\text{m}$ filtration reporting \\
-Analytical Method & 42.9\% ($n=12$) & 25.0\% ($n=7$) & 32.1\% ($n=9$) & Deployment of low-sensitivity Flame-AAS \\
+Sample Handling & \textbf{82.1\%} ($n=23$) & 0.0\% ($n=0$) & 17.9\% ($n=5$) & Incomplete 0.45~$\mu\text{m}$ filtration reporting \\
+Analytical Method & 42.9\% ($n=12$) & 39.3\% ($n=11$) & 17.9\% ($n=5$) & Deployment of low-sensitivity Flame-AAS \\
 Analytical QA/QC & 35.7\% ($n=10$) & 28.6\% ($n=8$) & \textbf{35.7\%} ($n=10$) & Total absence of CRM validation \\
 LOD / Non-Detects & 32.1\% ($n=9$) & 21.4\% ($n=6$) & \textbf{46.4\%} ($n=13$) & Censored non-detect handling omitted \\
 Granular Reporting & \textbf{71.4\%} ($n=20$) & 28.6\% ($n=8$) & 0.0\% ($n=0$) & Reporting only aggregated basin means \\
@@ -281,15 +281,15 @@ Reported median concentrations in Flame-AAS studies are systematically elevated 
 
 This massive discrepancy does not reflect genuine differences in river water chemistry; rather, it represents \textbf{instrumental detection limit truncation}. Conventional air-acetylene Flame-AAS instruments have operational detection limits of $0.010\text{--}0.050\text{ mg/L}$ for Pb and Ni. When laboratories encounter clean or moderately diluted river water, true concentrations ($0.001\text{--}0.008\text{ mg/L}$) fall below the flame LOD. Studies that censor non-detects or report only values above their detection threshold artificially truncate the left tail of the distribution, resulting in dramatically inflated median values.
 
-Furthermore, \textbf{phase filtration} remains a major confounding factor. While 71.4\% of studies report standardized handling, only \textbf{58.7\% of surface water assays} explicitly documented filtration through 0.45~$\mu\text{m}$ membrane filters prior to acid preservation. In the sediment-laden river waters of Bangladesh (where total suspended solids routinely exceed $500\text{--}2,000\text{ mg/L}$ during monsoonal transit), digesting unfiltered water dissolves mineral silicate and clay lattices, erroneously reporting particulate mineral lattice metals as dissolved bioactive toxic ions. Restricting analysis strictly to confirmed filtered dissolved assays ($k=10$ studies) demonstrates that true dissolved Lead median is \textbf{0.0250~mg/L} (with 84.0\% WHO exceedance), proving that while dissolved contamination is genuinely severe, unfiltered Flame-AAS reports exaggerate concentrations by over fourfold.
+Furthermore, \textbf{phase filtration} remains a major confounding factor. While 82.1\% of studies across both matrices report standardized handling (and 17.9\% omit handling specifications), only \textbf{58.7\% of surface water assays} explicitly documented filtration through 0.45~$\mu\text{m}$ membrane filters prior to acid preservation. In the sediment-laden river waters of Bangladesh (where total suspended solids routinely exceed $500\text{--}2,000\text{ mg/L}$ during monsoonal transit), digesting unfiltered water dissolves mineral silicate and clay lattices, erroneously reporting particulate mineral lattice metals as dissolved bioactive toxic ions. Restricting analysis strictly to confirmed filtered dissolved assays ($k=10$ studies) demonstrates that true dissolved Lead median is \textbf{0.0250~mg/L} (with 84.0\% WHO exceedance), proving that while dissolved contamination is genuinely severe, unfiltered Flame-AAS reports exaggerate concentrations by over fourfold.
 
 \subsection{RQ3: Spatial Coordinate Confidence, Geographic Clustering, and Surveillance Blind Spots}
-Auditing the national station inventory reveals severe spatial provenance deficits across the 426 sampling station records cataloged across the 28 investigations (Table~\ref{tab:coords}).
+Auditing the national station inventory reveals severe spatial provenance deficits across the 222 normalized physical sampling stations cataloged across the 28 investigations (Table~\ref{tab:coords}).
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Reconciliation and classification of sampling station coordinates into spatial confidence tiers ($N=426$).}
+\caption{Reconciliation and classification of normalized physical sampling stations into spatial confidence tiers ($N=222$).}
 \label{tab:coords}
 \begin{tabular}{lccl}
 \toprule
@@ -310,7 +310,7 @@ When verified coordinates across all 85 georeferenced stations are snapped to th
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{fig3_spatial.png}
+\includegraphics[width=0.95\textwidth]{fig3_evidence_map.png}
 \caption{National literature evidence map and comparative hydrographic surveillance deficits across Bangladesh river basins: (A) Published scientific investigation count and environmental matrix distribution across 12 major river systems, highlighting severe geographic hyper-clustering around the Dhaka industrial corridor; (B) Empirical major river network surveillance coverage comparing surface-water trace metals ($N=23$ unique coordinates), bed sediment ($N=36$ unique coordinates), and all literature monitoring combined ($N=58$ unique coordinates) against the HydroSHEDS HydroRIVERS network (2,224 reaches, 4,599.1~km).}
 \label{fig:spatial}
 \end{figure}
@@ -343,7 +343,7 @@ Even when pooling all available published literature across both surface water a
 Multi-metal pollution and ecological risk indices are ubiquitous in South Asian environmental literature, yet their structural mathematical behavior is rarely interrogated.
 
 \subsubsection{Critical Appraisal of Published Water Quality Indices and Weighting Artifacts}
-Across the 12 surface-water studies in our systematic review, composite indices such as the Heavy Metal Pollution Index ($\mathrm{HPI}$) and Heavy Metal Evaluation Index ($\mathrm{HEI}$) were routinely calculated to rank river water quality. However, as demonstrated in our companion regulatory and surveillance study \citep{Mazumder2026Water}, the standard $\mathrm{HPI}$ formulation assigns unit weights inversely proportional to statutory thresholds ($W_i = 1/S_i$), causing index scores to be algebraically dominated by metals with ultra-low statutory limits (specifically Cadmium and Lead). This inverse guideline weighting suppresses the mathematical influence of metals with higher drinking standards (such as Zinc and Copper) by several orders of magnitude, generating artificial "panel invariance" where index values remain virtually static regardless of whether 4, 5, or 7 metals are monitored.
+Across the 12 surface-water studies in our systematic review, composite indices such as the Heavy Metal Pollution Index ($\mathrm{HPI}$) and Heavy Metal Evaluation Index ($\mathrm{HEI}$) were routinely calculated to rank river water quality. However, as demonstrated in our companion regulatory and surveillance study (in preparation), the standard $\mathrm{HPI}$ formulation assigns unit weights inversely proportional to statutory thresholds ($W_i = 1/S_i$), causing index scores to be algebraically dominated by metals with ultra-low statutory limits (specifically Cadmium and Lead). This inverse guideline weighting suppresses the mathematical influence of metals with higher drinking standards (such as Zinc and Copper) by several orders of magnitude, generating artificial "panel invariance" where index values remain virtually static regardless of whether 4, 5, or 7 metals are monitored.
 
 Consequently, published studies reporting "high index stability" across seasons or reaches are frequently observing an artifact of statutory weighting rather than multi-element biogeochemical equilibrium. For environmental regulatory surveillance, unweighted linear exceedance frameworks---such as the Heavy Metal Evaluation Index ($\mathrm{HEI} = \sum C_i/S_i$) or Mean Hazard Quotient ($\mathrm{HQ}_{\mathrm{mean}} = \mathrm{HEI}/n$)---provide far greater transparency by communicating direct linear multiples of statutory limits without algebraic damping.
 
@@ -366,7 +366,7 @@ To resolve the historical fragmentation of academic literature, we formulate an 
 \toprule
 Evidentiary Dimension & Historical Academic Practice & Standardized National Surveillance Requirement \\
 \midrule
-\textbf{Station Georeferencing} & Descriptive local ghat names; 48.4\% lacking coordinates & Mandatory dual handheld GPS decimal coordinates ($\pm 5\text{ m}$) snapped to HydroSHEDS reach IDs. \\
+\textbf{Station Georeferencing} & Descriptive local ghat names; 61.7\% lacking coordinates & Mandatory dual handheld GPS decimal coordinates ($\pm 5\text{ m}$) snapped to HydroSHEDS reach IDs. \\
 \textbf{Phase Integrity} & Bulk unfiltered samples digesting mineral lattices; 41.3\% unfiltered & Mandatory on-site vacuum filtration through 0.45~$\mu\text{m}$ cellulose acetate membranes; separate dissolved vs.\ suspended reporting. \\
 \textbf{Analytical Precision} & Low-sensitivity Flame-AAS with high LOD truncation & Deployment of GF-AAS or ICP-MS with limits of detection $<0.001\text{ mg/L}$ aligned with ECR 2023 Schedule 2 limits. \\
 \textbf{Analytical QA/QC} & Procedural blanks only; 35.7\% lacking CRM validation & Mandatory analysis of certified reference materials (e.g., NIST 1640a, BCR-701) with reported recovery percentages (85--115\%). \\

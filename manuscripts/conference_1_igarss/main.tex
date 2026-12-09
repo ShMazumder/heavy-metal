@@ -53,10 +53,10 @@ To resolve these challenges, this study presents a topologically routed machine 
 \section{Materials and Topological Routing}
 
 \subsection{Curated Multi-Study Dataset}
-A comprehensive database of 289 sediment records across 10 river systems was curated from 17 peer-reviewed studies (within a wider 28-study, 12-river national database spanning 2010--2024, with field sampling spanning 2010--2022). All concentrations were standardized to $\text{mg/kg}$ dry weight ($\text{mg/kg dw}$). Six primary target metals were screened based on data feasibility thresholds ($N \ge 80$, $\ge 5$ river systems): Pb ($N=289$), Cr ($N=274$), Cd ($N=269$), Cu ($N=235$), Ni ($N=235$), and As ($N=228$).
+A comprehensive database of 289 sediment records across 10 river systems was curated from 17 peer-reviewed studies (within a wider 28-study, 12-river national database spanning 2010--2025, with field sampling spanning 2010--2022). All concentrations were standardized to $\text{mg/kg}$ dry weight ($\text{mg/kg dw}$). Six primary target metals were screened based on data feasibility thresholds ($N \ge 80$, $\ge 5$ river systems): Pb ($N=289$), Cr ($N=274$), Cd ($N=269$), Cu ($N=235$), Ni ($N=235$), and As ($N=228$).
 
 \subsection{Topological Reach Extraction via HydroSHEDS}
-The global HydroSHEDS HydroRIVERS v1.0 dataset \cite{Lehner2013} was clipped to Bangladesh ($87.5^\circ\text{E}$--$93.0^\circ\text{E}$, $20.0^\circ\text{N}$--$27.0^\circ\text{N}$), generating 55,668 distinct reach segments. Field-validated sampling stations were metric-projected (EPSG:3857) and snapped to the nearest reach centerline (mean snapping offset: 357 m; 97.7\% within 1,000 m). For each reach, topological covariates were extracted:
+The global HydroSHEDS HydroRIVERS v1.0 dataset \cite{Lehner2013} was clipped to Bangladesh ($87.5^\circ\text{E}$--$93.0^\circ\text{E}$, $20.0^\circ\text{N}$--$27.0^\circ\text{N}$), generating 55,668 distinct reach segments. Field-validated sampling stations were metric-projected (UTM Zone 45N, EPSG:32645) and snapped to the nearest reach centerline (all 85 georeferenced database stations: mean offset 379.6 m, 96.5\% within 1,000 m; sediment subset: mean 377.7 m, 98.4\% within 1,000 m). For each reach, topological covariates were extracted:
 \begin{itemize}
     \item $\text{UPLAND\_SKM}$: Upstream catchment drainage area ($\text{km}^2$).
     \item $\text{DIS\_AV\_CMS}$: Reach mean annual discharge ($\text{m}^3/\text{s}$).
@@ -75,7 +75,7 @@ I = \frac{N}{W} \frac{\sum_{i=1}^N \sum_{j=1}^N w_{ij} (x_i - \bar{x})(x_j - \ba
 where $w_{ij}$ is a row-standardized $k$-nearest neighbor spatial weight matrix ($k=5$). Significance was assessed via 999 Monte Carlo permutations.
 
 \subsection{Model Architectures and Validation}
-Seven predictive architectures were developed: Random Forest (RF) \cite{Breiman2001}, XGBoost \cite{Chen2016}, LightGBM, CatBoost \cite{Prokhorenkova2018}, Ordinary Kriging (OK), and Hybrid Regression Kriging (RK\_RF, RK\_LGB). Models were evaluated using 5-fold spatial cross-validation. Metrics included native $R^2$, log-scale $R^2_{\log}$, RMSE, and MAE.
+Seven predictive architectures were developed: Random Forest (RF) \cite{Breiman2001}, XGBoost \cite{Chen2016}, LightGBM, CatBoost \cite{Prokhorenkova2018}, Ordinary Kriging (OK), and Hybrid Regression Kriging (RK\_RF, RK\_LGB). Models were evaluated using 5-fold cross-validation within monitored corridors alongside Leave-One-River-Out (LORO) transferability checks. Metrics included native $R^2$, log-scale $R^2_{\log}$, RMSE, and MAE.
 
 \subsection{Explainable AI and Risk Quantification}
 Champion model predictions were interpreted via TreeSHAP \cite{Lundberg2020}. Nationwide ecological risk was classified using Hakanson's Potential Ecological Risk Index ($RI$) \cite{Hakanson1980}:
@@ -90,11 +90,11 @@ using Upper Continental Crust baselines $B_i$ \cite{Wedepohl1995} and toxic resp
 Global Moran's $I$ demonstrated extreme spatial clustering across all metals ($p < 10^{-7}$): As ($I = +0.817, z = +18.29$), Ni ($I = +0.655, z = +12.25$), Pb ($I = +0.510, z = +11.74$), Cu ($I = +0.454, z = +8.55$), Cr ($I = +0.428, z = +9.84$), and Cd ($I = +0.244, z = +5.70$).
 
 \subsection{Cross-Validation Model Benchmark}
-Table~\ref{tab:results} summarizes the 5-fold spatial cross-validation performance.
+Table~\ref{tab:results} summarizes the interpolative 5-fold cross-validation performance within monitored corridors.
 
 \begin{table}[htbp]
 \centering
-\caption{5-Fold Spatial Cross-Validation Benchmark ($R^2$)}
+\caption{Interpolative 5-Fold Cross-Validation Benchmark ($R^2$)}
 \label{tab:results}
 \begin{tabular}{lccccc}
 \toprule
@@ -135,7 +135,7 @@ Key insights:
 TreeSHAP feature importance (Fig.~\ref{fig:shap}) revealed that local sub-basin area ($\text{CATCH\_SKM}$), longitude ($X$), and sediment pH drive over 65\% of model attribution, reflecting low-gradient sediment deposition in industrialized catchments. Applying champion models across 55,668 HydroRIVERS reaches (Fig.~\ref{fig:map}) revealed that \textbf{55.76\% of reaches fall into Very High Ecological Risk ($RI \ge 600$)}, concentrated around Greater Dhaka (Buriganga, Turag, Shitalakhya), lower Karnaphuli, and urban Korotoa reaches. Pristine reaches ($RI < 150$) account for only 0.23\% of segments.
 
 \section{Conclusion}
-This paper demonstrates that topological river-network machine learning overcomes the spatial discontinuities of classical geostatistics across deltaic river systems. CatBoost integrated with HydroSHEDS attributes delivered state-of-the-art spatial prediction, revealing widespread ecological risk across 55.76\% of river reaches in Bangladesh.
+This paper demonstrates that topological river-network machine learning overcomes the planar spatial discontinuities of classical geostatistics within monitored deltaic corridors ($R^2 = 0.52\text{--}0.64$), while highlighting that out-of-basin extrapolation requires local point-source emission inventories. CatBoost integrated with HydroSHEDS attributes provides a scalable corridor risk screening baseline identifying 55.76\% of reaches in Very High Ecological Risk ($RI \ge 600$).
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

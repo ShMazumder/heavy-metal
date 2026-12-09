@@ -1,6 +1,9 @@
 
 catboost_info/
 .vscode/
+__pycache__/
+*.pyc
+*.pyo
 
 # LaTeX build artifacts
 *.aux

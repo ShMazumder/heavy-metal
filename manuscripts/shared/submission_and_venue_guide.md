@@ -8,12 +8,12 @@ This document provides a comprehensive operational roadmap for submitting the fo
 
 | Package | Venue Type | Primary Target Venue | Alternative Target Venues | Manuscript Files | High-Res Figures | Status |
 |---|---|---|---|---|---|---|
-| **Paper 1 (Sediment ML)** | Q1 Journal | **Science of The Total Environment (STOTEN)** (Elsevier, IF 9.8) | *Journal of Hazardous Materials* (Elsevier, IF 13.6), *Environmental Pollution* (Elsevier, IF 8.9) | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/references.bib)<br>[cover_letter_stoten.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/cover_letter_stoten.md) | [fig1_shap.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/fig1_shap.png)<br>[fig2_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/fig2_risk_map.png) | **Compiled & Ready** (17 pages) |
-| **Paper 2 (Water Synthesis)** | Q1 Journal | **Environmental Pollution** (Elsevier, IF 8.9) | *Science of The Total Environment* (STOTEN, IF 9.8), *Journal of Hazardous Materials* (Elsevier, IF 13.6) | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/references.bib)<br>[cover_letter_env_poll.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/cover_letter_env_poll.md) | [graphical_abstract.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/graphical_abstract.png)<br>[fig1_exceedance.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig1_exceedance.png)<br>[fig2_dilution.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig2_dilution.png)<br>[fig3_spatial_coverage_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig3_spatial_coverage_map.png) | **Ready** (26 pages) |
-| **Paper 3 (Systematic Review)** | Q1 Journal | **Environment International** (Elsevier, IF 10.3) | *Critical Reviews in Environmental Science and Technology* (CREST, Taylor & Francis, IF 12.6) | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/references.bib)<br>[cover_letter_env_intl.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/cover_letter_env_intl.md) | [fig1_prisma.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/fig1_prisma.png)<br>[fig2_forest.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/fig2_forest.png)<br>[fig3_spatial.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/fig3_spatial.png) | **Compiled & Ready** (16 pages) |
-| **Paper 4 (Data Descriptor)** | Q1 Journal | **Scientific Data** (Nature Portfolio, IF 5.8) | *Data in Brief* (Elsevier, IF 1.2), *Earth System Science Data* (Copernicus, IF 11.2) | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/references.bib)<br>[cover_letter_scientific_data.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/cover_letter_scientific_data.md) | [fig1_spatial_coverage.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/fig1_spatial_coverage.png) | **Compiled & Ready** (8 pages) |
-| **Conference 1 (Geospatial ML)** | International Conference | **IEEE IGARSS** (Int. Geoscience and Remote Sensing Symposium) | **ACM SIGSPATIAL** (GIS/Spatial Data), **AGU Fall Meeting** (Hydrology/Earth Science) | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/references.bib) | [fig1_shap.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/fig1_shap.png)<br>[fig2_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/fig2_risk_map.png) | **Compiled & Ready** (3 pages, IEEE 2-column) |
-| **Conference 2 (Water Hydrology)** | International Conference | **IWA World Water Congress & Exhibition** | **EWRI Congress** (ASCE Environmental & Water Resources), **EGU General Assembly** | [main.tex](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/main.tex)<br>[main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/main.pdf)<br>[references.bib](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/references.bib) | [fig1_exceedance.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/fig1_exceedance.png)<br>[fig2_dilution.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/fig2_dilution.png) | **Compiled & Ready** (3 pages, IEEE 2-column) |
+| **Paper 3 (Phase 1 Lead)** | Q1 Journal | **Environmental Research** (Elsevier, IF 7.7) | *Journal of Environmental Management* (Elsevier, IF 8.0) | [main.tex](../paper_3_systematic_review/main.tex)<br>[main.pdf](../paper_3_systematic_review/main.pdf)<br>[references.bib](../paper_3_systematic_review/references.bib)<br>[cover_letter_env_res.md](../paper_3_systematic_review/cover_letter_env_res.md) | [fig1_prisma.png](../paper_3_systematic_review/fig1_prisma.png)<br>[fig2_quality_heatmap.png](../paper_3_systematic_review/fig2_quality_heatmap.png)<br>[fig3_evidence_map.png](../paper_3_systematic_review/fig3_evidence_map.png) | **Phase 1 Lead: Pre-Flight Author Metadata** |
+| **Paper 2 (Phase 2)** | Q1 Journal | **Environmental Pollution** (Elsevier, IF 8.9) | *Science of The Total Environment* (STOTEN), *Journal of Hazardous Materials* | [main.tex](../paper_2_environmental_pollution/main.tex)<br>[main.pdf](../paper_2_environmental_pollution/main.pdf)<br>[references.bib](../paper_2_environmental_pollution/references.bib)<br>[cover_letter_env_poll.md](../paper_2_environmental_pollution/cover_letter_env_poll.md) | [graphical_abstract.png](../paper_2_environmental_pollution/graphical_abstract.png)<br>[fig1_exceedance.png](../paper_2_environmental_pollution/fig1_exceedance.png)<br>[fig2_dilution.png](../paper_2_environmental_pollution/fig2_dilution.png)<br>[fig3_spatial_coverage_map.png](../paper_2_environmental_pollution/fig3_spatial_coverage_map.png) | **Phase 2: Pre-Flight Author Metadata** |
+| **Paper 4 (Phase 2)** | Q1 Journal | **Scientific Data** (Nature Portfolio, IF 5.8) | *Data in Brief* (Elsevier, $0 subscription/waiver), *Earth System Science Data* | [main.tex](../paper_4_data_descriptor/main.tex)<br>[main.pdf](../paper_4_data_descriptor/main.pdf)<br>[references.bib](../paper_4_data_descriptor/references.bib)<br>[cover_letter_scientific_data.md](../paper_4_data_descriptor/cover_letter_scientific_data.md) | [fig1_spatial_coverage.png](../paper_4_data_descriptor/fig1_spatial_coverage.png) | **Hold: APC ($2,690) / Publish Zenodo Draft** |
+| **Paper 1 (Phase 3)** | Q1 Journal | **Science of The Total Environment (STOTEN)** (Elsevier) | *Journal of Hazardous Materials*, *Environmental Pollution* | [main.tex](../paper_1_stoten/main.tex)<br>[main.pdf](../paper_1_stoten/main.pdf)<br>[references.bib](../paper_1_stoten/references.bib)<br>[cover_letter_stoten.md](../paper_1_stoten/cover_letter_stoten.md) | [fig1_shap.png](../paper_1_stoten/fig1_shap.png)<br>[fig2_risk_map.png](../paper_1_stoten/fig2_risk_map.png) | **Phase 3: LORO Reframed / Pre-Flight** |
+| **Conference 1** | International Conference | **IEEE IGARSS** | **ACM SIGSPATIAL**, **AGU Fall Meeting** | [main.tex](../conference_1_igarss/main.tex)<br>[main.pdf](../conference_1_igarss/main.pdf)<br>[references.bib](../conference_1_igarss/references.bib) | [fig1_shap.png](../conference_1_igarss/fig1_shap.png)<br>[fig2_risk_map.png](../conference_1_igarss/fig2_risk_map.png) | **Compiled (3 pp, IEEE 2-column)** |
+| **Conference 2** | International Conference | **IWA World Water Congress & Exhibition** | **ASCE-EWRI Congress**, **EGU General Assembly** | [main.tex](../conference_2_water/main.tex)<br>[main.pdf](../conference_2_water/main.pdf)<br>[references.bib](../conference_2_water/references.bib) | [fig1_exceedance.png](../conference_2_water/fig1_exceedance.png)<br>[fig2_dilution.png](../conference_2_water/fig2_dilution.png) | **Compiled (3 pp, IEEE 2-column)** |
 
 ---
 
@@ -27,11 +27,11 @@ This document provides a comprehensive operational roadmap for submitting the fo
 - **Publishing Model:** Hybrid Open Access. Choose **Subscription Publishing ($0 APC)** during author licensing to publish at zero cost.
 - **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/stoten/](https://www.editorialmanager.com/stoten/)
 - **Submission Files Checklist:**
-  1. Primary Manuscript: [main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `fig1_shap.png`, `fig2_risk_map.png`).
-  2. Cover Letter: [cover_letter_stoten.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/cover_letter_stoten.md).
-  3. Graphical Abstract: [fig2_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/fig2_risk_map.png).
+  1. Primary Manuscript: [main.pdf](../paper_1_stoten/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `fig1_shap.png`, `fig2_risk_map.png`).
+  2. Cover Letter: [cover_letter_stoten.md](../paper_1_stoten/cover_letter_stoten.md).
+  3. Graphical Abstract: [fig2_risk_map.png](../paper_1_stoten/fig2_risk_map.png).
   4. Highlights: 5 bullet points provided in manuscript header.
-  5. Supplementary Material: Supplementary Table S1 ([supplementary_table_s1_audited_studies.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/supplementary_table_s1_audited_studies.md)).
+  5. Supplementary Material: Supplementary Table S1 ([supplementary_table_s1_audited_studies.md](supplementary_table_s1_audited_studies.md)).
 
 ### 2.2 Journal Paper 2: *Environmental Pollution*
 - **Publisher:** Elsevier
@@ -41,37 +41,37 @@ This document provides a comprehensive operational roadmap for submitting the fo
 - **Publishing Model:** Hybrid Open Access. Choose **Subscription Publishing ($0 APC)**.
 - **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/envpol/](https://www.editorialmanager.com/envpol/)
 - **Submission Files Checklist:**
-  1. Primary Manuscript: [main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `results_macros.tex`, `fig1_exceedance.png`, `fig2_dilution.png`, `fig3_spatial_coverage_map.png`, `graphical_abstract.png`).
-  2. Cover Letter: [cover_letter_env_poll.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/cover_letter_env_poll.md).
-  3. Graphical Abstract: [graphical_abstract.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/graphical_abstract.png) (4-panel multi-scale summary).
+  1. Primary Manuscript: [main.pdf](../paper_2_environmental_pollution/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `results_macros.tex`, `fig1_exceedance.png`, `fig2_dilution.png`, `fig3_spatial_coverage_map.png`, `graphical_abstract.png`).
+  2. Cover Letter: [cover_letter_env_poll.md](../paper_2_environmental_pollution/cover_letter_env_poll.md).
+  3. Graphical Abstract: [graphical_abstract.png](../paper_2_environmental_pollution/graphical_abstract.png) (4-panel multi-scale summary).
   4. Highlights: 5 bullet points ($\le 85$ characters each, strictly compliant with Elsevier author guidelines).
-  5. Supplementary Material: Supplementary Table S1 ([supplementary_table_s1_audited_studies.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/supplementary_table_s1_audited_studies.md)).
+  5. Supplementary Material: Supplementary Table S1 ([supplementary_table_s1_audited_studies.md](supplementary_table_s1_audited_studies.md)).
 
-### 2.3 Journal Paper 3: *Environment International*
+### 2.3 Journal Paper 3: *Environmental Research* (Phase 1 Flagship Lead)
 - **Publisher:** Elsevier
-- **Impact Factor:** 10.3 | **CiteScore:** 19.8 | **Quartile:** Q1 (Top 2% Environmental Sciences)
-- **Title:** *Heavy Metal Contamination in Bangladesh River Systems: A Systematic Review and Meta-Analysis of Surface Water and Sediment Quality (2010--2024)*
-- **Scope Fit:** *Environment International* seeks authoritative systematic reviews and meta-analyses addressing public environmental health, contaminant pathways, and regulatory governance. Our PRISMA 2020 compliance, 2,000-bootstrap meta-regression on seasonal dilution and boro pumping drivers, algebraic proof of HPI quadratic damping, and 15-station national monitoring blueprint match their core review scope.
-- **Publishing Model:** Gold Open Access (institutional waivers available) or submission to *Critical Reviews in Environmental Science and Technology* (CREST, Taylor & Francis, IF 12.6, hybrid $0 APC).
-- **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/envint/](https://www.editorialmanager.com/envint/)
+- **Impact Factor:** 7.7 | **Quartile:** Q1 (Environmental Sciences)
+- **Title:** *Can Published Evidence Support National-Scale Inference on Metal Contamination in Bangladesh's Rivers? A Critical Systematic Review of Analytical Comparability, Spatial Representativeness, and Ecological Risk Assessment*
+- **Scope Fit:** *Environmental Research* publishes high-impact critical reviews evaluating methodological rigor, surveillance gaps, and environmental risk governance. Our PRISMA 2020 & ROSES 8-domain CEE appraisal across 28 studies (557 assays), Flame-AAS vs. GF-AAS/ICP-MS divergence audit, coordinate confidence breakdown ($N=222$ sites), and 15-sector monitoring blueprint align directly with this scope.
+- **Publishing Model:** Hybrid Open Access. Choose **Subscription Publishing ($0 APC)** during author licensing (alternative: *Journal of Environmental Management*, hybrid $0 APC).
+- **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/envres/](https://www.editorialmanager.com/envres/)
 - **Submission Files Checklist:**
-  1. Primary Manuscript: [main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `elsarticle.cls`, `elsarticle-harv.bst`, `fig1_prisma.png`, `fig2_forest.png`, `fig3_spatial.png`).
-  2. Cover Letter: [cover_letter_env_intl.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_3_systematic_review/cover_letter_env_intl.md).
-  3. Highlights: 5 bullet points.
-  4. PRISMA 2020 Checklist: Completed 27-item checklist in supplementary materials.
+  1. Primary Manuscript: [main.pdf](../paper_3_systematic_review/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `elsarticle.cls`, `elsarticle-harv.bst`, `fig1_prisma.png`, `fig2_quality_heatmap.png`, `fig3_evidence_map.png`).
+  2. Cover Letter: [cover_letter_env_res.md](../paper_3_systematic_review/cover_letter_env_res.md).
+  3. Highlights: 7 bullet points in manuscript header.
+  4. Supplementary Material: [supplementary_table_s1_audited_studies.md](supplementary_table_s1_audited_studies.md).
 
 ### 2.4 Journal Paper 4: Nature *Scientific Data*
 - **Publisher:** Nature Portfolio (Springer Nature)
 - **Impact Factor:** 5.8 | **CiteScore:** 11.5 | **Quartile:** Q1 (Multidisciplinary Data Science)
-- **Title:** *A Curated and Snapped Geospatial Database of Heavy Metal Concentrations in River Sediments and Waters Across Bangladesh (2010--2024)*
+- **Title:** *A Curated and Snapped Geospatial Database of Heavy Metal Concentrations in River Sediments and Waters Across Bangladesh (2010--2025)*
 - **Article Type:** Data Descriptor (requires open database, full provenance, code availability, and technical validation without claims of novel hypotheses).
-- **Scope Fit:** Nature *Scientific Data* publishes peer-reviewed descriptions of scientifically valuable datasets. The snapping of 557 chemical assays across 133 stations to HydroSHEDS reach topology, paired with SQLite schema, dual-extraction validation, and instrumental sensitivity stratification fits the Data Descriptor mandate cleanly.
-- **Publishing Model:** Open Access.
+- **Scope Fit:** Nature *Scientific Data* publishes peer-reviewed descriptions of scientifically valuable datasets. The UTM Zone 45N snapping of 85 georeferenced physical stations (within 222 total sites and 557 assays) to HydroSHEDS reach topology, paired with SQLite/Parquet schema and instrumental sensitivity stratification fits the Data Descriptor mandate cleanly.
+- **Publishing Model:** Gold Open Access (US\$2,690 APC; request waiver or fall back to *Data in Brief* \$0 subscription route).
 - **Submission Portal:** Springer Nature MTS: [https://mts-scidata.nature.com/](https://mts-scidata.nature.com/)
 - **Submission Files Checklist:**
-  1. Primary Manuscript: [main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `fig1_spatial_coverage.png`).
-  2. Cover Letter: [cover_letter_scientific_data.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_4_data_descriptor/cover_letter_scientific_data.md).
-  3. Repository Link: GitHub repository (`https://github.com/ShMazumder/heavy-metal.git`) and Zenodo reserved DOI (`10.5281/zenodo.24414976`).
+  1. Primary Manuscript: [main.pdf](../paper_4_data_descriptor/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `fig1_spatial_coverage.png`).
+  2. Cover Letter: [cover_letter_scientific_data.md](../paper_4_data_descriptor/cover_letter_scientific_data.md).
+  3. Repository Link: GitHub repository (`https://github.com/ShMazumder/heavy-metal.git`) and Zenodo reserved DOI (`10.5281/zenodo.24414976`, publish from Draft upon editorial data review).
 
 ---
 
@@ -83,7 +83,7 @@ This document provides a comprehensive operational roadmap for submitting the fo
   - **Proceedings:** Indexed in IEEE Xplore, Scopus, and Web of Science.
   - **Track:** *Data Science and Machine Learning for Earth Observation and Hydrological Applications*.
   - **Page Limit:** 4 to 5 pages (IEEE double-column format).
-  - **Submission Package:** [manuscripts/conference_1_igarss/](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/) ([main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_1_igarss/main.pdf)).
+  - **Submission Package:** [manuscripts/conference_1_igarss/](../conference_1_igarss/) ([main.pdf](../conference_1_igarss/main.pdf)).
 - **Target Venue 2: ACM SIGSPATIAL (International Conference on Advances in Geographic Information Systems)**
   - **Sponsor:** ACM SIGSPATIAL.
   - **Track:** *Spatial Machine Learning and Environmental Sensing*.
@@ -93,7 +93,7 @@ This document provides a comprehensive operational roadmap for submitting the fo
 - **Target Venue 1: International Water Association (IWA) World Water Congress & Exhibition**
   - **Organizer:** International Water Association (IWA).
   - **Track:** *Water Quality Monitoring, Safe Drinking Water Supply, and Contaminant Fate*.
-  - **Submission Package:** [manuscripts/conference_2_water/](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/) ([main.pdf](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/conference_2_water/main.pdf)).
+  - **Submission Package:** [manuscripts/conference_2_water/](../conference_2_water/) ([main.pdf](../conference_2_water/main.pdf)).
 - **Target Venue 2: ASCE-EWRI Congress (Environmental & Water Resources Institute)**
   - **Organizer:** American Society of Civil Engineers (ASCE).
   - **Track:** *Watershed Management, River Basin Water Quality, and Regulatory Compliance*.

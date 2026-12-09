@@ -34,7 +34,7 @@ print("=" * 80)
 
 # Paths
 DATA_DIR = "data/processed"
-GPKG_PATH = "data/hydrorivers_bangladesh.gpkg"
+GPKG_PATH = "data/raw/hydrorivers_bangladesh.gpkg"
 DB_PATH = os.path.join(DATA_DIR, "heavy_metal.db")
 
 # -----------------------------------------------------------------------------

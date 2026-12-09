@@ -35,7 +35,7 @@ import networkx as nx
 RNG_SEED = 42
 rng = np.random.default_rng(RNG_SEED)
 
-os.makedirs('data/paper_2_water_results', exist_ok=True)
+os.makedirs('data/derived/paper_2', exist_ok=True)
 os.makedirs('manuscripts/paper_2_environmental_pollution', exist_ok=True)
 os.makedirs('manuscripts/conference_2_water', exist_ok=True)
 
@@ -49,7 +49,7 @@ np.random.seed(42)
 # -----------------------------------------------------------------------------
 # 1. LOAD AUDITED DATA & BENCHMARKS
 # -----------------------------------------------------------------------------
-df_water = pd.read_csv('data/water_data.csv')
+df_water = pd.read_csv('data/processed/water_data.csv')
 print(f"Loaded water_data.csv: {len(df_water)} records across {df_water['Study_ID'].nunique()} studies.")
 
 # Benchmarks: WHO Drinking (2022 addenda), Bangladesh ECR Drinking (1997 Schedule 3 & 2023 Schedule 2), FAO Irrigation (1985)
@@ -292,9 +292,9 @@ for el in elements:
     exceed_records.append(row_data)
 
 df_exceed = pd.DataFrame(exceed_records)
-df_exceed.to_csv('data/paper_2_water_results/who_ecr_exceedance_summary.csv', index=False)
+df_exceed.to_csv('data/derived/paper_2/who_ecr_exceedance_summary.csv', index=False)
 df_sens = pd.DataFrame(sensitivity_master)
-df_sens.to_csv('data/paper_2_water_results/sensitivity_full_table.csv', index=False)
+df_sens.to_csv('data/derived/paper_2/sensitivity_full_table.csv', index=False)
 print("Saved who_ecr_exceedance_summary.csv and sensitivity_full_table.csv")
 
 # Compute true confirmed dissolved medians
@@ -307,7 +307,7 @@ for el in elements:
 # Stratification by analytical spectrometry instrumentation
 # High sensitivity: GF-AAS / HG-AAS / ICP-MS (DL < 0.001 mg/L)
 # Flame-AAS: FAAS / AAS (DL 0.005–0.050 mg/L)
-df_meta = pd.read_csv('data/paper_2_water_results/supplement_s1_studies.csv')
+df_meta = pd.read_csv('data/derived/paper_2/supplement_s1_studies.csv')
 merged_inst = pd.merge(df_water, df_meta[['Study_ID', 'Analytical_Method', 'Fraction']], on='Study_ID')
 high_sens_methods = ['GF-AAS / HG-AAS (Analytik Jena ZEEnit 700P)', 'ICP-MS', 'ICP-MS (Agilent 7700 series)']
 df_high_sens = merged_inst[merged_inst['Analytical_Method'].isin(high_sens_methods)]
@@ -341,7 +341,7 @@ for el in elements:
     })
 
 df_inst = pd.DataFrame(instrument_strat_records)
-df_inst.to_csv('data/paper_2_water_results/instrument_stratification_summary.csv', index=False)
+df_inst.to_csv('data/derived/paper_2/instrument_stratification_summary.csv', index=False)
 print("Saved instrument_stratification_summary.csv")
 
 # -----------------------------------------------------------------------------
@@ -382,7 +382,7 @@ df_c4['MI'] = df_c4['HEI']
 df_c4['HQ_Mean'] = df_c4['HEI'] / 4.0
 
 # Save individual records with indices
-df_c4.to_csv('data/paper_2_water_results/water_records_with_indices.csv', index=False)
+df_c4.to_csv('data/derived/paper_2/water_records_with_indices.csv', index=False)
 
 # Summary of Core-4
 hpi_med = float(df_c4['HPI'].median())
@@ -489,7 +489,7 @@ df_panel_sens = pd.DataFrame([
         'Pct_Above_100': round(hpi_pct_gt_100, 1)
     }
 ])
-df_panel_sens.to_csv('data/paper_2_water_results/hpi_panels_sensitivity.csv', index=False)
+df_panel_sens.to_csv('data/derived/paper_2/hpi_panels_sensitivity.csv', index=False)
 print("Saved hpi_panels_sensitivity.csv")
 
 # River-wise Table 2 for Core-4
@@ -509,7 +509,7 @@ for riv, grp in df_c4.groupby('River'):
         'Mean_HQ': round(float(grp['HQ_Mean'].median()), 2)
     })
 df_river_indices = pd.DataFrame(river_summary).sort_values(by='Median_HPI', ascending=False)
-df_river_indices.to_csv('data/paper_2_water_results/water_indices_summary_by_river.csv', index=False)
+df_river_indices.to_csv('data/derived/paper_2/water_indices_summary_by_river.csv', index=False)
 print("Saved water_indices_summary_by_river.csv")
 
 # -----------------------------------------------------------------------------
@@ -537,7 +537,7 @@ df_season_accounting = pd.DataFrame([
     {'Category': 'Excluded Pre-Monsoon / Summer (Mar–May)', 'N': int(season_counts.get('pre_monsoon', 0))},
     {'Category': 'Excluded Post-Monsoon / Unclassified / Annual Mean', 'N': int(season_counts.get('post_monsoon', 0) + season_counts.get('unclassified', 0))}
 ])
-df_season_accounting.to_csv('data/paper_2_water_results/seasonal_sample_accounting.csv', index=False)
+df_season_accounting.to_csv('data/derived/paper_2/seasonal_sample_accounting.csv', index=False)
 
 # Pre-monsoon Arsenic analysis (resolving Table 1 vs Table 3 median discrepancy)
 sub_pre = df_metal[df_metal['Season_Clean'] == 'pre_monsoon']
@@ -575,7 +575,7 @@ for el in elements:
 df_seasonal = pd.DataFrame(seasonal_tests).sort_values(by='P_Val')
 m = len(df_seasonal)
 df_seasonal['Holm_P'] = [min(1.0, p * (m - idx)) for idx, p in enumerate(df_seasonal['P_Val'])]
-df_seasonal.to_csv('data/paper_2_water_results/seasonal_contrast_analysis.csv', index=False)
+df_seasonal.to_csv('data/derived/paper_2/seasonal_contrast_analysis.csv', index=False)
 
 # 2. Within-study Random-Effects Meta-Analysis of log10(Dry/Wet)
 study_logratios = []
@@ -641,7 +641,7 @@ for el in elements:
     })
 
 df_within = pd.DataFrame(study_logratios)
-df_within.to_csv('data/paper_2_water_results/seasonal_within_study_contrasts.csv', index=False)
+df_within.to_csv('data/derived/paper_2/seasonal_within_study_contrasts.csv', index=False)
 print("Saved seasonal_contrast_analysis.csv and seasonal_within_study_contrasts.csv")
 
 # -----------------------------------------------------------------------------
@@ -649,7 +649,7 @@ print("Saved seasonal_contrast_analysis.csv and seasonal_within_study_contrasts.
 # -----------------------------------------------------------------------------
 print("\n--- 6. HydroSHEDS HydroRIVERS Polygon Clipping & Spatial Null Model ---")
 # Load true Bangladesh boundary polygon
-with open('data/bangladesh_boundary.geojson') as f:
+with open('data/raw/bangladesh_boundary.geojson') as f:
     bd_geojson = json.load(f)
 bd_polys = [Path(np.array(poly[0])) for poly in bd_geojson['geometry']['coordinates']]
 
@@ -666,7 +666,7 @@ station_coords = metal_stations[['Lat_WGS84', 'Lon_WGS84']].drop_duplicates().va
 n_station_points = len(station_coords)
 
 # Read HydroRIVERS GeoPackage
-conn = sqlite3.connect('data/hydrorivers_bangladesh.gpkg')
+conn = sqlite3.connect('data/raw/hydrorivers_bangladesh.gpkg')
 c = conn.cursor()
 c.execute('SELECT HYRIV_ID, NEXT_DOWN, ORD_STRA, DIS_AV_CMS, UPLAND_SKM, LENGTH_KM, MAIN_RIV, geom FROM hydrorivers_bangladesh')
 all_rows = c.fetchall()
@@ -799,7 +799,7 @@ df_spatial_summary = pd.DataFrame([
     {'Metric': f'Monte Carlo Null Model Expected Coverage ({n_station_points} Random Sites)', 'Value': f"{null_mean:.1f}% [95% CI: {null_ci_lo:.1f}–{null_ci_hi:.1f}%]"},
     {'Metric': 'Null Model Empirical Clustering P-Value', 'Value': f"{null_pval:.4f} (p <= 0.001)"}
 ])
-df_spatial_summary.to_csv('data/paper_2_water_results/spatial_coverage_summary.csv', index=False)
+df_spatial_summary.to_csv('data/derived/paper_2/spatial_coverage_summary.csv', index=False)
 
 # -----------------------------------------------------------------------------
 # 7. GENERATE PUBLICATION FIGURES (PHASE 5)
@@ -844,7 +844,7 @@ ax.grid(axis='y', linestyle='--', alpha=0.5)
 ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=True, fontsize=9.5)
 plt.tight_layout()
 
-fig.savefig('data/paper_2_water_results/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight')
+fig.savefig('data/derived/paper_2/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig1_exceedance.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/conference_2_water/fig1_exceedance.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
@@ -877,7 +877,7 @@ axes[7].legend(handles=handles, loc='center', frameon=True, fontsize=11, title='
 
 plt.suptitle('Seasonal Contrast Dynamics of Heavy Metals in Bangladesh River Waters', fontsize=13, fontweight='bold', y=0.98)
 plt.tight_layout()
-fig.savefig('data/paper_2_water_results/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight')
+fig.savefig('data/derived/paper_2/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig2_dilution.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/conference_2_water/fig2_dilution.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
@@ -909,7 +909,7 @@ ax.add_collection(lc_lt10)
 ax.scatter(station_coords[:,1], station_coords[:,0], c='#2b83ba', edgecolor='black', s=55, linewidth=1.0, zorder=6, label=f'Published Water Quality Sites (N={n_station_points})')
 
 # Plot 15 candidate monitoring stations from priority_future_monitoring_stations.csv
-df_priority = pd.read_csv('data/paper_2_water_results/priority_future_monitoring_stations.csv')
+df_priority = pd.read_csv('data/derived/paper_2/priority_future_monitoring_stations.csv')
 ax.scatter(df_priority['Recommended_Longitude'], df_priority['Recommended_Latitude'], 
            c='#e41a1c', marker='*', s=140, edgecolor='black', linewidth=1.0, zorder=7, 
            label='15 Prioritized Candidate Surveillance Reaches (Table 5)')
@@ -925,7 +925,7 @@ ax.legend(loc='lower right', frameon=True, fontsize=8.5, framealpha=0.95)
 ax.grid(linestyle=':', alpha=0.4)
 plt.tight_layout()
 
-fig.savefig('data/paper_2_water_results/spatial_coverage_map.png', dpi=300, bbox_inches='tight')
+fig.savefig('data/derived/paper_2/spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig3_spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/conference_2_water/fig3_spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
@@ -999,7 +999,7 @@ ax_d.set_ylim(0, 4300)
 ax_d.grid(axis='y', linestyle='--', alpha=0.5)
 
 plt.tight_layout()
-fig_ga.savefig('data/paper_2_water_results/graphical_abstract.png', dpi=300, bbox_inches='tight')
+fig_ga.savefig('data/derived/paper_2/graphical_abstract.png', dpi=300, bbox_inches='tight')
 fig_ga.savefig('manuscripts/paper_2_environmental_pollution/graphical_abstract.png', dpi=300, bbox_inches='tight')
 plt.close(fig_ga)
 print("Saved graphical_abstract.png (4 panels)")
@@ -1160,14 +1160,14 @@ res_dict = {
 }
 
 # Save results.json
-with open('data/paper_2_water_results/results.json', 'w') as f:
+with open('data/derived/paper_2/results.json', 'w') as f:
     json.dump(res_dict, f, indent=2)
-print("Saved data/paper_2_water_results/results.json")
+print("Saved data/derived/paper_2/results.json")
 
 # Generate LaTeX macros
 def make_macro_file(filepath):
     lines = ["% Auto-generated results macros from reproduction pipeline",
-             "% DO NOT EDIT DIRECTLY. Generated by scripts/reproduce_paper_2_results.py\n"]
+             "% DO NOT EDIT DIRECTLY. Generated by scripts/paper_2/reproduce_paper_2_results.py\n"]
     for k, v in res_dict.items():
         # Escape any special characters for LaTeX
         val = str(v).replace('%', r'\%').replace('–', '--')

@@ -23,16 +23,16 @@ echo "Updated stoten_paper_1_submission.zip"
 )
 echo "Updated env_poll_paper_2_submission.zip"
 
-# 3. Paper 3 (Environment International)
+# 3. Paper 3 (Environmental Research)
 (
   cd manuscripts/paper_3_systematic_review
-  zip -q -r ../submissions/env_intl_paper_3_submission.zip \
+  zip -q -r ../submissions/env_res_paper_3_submission.zip \
     main.pdf main.tex references.bib \
     elsarticle.cls elsarticle-harv.bst \
-    fig1_prisma.png fig2_forest.png fig3_spatial.png \
-    cover_letter_env_intl.md
+    fig1_prisma.png fig2_quality_heatmap.png fig3_evidence_map.png \
+    cover_letter_env_res.md
 )
-echo "Updated env_intl_paper_3_submission.zip"
+echo "Updated env_res_paper_3_submission.zip"
 
 # 4. Paper 4 (Scientific Data)
 (

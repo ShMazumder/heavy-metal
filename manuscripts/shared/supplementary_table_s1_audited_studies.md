@@ -43,6 +43,6 @@ Chemistry* | Korotoa | Water | AAS / Spectrophotometry | 10 | [10.1080/03067319.
 ---
 
 ### Quality Assurance and Screening Protocols
-1. **Coordinate Verification:** All sampling stations were georeferenced against documented coordinates or named geographic landmarks and snapped to HydroSHEDS HydroRIVERS river centerlines (mean offset: 357 m).
+1. **Coordinate Verification:** All 222 physical sampling stations were audited; the 85 georeferenced stations (58 unique coordinate pairs) were projected to UTM Zone 45N (EPSG:32645) and snapped to HydroSHEDS HydroRIVERS centerlines (mean offset: 379.6 m, median: 262.1 m; 75.3% ≤ 500 m).
 2. **Instrumentation Standards:** Studies utilized certified atomic absorption spectrophotometry (AAS, GF-AAS) or inductively coupled plasma mass spectrometry (ICP-MS, Agilent 7500/7700 series).
 3. **Traceability:** Raw spreadsheet matrices were audited against original published article PDF tables to resolve transcription and fill-down errors.

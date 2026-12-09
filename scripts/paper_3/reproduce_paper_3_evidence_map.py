@@ -304,7 +304,6 @@ cbar.ax.set_yticklabels(['Low / Unstated', 'Moderate / Partial', 'High / Robust'
 ax.set_title("8-Domain CEE / ROSES Critical Appraisal Matrix Across All 28 Studies", fontsize=13, fontweight='bold', pad=40)
 
 plt.tight_layout()
-fig.savefig(f"{FIG_DIR}/fig2_forest.png", dpi=300)
 fig.savefig(f"{FIG_DIR}/fig2_quality_heatmap.png", dpi=300)
 fig.savefig(f"{OUT_DIR}/fig2_quality_appraisal_heatmap.png", dpi=300)
 plt.close()
@@ -424,11 +423,10 @@ ax2.text(2, 63, "78.2% Major Network\nUNMONITORED at 25 km\n(93.2% Unmonitored a
 ax2.legend(loc='upper left', fontsize=9, frameon=True)
 
 plt.tight_layout()
-fig.savefig(f"{FIG_DIR}/fig3_spatial.png", dpi=300)
 fig.savefig(f"{FIG_DIR}/fig3_evidence_map.png", dpi=300)
 fig.savefig(f"{OUT_DIR}/fig3_evidence_map.png", dpi=300)
 plt.close()
-print("Saved fig3_spatial.png and fig3_evidence_map.png (Dedicated Review Evidence Atlas & Multi-Matrix Surveillance Synthesis)")
+print("Saved fig3_evidence_map.png (Dedicated Review Evidence Atlas & Multi-Matrix Surveillance Synthesis)")
 
 print("\n" + "=" * 75)
 print("PAPER 3 CRITICAL EVIDENCE SYNTHESIS PIPELINE COMPLETED SUCCESSFULLY!")

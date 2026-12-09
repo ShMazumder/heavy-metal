@@ -45,7 +45,7 @@ To bridge these fundamental scientific gaps, this study presents a comprehensive
 ## 2. Materials and Methods
 
 ### 2.1 Multi-Study Data Curation and Harmonization
-A systematic literature extraction protocol was conducted across academic databases (Scopus, Web of Science, ScienceDirect, PubMed, Google Scholar) covering peer-reviewed studies published between 2010 and 2024 on river sediment contamination in Bangladesh. Candidate studies were screened against strict inclusion criteria:
+A systematic literature extraction protocol was conducted across academic databases (Scopus, Web of Science, ScienceDirect, PubMed, Google Scholar) covering peer-reviewed studies published between 2010 and 2025 on river sediment contamination in Bangladesh. Candidate studies were screened against strict inclusion criteria:
 - Documented sampling stations with verifiable coordinates or identifiable geographic markers.
 - Explicit analytical instrumentation (ICP-MS, AAS, ICP-OES) with described acid digestion protocols (e.g., aqua regia, $HNO_3+HClO_4$, HF).
 - Explicitly stated measurement units and reporting basis (dry weight).
@@ -54,12 +54,12 @@ A systematic literature extraction protocol was conducted across academic databa
 Raw spreadsheet records ($N=557$) were audited against original PDF source texts. Several critical historical compilation discrepancies were resolved:
 1. **Missing River Imputation:** 149 records lacking river names in historical compilations were traced to typographical fill-down omissions in source tables and fully mapped to verified river systems: Paira (P14), Kirtankhola (P18), and Korotoa (P22, P23, P28).
 2. **Medium Separation:** Water and sediment records were segregated into distinct analytical pipelines. Sediment records ($N=289$) were standardized strictly to milligrams per kilogram dry weight ($\text{mg/kg dw}$).
-3. **Target Element Screening:** Target metals were selected based on sample size feasibility gates ($N \ge 80$, $\ge 5$ distinct river systems, non-detect rate $< 35\%$). Six primary metals met all criteria: Lead (Pb, $N=289$), Chromium (Cr, $N=274$), Cadmium (Cd, $N=269$), Copper (Cu, $N=235$), Nickel (Ni, $N=235$), and Arsenic (As, $N=228$). Because multiple sampling depths and seasons occurred at identical sites, these 289 sediment assays map to 133 unique georeferenced station centroids across the 12 river systems. For spatial modeling and autocorrelation, co-located temporal replicates were summarized by their station spatial centroids (yielding $N=132$ unique stations for Pb, $131$ for Cr, $132$ for Cd, $82$ for Cu, $82$ for Ni, and $127$ for As). Secondary metals (Zn, Fe, Mn, Co) were relegated to descriptive status due to geogenic baseline controls or sparse observations.
+3. **Target Element Screening:** Target metals were selected based on sample size feasibility gates ($N \ge 80$, $\ge 5$ distinct river systems, non-detect rate $< 35\%$). Six primary metals met all criteria: Lead (Pb, $N=289$), Chromium (Cr, $N=274$), Cadmium (Cd, $N=269$), Copper (Cu, $N=235$), Nickel (Ni, $N=235$), and Arsenic (As, $N=228$). Because multiple sampling depths and seasons occurred at identical sites, these 289 sediment assays map to 133 georeferenced observation events across 63 unique physical station identities (`Station_UID`) in the 10 sediment-monitored river systems. For spatial modeling and autocorrelation, assays were evaluated on georeferenced coordinates (yielding $N=132$ assays for Pb, $131$ for Cr, $132$ for Cd, $82$ for Cu, $82$ for Ni, and $127$ for As). Secondary metals (Zn, Fe, Mn, Co) were relegated to descriptive status due to geogenic baseline controls or sparse observations.
 
 ### 2.2 River Network Topology Extraction and Station Snapping
 To account for fluvial connectivity, river reaches were derived from the HydroSHEDS HydroRIVERS v1.0 dataset (Lehner and Grill, 2013). The regional network was clipped to the geographic and transboundary extent of Bangladesh ($87.5^\circ\text{E}\text{--}93.0^\circ\text{E}$, $20.0^\circ\text{N}\text{--}27.0^\circ\text{N}$), yielding 55,668 distinct river reach segments. 
 
-Sampling stations with validated GPS coordinates were projected into metric coordinates (EPSG:3857, WGS 84 / Pseudo-Mercator) and snapped to the nearest HydroRIVERS reach polyline via spatial index distance joining. Snapping accuracy demonstrated high spatial fidelity: 67.4% of stations were within 500 m of the river centerline, 97.7% were within 1,000 m, and 100% were within 2,021 m (mean offset: 357 m), consistent with channel widths and deltaic meandering in the lower Bengal basin.
+Sampling stations with validated GPS coordinates were projected into metric UTM Zone 45N coordinates (EPSG:32645) and snapped to the nearest HydroRIVERS reach polyline via spatial index distance joining. Across all 85 georeferenced physical stations in the master database, metric snapping yielded a mean offset of 379.6 m (median: 262.1 m; 75.3% within 500 m; 96.5% within 1,000 m; max: 1,854.4 m; within the 63 georeferenced sediment stations: mean 377.7 m, median 324.6 m, 74.6% within 500 m, 98.4% within 1,000 m), consistent with channel widths and deltaic meandering in the lower Bengal basin.
 
 For each snapped reach, the following topological covariates were extracted:
 - `HYRIV_ID`: Unique reach identifier.
@@ -90,8 +90,8 @@ Seven predictive modeling architectures were developed and benchmarked:
    $$\hat{Z}_{RK}(s_0) = \hat{m}_{ML}(s_0) + \hat{e}_{OK}(s_0)$$
    where $\hat{m}_{ML}(s_0)$ represents the deterministic trend predicted by the tree ensemble from catchment covariates, and $\hat{e}_{OK}(s_0)$ is the Ordinary Kriging estimate of the spatially autocorrelated residual vector $e_i = Z(s_i) - \hat{m}_{ML}(s_i)$. Non-negativity constraints were enforced post-interpolation.
 
-### 2.5 Validation Strategy and Evaluation Metrics
-Models were validated using 5-fold spatial cross-validation. Data folds were partitioned with fixed random seed stratification to ensure identical training and evaluation subsets across all seven algorithms. 
+### 2.5 Dual Validation Strategy and Evaluation Metrics
+Models were evaluated under a dual-validation protocol: (1) interpolative 5-fold cross-validation within monitored corridors using fixed random seed stratification across all seven algorithms; and (2) strict Leave-One-River-Out (LORO) spatial cluster validation using `LeaveOneGroupOut` across independent river basins.
 
 Model predictive accuracy was evaluated across four complementary metrics:
 - Root Mean Squared Error (RMSE):
@@ -142,7 +142,7 @@ Arsenic exhibited the highest degree of spatial clustering ($I = +0.8171, z = +1
 ### 3.2 Machine Learning and Geostatistical Benchmark
 Cross-validation performance demonstrated pronounced differences between purely spatial geostatistical techniques and catchment-aware machine learning (Table 2).
 
-**Table 2:** 5-Fold spatial cross-validation benchmark across seven model architectures.
+**Table 2:** Interpolative 5-fold cross-validation benchmark within monitored corridors across seven model architectures.
 | Heavy Metal | Random Forest | XGBoost | LightGBM | **CatBoost** | Ordinary Kriging (OK) | Hybrid RK (RF) | Hybrid RK (LGB) | Champion Architecture |
 |---|---|---|---|---|---|---|---|---|
 | **Pb ($R^2$)** | 0.5365 | 0.6314 | 0.4726 | **0.6393** | 0.5129 | 0.4462 | 0.4195 | **CatBoost** |
@@ -185,7 +185,7 @@ TreeSHAP feature importance rankings (Figure 1) revealed that sediment metal con
 - **Copper (Cu) & Nickel (Ni):** Local sub-catchment drainage area ($|\text{SHAP}| = 6.93$ and $6.31$) and sediment pH ($|\text{SHAP}| = 4.51$ and $5.91$) were the primary predictors, illustrating that alkaline sediment conditions facilitate the precipitation and binding of divalent cations into benthic sediments.
 - **Arsenic (As):** Controlled by regional longitudinal gradient ($|\text{SHAP}| = 1.88$) and pH ($|\text{SHAP}| = 1.76$), confirming the known geochemical mechanism of arsenic desorption under alkaline reducing conditions in Bengal delta sediments.
 
-*(Insert Figure 1: [shap_feature_importance_panel.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vi_shap/shap_feature_importance_panel.png) — Multi-panel TreeSHAP feature attribution plots across all six target heavy metals).*
+*(Insert Figure 1: [fig1_shap.png](fig1_shap.png) — Multi-panel TreeSHAP feature attribution plots across all six target heavy metals).*
 
 ### 3.4 National River Reach Predictions and Ecological Risk Cartography
 Applying the champion models across all 55,668 HydroRIVERS reach segments enabled the first contiguous, reach-level spatial assessment of sediment heavy metals across Bangladesh (Figure 2).
@@ -202,7 +202,7 @@ Over half of all river reach segments in Bangladesh (**55.76%**) exhibit **Very 
 
 Crucially, full-suite uncertainty propagation across all six target metals revealed that mean prediction coefficients of variation ($CV = \sigma/\mu$) remained modest across reaches: 8.3% for Ni, 12.6% for Cr, 13.0% for As, 13.6% for Pb, 16.1% for Cu, and 17.3% for Cd, yielding an overall network composite $RI$ mean of $498.25 \pm 68.20$ ($\text{mean } CV = 13.6\%$). Reaches exhibiting high composite uncertainty ($CV > 0.50$) accounted for only 0.04% of national stream segments. Furthermore, Hakanson's Potential Ecological Risk Index is a geochemical screening framework relative to Upper Continental Crust (UCC) crustal baselines; it serves to prioritize river corridors for surveillance and source control rather than asserting field-verified biological damage or benthic community collapse.
 
-*(Insert Figure 2: [national_ecological_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vii_predictions_risk/national_ecological_risk_map.png) — High-resolution national continuous river-reach ecological risk map ($RI$) of Bangladesh).*
+*(Insert Figure 2: [fig2_risk_map.png](fig2_risk_map.png) — High-resolution national continuous river-reach ecological risk map ($RI$) of Bangladesh).*
 
 ---
 

@@ -1,7 +1,7 @@
 # 🚀 Publication Launch Checklist (Authoritative: Option A — Review First)
 
 > [!IMPORTANT]
-> **Governing Publication Strategy:** [`docs/plan_updated.md`](file:///Users/rohansmac/Documents/projects/heavy-metal/docs/plan_updated.md).
+> **Governing Publication Strategy:** [`docs/plan_updated.md`](plan_updated.md).
 > All current submission ZIPs in `manuscripts/submissions/` are **FROZEN**. No manuscript will be uploaded until it passes its independent scientific validation, data availability, and author metadata requirements.
 
 ---
@@ -43,7 +43,7 @@ Replace placeholder text in all manuscript `.tex`, markdown, and `.zenodo.json` 
   - *Zero-APC Fallback:* Transfer to *Data in Brief* (Elsevier, hybrid option / waiver available).
 
 ### 3. Zenodo Data Deposit Lifecycle
-- Archive [`zenodo_heavy_metal_database_v1.0.0.zip`](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/submissions/zenodo_heavy_metal_database_v1.0.0.zip) (7.7 MB, with Parquet, SQLite, CSV, GIS layers) is registered under reserved DOI `10.5281/zenodo.24414976`.
+- Archive [`zenodo_heavy_metal_database_v1.0.0.zip`](../manuscripts/submissions/zenodo_heavy_metal_database_v1.0.0.zip) (7.7 MB, with Parquet, SQLite, CSV, GIS layers) is registered under reserved DOI `10.5281/zenodo.24414976`.
 - **Status:** Retained in **Draft** mode during preparation.
 - **Trigger to Publish:** Click **"Publish"** only when Paper 4 or Paper 3 editors/reviewers explicitly require live data access. Manuscripts must not falsely claim live data access while the deposit remains unreleased.
 
