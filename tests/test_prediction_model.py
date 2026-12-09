@@ -82,6 +82,23 @@ class TestPredictionModelHelpers(unittest.TestCase):
         self.assertTrue(np.all((out["Prob_HI_gt_1"] >= 0.0) & (out["Prob_HI_gt_1"] <= 1.0)))
         self.assertTrue(np.all((out["Prob_CR_gt_1e4"] >= 0.0) & (out["Prob_CR_gt_1e4"] <= 1.0)))
 
+    def test_extracted_hasi_and_track_b_artifacts(self):
+        import pathlib
+        out_dir = pathlib.Path(__file__).resolve().parent.parent / "data" / "derived" / "prediction_model"
+        t1 = pd.read_csv(out_dir / "hasi_table1_soil.csv")
+        t2 = pd.read_csv(out_dir / "hasi_table2_water.csv")
+        t3 = pd.read_csv(out_dir / "hasi_table3_crops.csv")
+        tb = pd.read_parquet(out_dir / "track_b_soil_crop_pairs.parquet")
+        wa = pd.read_parquet(out_dir / "water_augmented_modeling_table.parquet")
+
+        self.assertEqual(len(t1), 45)
+        self.assertEqual(len(t2), 43)
+        self.assertEqual(len(t3), 94)
+        self.assertEqual(len(tb), 94)
+        self.assertFalse(t3["Division"].isna().any())
+        self.assertEqual(len(wa), 196)
+        self.assertTrue(set(["Primary_Site_DB", "Hasi2025_River_Study"]).issubset(set(wa["Data_Origin"])))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

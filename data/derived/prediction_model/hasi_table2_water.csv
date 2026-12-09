@@ -1,0 +1,44 @@
+Division,Sampling_Site,Reference,As,Cd,Pb,Ni,Cr,Mn,Zn,Cu,Ref_Key,River_Canonical,Overlaps_P01_P28,Is_River_or_Surface
+Dhaka,Dhaka (Rivers and Canals),Uddin et al. (2016),,0.2,0.31,,,,0.1,0.02,Uddin_2016,,False,True
+Dhaka,Banglabazar (Irrigation Water),Ahmed et al. (2018),0.62,0.01,1.75,,0.45,,8.6,1.43,Ahmed_2018,,False,True
+Dhaka,Kashimpur (Irrigation Water),Ahmed et al. (2018),0.2,0.01,0.35,,0.92,,9.86,4.33,Ahmed_2018,,False,True
+Dhaka,Chandra (Irrigation Water),Ahmed et al. (2018),0.16,0.01,0.36,,0.85,,13.7,6.04,Ahmed_2018,,False,True
+Dhaka,Buriganga River,Akbor et al. (2020),0.0,0.0,0.11,,0.06,,0.67,0.57,Akbor_2020,Buriganga,False,True
+Dhaka,Buriganga River,Hossain et al. (2020),,,0.3,1.36,2.85,,1.25,0.8,Hossain_2020,Buriganga,False,True
+Dhaka,Turag River,Hossain et al. (2020),,,0.39,0.89,0.69,,1.84,0.95,Hossain_2020,Turag,False,True
+Dhaka,"DEPZ, Savar (Surface Water)",Khanam et al. (2011),3.39,0.01,3.65,0.01,0.0,0.27,0.24,0.04,Khanam_2011,,False,True
+Dhaka,Dhaka (Surface Water),"Ahmad and Goni, (2010)",,0.06,0.21,0.19,0.43,,0.95,2.17,Ahmad_2010,,False,True
+Dhaka,Burigangga River,Majed et al. (2022),,0.0,0.02,0.03,0.22,,0.12,,Majed_2022,Buriganga,False,True
+Dhaka,DEPZ Area (Surface Water),Ahmed et al. (2012),0.01,,0.07,0.06,0.04,,0.88,0.2,Ahmed_2012,,False,True
+Dhaka,Meghna River,Islam et al. (2020),0.01,0.01,0.01,0.01,0.02,0.02,0.04,,Islam_2020,Meghna,False,True
+Dhaka,Shitolokha River,Rahman et al. (2020),0.01,0.0,0.02,0.03,0.06,0.19,0.08,,Rahman_2020,Shitalakhya,False,True
+Dhaka,Buriganga river,Progga et al. (2020),0.08,0.1,0.1,0.06,0.07,0.12,,,Progga_2020,Buriganga,False,True
+Dhaka,Turag River,"Hossen and Mostafa, (2023)",0.0,0.01,0.01,0.13,0.06,0.71,0.3,0.23,Hossen_2023,Turag,False,True
+Dhaka,Buriganga River,"Hossen and Mostafa, (2023)",0.0,0.0,0.27,0.97,1.99,0.0,1.07,0.67,Hossen_2023,Buriganga,False,True
+Dhaka,Dhaka (Surface Water),Saha et al. (2017),0.0,0.0,0.17,0.01,0.0,0.01,0.13,1.12,Saha_2017,,False,True
+Dhaka,Meghna River,Rahman et al. (2020),,0.01,0.18,,0.07,,,,Rahman_2020,Meghna,False,True
+Dhaka,Turag River,Shawon et al. (2021),0.07,,0.06,0.05,0.0,,0.01,0.05,Shawon_2021,Turag,False,True
+Chattogram,Karnaphuli River,Ali et al. (2016),0.03,0.01,0.02,,0.09,,,,Ali_2016,Karnaphuli,True,True
+Chattogram,Halda River,Choudhury et al. (2024),0.05,0.02,0.58,0.08,0.11,,0.03,0.16,Choudhury_2024,Halda,False,True
+Chattogram,Baremba Khal (Sub-River Patenga),Choudhury et al. (2024),0.0,0.0,0.02,0.01,0.02,,0.02,0.02,Choudhury_2024,Baremba Khal,False,True
+Chattogram,Naf River (Saint Martin),Choudhury et al. (2024),0.0,0.06,0.21,0.2,0.03,,0.05,0.05,Choudhury_2024,Naf,False,True
+Chattogram,"Madarikhal,Modunaghat Halda River",Dey et al. (2021),0.06,0.01,1.28,,0.07,0.47,0.55,294.08,Dey_2021,Halda,False,True
+Chattogram,Halda River,"Hossen and Mostafa, (2023)",0.07,0.03,0.08,0.04,0.06,1.53,0.35,0.19,Hossen_2023,Halda,False,True
+Chattogram,Karnaphuli River,"Hossen and Mostafa, (2023)",0.0,0.17,0.02,0.02,0.01,1.53,0.06,0.01,Hossen_2023,Karnaphuli,False,True
+Chattogram,"Kutubdia Channel near Matarbari, Cox ’ s Bazar",Hossain et al. (2020),,,0.03,,0.06,0.09,0.08,0.03,Hossain_2020,,False,True
+Khulna,Pasur River,Ali et al. (2018),0.01,0.0,0.02,,0.05,,,,Ali_2018,Passur,False,True
+Khulna,Rupsa River,"Rahman and Hassan, (2020)",0.02,0.01,0.14,0.05,0.06,0.09,3.68,1.32,Rahman_2020,Rupsha,False,True
+Khulna,Sundarban River (Sundarbans),Choudhury et al. (2024),0.0,0.02,0.06,0.12,0.05,,0.03,0.04,Choudhury_2024,,False,True
+Khulna,Bhairab River,Ali et al. (2022),0.01,0.0,0.03,,0.04,,,,Ali_2022,Bhairab,False,True
+Khulna,Pasur River,Islam et al. (2020),0.01,0.01,0.03,0.02,0.04,0.07,0.03,,Islam_2020,Passur,False,True
+Khulna,Rupsa River,Islam et al. (2020),0.01,0.01,0.02,0.02,0.05,0.29,0.07,,Islam_2020,Rupsha,False,True
+Khulna,Passur River,"Hossen and Mostafa, (2023)",0.0,0.0,0.0,0.0,0.02,0.0,0.01,0.02,Hossen_2023,Passur,False,True
+Khulna,Sela River,"Hossen and Mostafa, (2023)",0.0,0.03,0.08,0.15,0.03,0.4,0.02,0.02,Hossen_2023,Sela,False,True
+Rajshahi,"Ruppur, Ishwardi (Surface Water)",Sheema et al. (2024),0.05,0.01,0.06,,1.99,,,,Sheema_2024,,False,True
+Rajshahi,Korotoa River,Islam et al. (2015d),0.01,0.01,0.04,0.04,0.08,,,0.07,Islam_2015d,Korotoa,True,True
+Rajshahi,Rajshahi City (Irrigation Water),,0.01,0.02,1.17,,,2.2,0.19,0.39,,,False,True
+Rajshahi,Rajshahi City (Ground Water),Shahriar et al. (2023b),,0.02,0.21,,0.01,0.35,,,Shahriar_2023b,,False,False
+Rajshahi,Rajshahi City (Irrigation Water),Shahriar et al. (2023a),,0.01,0.09,,0.01,0.26,,,Shahriar_2023a,,False,True
+Rajshahi,Roppur nuclear power plant (Ground Water),Uddin et al. (2018),0.25,0.0,0.01,31.85,0.0,,0.0,0.01,Uddin_2018,,False,False
+Rajshahi,Kortoya River,Islam et al. (2020),0.0,0.01,0.01,0.01,0.01,0.16,0.05,,Islam_2020,Korotoa,False,True
+Rajshahi,Rajshahi City (Pond Water),Flowra et al. (2012),,,4.12,,,76.57,1.25,1.79,Flowra_2012,,False,False

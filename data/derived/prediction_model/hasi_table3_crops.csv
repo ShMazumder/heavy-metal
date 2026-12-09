@@ -1,0 +1,95 @@
+Division,Plant_Species,Reference,As,Cd,Pb,Ni,Cr,Mn,Zn,Cu,Ref_Key,Plant_Species_Clean,Crop_Group
+Dhaka,Solanum tuberosum (Paotato),Shaheen et al. (2016),0.01,0.01,0.01,0.64,0.53,6.93,3.02,4.3,Shaheen_2016,Solanum tuberosum (Paotato),Root_Tuber
+Dhaka,,Haque et al. (2021),0.28,0.15,1.33,,,,7.52,1.56,Haque_2021,Solanum tuberosum (Paotato),Root_Tuber
+Dhaka,,Alam et al. (2023),,0.05,0.51,,0.37,,,,Alam_2023,Solanum tuberosum (Paotato),Root_Tuber
+Dhaka,Solanum lycopersicum,Shaheen et al. (2016),0.01,0.06,0.01,0.69,0.8,6.32,2.0,9.72,Shaheen_2016,Solanum lycopersicum,Fruit_Vegetable
+Dhaka,(Tomato),"Islam and Hoque, (2014)",0.01,0.05,0.23,2.13,1.23,,24.73,17.5,Islam_2014,Solanum lycopersicum,Fruit_Vegetable
+Dhaka,,Haque et al. (2021),0.17,0.37,2.19,,,,11.2,1.56,Haque_2021,Solanum lycopersicum,Fruit_Vegetable
+Dhaka,,Islam et al. (2015a),0.06,0.11,0.85,1.6,0.68,,,11.0,Islam_2015a,Solanum lycopersicum,Fruit_Vegetable
+Dhaka,,Alam et al. (2023),,0.23,0.24,,0.3,,,,Alam_2023,Solanum lycopersicum,Fruit_Vegetable
+Dhaka,Phaseolus vulgaris (Bean),Shaheen et al. (2016),0.02,0.01,0.06,2.05,1.11,28.35,4.75,6.04,Shaheen_2016,Phaseolus vulgaris (Bean),Pulse
+Dhaka,,Proshad et al. (2020),1.64,2.24,8.74,20.16,21.1,,,14.15,Proshad_2020,Phaseolus vulgaris (Bean),Pulse
+Dhaka,,Haque et al. (2021),0.24,0.18,1.25,,,,7.28,1.42,Haque_2021,Phaseolus vulgaris (Bean),Pulse
+Dhaka,,Alam et al. (2023),,0.17,0.34,,0.32,,,,Alam_2023,Phaseolus vulgaris (Bean),Pulse
+Dhaka,Solanum melongena (Brinjal),Shaheen et al. (2016),0.01,0.04,0.01,0.95,0.5,13.75,0.57,6.82,Shaheen_2016,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Rahman et al. (2019),0.14,0.42,0.75,3.1,0.84,,,16.0,Rahman_2019,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Proshad et al. (2018),0.04,0.24,0.07,6.03,1.03,,18.68,8.3,Proshad_2018,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Mizan et al. (2020),,0.23,1.62,,,18.51,33.53,11.79,Mizan_2020,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Akbor et al. (2020),0.09,0.42,0.54,,,3.7,25.0,,Akbor_2020,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Haque et al. (2021),0.35,0.36,2.58,,,,14.7,1.98,Haque_2021,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,,Alam et al. (2023),,0.03,0.49,,0.19,,,,Alam_2023,Solanum melongena (Brinjal),Fruit_Vegetable
+Dhaka,Brassica oleracea var. (Cauliflower),Alam et al. (2023),,0.04,0.95,,,,,,Alam_2023,Brassica oleracea var. (Cauliflower),Leafy
+Dhaka,Capsicum annuum (Green,Proshad et al. (2020),2.91,1.43,28.14,30.2,20.78,,,14.97,Proshad_2020,Capsicum annuum (Green,Fruit_Vegetable
+Dhaka,Chili),"Islam and Hoque, (2014)",0.01,0.33,0.17,4.76,1.23,,33.29,24.18,Islam_2014,Chili),General_Crop
+Dhaka,,Alam et al. (2023),,0.04,0.17,,0.05,,,,Alam_2023,Chili),General_Crop
+Dhaka,Cucurbita pepo. (Pumkin),Islam et al. (2015a),,0.02,0.72,4.8,0.62,,,10.0,Islam_2015a,Cucurbita pepo. (Pumkin),Fruit_Vegetable
+Dhaka,,Haque et al. (2021),0.32,0.49,1.23,,0.29,,11.2,1.42,Haque_2021,Cucurbita pepo. (Pumkin),Fruit_Vegetable
+Dhaka,,"Islam and Hoque, (2014)",,0.01,0.25,5.82,1.45,,46.1,11.44,Islam_2014,Cucurbita pepo. (Pumkin),Fruit_Vegetable
+Dhaka,Zea mays (Maize),Islam et al. (2015a),,0.08,0.17,1.3,1.8,,0.64,2.3,Islam_2015a,Zea mays (Maize),Cereal
+Dhaka,Triticum aestivum (Wheat),Ahmed et al. (2015),0.28,0.01,0.22,0.15,0.35,22.08,15.47,1.89,Ahmed_2015,Triticum aestivum (Wheat),Cereal
+Dhaka,Oryza sativa (Rice),Kormoker et al. (2022),4.66,0.24,11.93,13.23,22.46,,35.71,28.75,Kormoker_2022,Oryza sativa (Rice),Cereal
+Dhaka,,Proshad et al. (2019),1.37,0.09,3.19,5.0,8.47,,,17.11,Proshad_2019,Oryza sativa (Rice),Cereal
+Dhaka,,Islam et al. (2015a),0.17,0.06,0.19,1.4,0.91,,,6.3,Islam_2015a,Oryza sativa (Rice),Cereal
+Dhaka,,Goni et al. (2014),,2.03,17.74,2.23,10.51,,17.97,18.42,Goni_2014,Oryza sativa (Rice),Cereal
+Dhaka,,Ahmed et al. (2015),0.32,0.09,0.71,0.21,0.18,4.65,13.18,1.99,Ahmed_2015,Oryza sativa (Rice),Cereal
+Dhaka,Amaranthus dubius (Red,Haque et al. (2021),0.19,0.26,2.17,,,,11.76,1.25,Haque_2021,Amaranthus dubius (Red,Leafy
+Dhaka,General Plants (Vegetables),Uddin et al. (2016),,3.7,42.25,,,,268.5,36.0,Uddin_2016,General Plants (Vegetables),General_Crop
+Dhaka,,Sultan et al. (2022),0.12,1.04,26.96,6.12,16.84,62.7,58.18,16.63,Sultan_2022,General Plants (Vegetables),General_Crop
+Dhaka,,Ahmed et al. (2018),1.07,143.0,8.1,,4.34,,54.13,12.91,Ahmed_2018,General Plants (Vegetables),General_Crop
+Dhaka,,Ahmed et al. (2018),0.63,0.97,5.03,,8.04,,44.82,23.98,Ahmed_2018,General Plants (Vegetables),General_Crop
+Dhaka,,Ahmed et al. (2018),0.69,0.15,4.98,,4.39,,56.39,12.85,Ahmed_2018,General Plants (Vegetables),General_Crop
+Dhaka,,Shammi et al. (2021),,0.02,6.65,3.62,6.0,141.24,54.03,12.61,Shammi_2021,General Plants (Vegetables),General_Crop
+Dhaka,,Jolly et al. (2023),0.07,0.1,0.1,0.05,0.06,0.1,,,Jolly_2023,General Plants (Vegetables),General_Crop
+Dhaka,,Rahman et al. (2022),0.11,,2.69,2.56,,7.19,7.06,4.19,Rahman_2022,General Plants (Vegetables),General_Crop
+Rajshahi,Solanum tuberosum (Paotato),"Alam et al. (2023), Islam et al. (2015b)",,0.05,0.45,,0.33,,,,Alam_2023,Solanum tuberosum (Paotato),Root_Tuber
+Rajshahi,,,0.92,0.29,1.5,2.1,1.7,,,12.0,,Solanum tuberosum (Paotato),Root_Tuber
+Rajshahi,Oryza sativa (Rice),Shahriar et al. (2023b),,1.13,6.87,,0.43,44.58,,,Shahriar_2023b,Oryza sativa (Rice),Cereal
+Rajshahi,,Islam et al. (2014),0.47,0.05,0.71,1.0,1.8,,2.1,1.7,Islam_2014,Oryza sativa (Rice),Cereal
+Rajshahi,,"Islam et al. (2015b), Islam et al. (2015a), Islam",0.05,0.03,1.9,1.6,1.2,,,11.0,Islam_2015b,Oryza sativa (Rice),Cereal
+Rajshahi,Triticum aestivum (Wheat),et al. (2015b),0.24,0.25,4.8,3.7,3.5,,,10.0,et_2015b,Triticum aestivum (Wheat),Cereal
+Rajshahi,Zea mays (Maize),,1.0,0.32,2.4,2.3,2.1,,,13.0,,Zea mays (Maize),Cereal
+Rajshahi,Solanum lycopersicum (Tomato),Alam et al. (2023),,0.05,0.16,,0.2,,,,Alam_2023,Solanum lycopersicum (Tomato),Fruit_Vegetable
+Rajshahi,Phaseolus vulgaris (Bean),Alam et al. (2023),,0.06,0.16,,0.25,,,,Alam_2023,Phaseolus vulgaris (Bean),Pulse
+Rajshahi,Solanum melongena (Brinjal),Alam et al. (2023),,0.08,0.21,,0.1,,,,Alam_2023,Solanum melongena (Brinjal),Fruit_Vegetable
+Rajshahi,Brassica oleracea var.,"Alam et al. (2023), Islam et al. (2015b)",,0.06,0.17,,0.13,,,,Alam_2023,Brassica oleracea var.,Leafy
+Rajshahi,(Cauliflower),,0.05,0.03,3.5,1.5,1.0,,,10.0,,Brassica oleracea var.,Leafy
+Rajshahi,Capsicum annuum (Green,"Alam et al. (2023), Islam et al. (2015b)",,0.07,0.11,,0.19,,,,Alam_2023,Capsicum annuum (Green,Fruit_Vegetable
+Rajshahi,chili),,0.34,0.42,1.8,2.8,,,,8.1,,chili),General_Crop
+Rajshahi,General Plants (Vegetables),Islam et al. (2015c),0.24,0.06,0.49,0.46,0.62,,2.83,1.7,Islam_2015c,General Plants (Vegetables),General_Crop
+Rajshahi,,Sheema et al. (2024),0.15,0.19,2.19,,9.22,,,,Sheema_2024,General Plants (Vegetables),General_Crop
+Rajshahi,Zea mays (Maize),Islam et al. (2014),,0.1,0.33,1.4,1.9,,3.6,2.3,Islam_2014,Zea mays (Maize),Cereal
+Sylhet,Oryza sativa (Rice),Alam et al. (2020),,0.05,0.02,,,338.0,60.4,19.08,Alam_2020,Oryza sativa (Rice),Cereal
+Khulna,Solanum tuberosum (Paotato),Chakraborty et al. (2022),0.13,,0.12,1.3,1.92,17.01,,9.57,Chakraborty_2022,Solanum tuberosum (Paotato),Root_Tuber
+Khulna,,Islam et al. (2018),0.12,0.45,0.57,,,1.9,43.0,,Islam_2018,Solanum tuberosum (Paotato),Root_Tuber
+Khulna,Solanum lycopersicum,Islam et al. (2018),0.16,0.37,0.41,,,4.6,50.0,,Islam_2018,Solanum lycopersicum,Fruit_Vegetable
+Khulna,(Tomato),Uddin et al. (2019),,0.63,11.36,,,24.5,30.7,8.76,Uddin_2019,Solanum lycopersicum,Fruit_Vegetable
+Khulna,,Chakraborty et al. (2022),0.33,,0.11,2.04,1.02,23.45,,12.2,Chakraborty_2022,Solanum lycopersicum,Fruit_Vegetable
+Khulna,Phaseolus vulgaris (Bean),Islam et al. (2018),0.21,0.29,0.53,,,2.8,28.0,,Islam_2018,Phaseolus vulgaris (Bean),Pulse
+Khulna,Solanum melongena (Brinjal),Uddin et al. (2019),,0.23,1.62,,,18.51,33.53,11.79,Uddin_2019,Solanum melongena (Brinjal),Fruit_Vegetable
+Khulna,,Islam et al. (2018),0.09,0.42,0.54,,,3.7,25.0,,Islam_2018,Solanum melongena (Brinjal),Fruit_Vegetable
+Khulna,,Chakraborty et al. (2022),0.18,,0.18,2.01,0.85,19.74,,16.41,Chakraborty_2022,Solanum melongena (Brinjal),Fruit_Vegetable
+Khulna,Brassica oleracea var .,Islam et al. (2018),0.1,0.3,0.51,,,3.31,15.0,,Islam_2018,Brassica oleracea var .,Leafy
+Khulna,(Cauliflower),Uddin et al. (2019),,0.39,3.45,,,8.57,38.11,2.989,Uddin_2019,Brassica oleracea var .,Leafy
+Khulna,Amaranthus dubius (Red,Uddin et al. (2019),,0.72,13.15,,,22.07,27.49,14.45,Uddin_2019,Amaranthus dubius (Red,Leafy
+Khulna,amaranth),Chakraborty et al. (2022),0.67,,0.62,4.29,1.63,68.77,,23.96,Chakraborty_2022,amaranth),General_Crop
+Khulna,Capsicum annuum (Green,Chakraborty et al. (2022),0.16,,0.12,1.27,1.52,20.55,,12.37,Chakraborty_2022,Capsicum annuum (Green,Fruit_Vegetable
+Khulna,Spinacia oleracea L. (Spinach),Uddin et al. (2019),,0.71,121.02,,,32.11,40.33,13.49,Uddin_2019,Spinacia oleracea L. (Spinach),Leafy
+Khulna,,Chakraborty et al. (2022),0.37,,0.17,0.98,2.1,53.77,,17.39,Chakraborty_2022,Spinacia oleracea L. (Spinach),Leafy
+Khulna,Carota sativa (Carrot),Chakraborty et al. (2022),0.15,,0.13,1.55,0.98,16.46,,16.51,Chakraborty_2022,Carota sativa (Carrot),Root_Tuber
+Khulna,Cucumis sativus L. (Cucumber),Chakraborty et al. (2022),0.24,,0.13,1.46,1.35,23.21,,17.32,Chakraborty_2022,Cucumis sativus L. (Cucumber),General_Crop
+Khulna,Ipomoea aqutica (Water,Uddin et al. (2019),,0.48,7.91,,,87.5,17.11,15.42,Uddin_2019,Ipomoea aqutica (Water,General_Crop
+Khulna,Brassica oleracea var. (Cabbage),Islam et al. (2018),0.31,0.26,0.51,,,6.1,38.0,,Islam_2018,Brassica oleracea var. (Cabbage),Leafy
+Khulna,Spinacia oleracea L. (Spinach),Islam et al. (2019),0.36,0.48,0.33,,,6.9,40.0,,Islam_2019,Spinacia oleracea L. (Spinach),Leafy
+Khulna,Cucurbita pepo. (Pumkin),Uddin et al. (2019),,0.34,13.14,,,28.04,42.21,10.55,Uddin_2019,Cucurbita pepo. (Pumkin),Fruit_Vegetable
+Khulna,,Chakraborty et al. (2022),0.13,,4.91,4.2,1.42,18.23,,14.76,Chakraborty_2022,Cucurbita pepo. (Pumkin),Fruit_Vegetable
+Khulna,Oryza sativa (Rice),Dhar et al. (2019),0.13,,2.38,2.94,,9.03,8.67,3.89,Dhar_2019,Oryza sativa (Rice),Cereal
+Khulna,General Plants (Vegetables),Rahman et al. (2023),0.09,0.04,0.87,,1.62,0.05,19.97,15.81,Rahman_2023,General Plants (Vegetables),General_Crop
+Khulna,,Dhar et al. (2019),0.11,,2.69,2.56,,7.19,7.06,4.19,Dhar_2019,General Plants (Vegetables),General_Crop
+Khulna,,Halder et al. (2022),3.78,1.83,218.9,,,143.2,1126.6,,Halder_2022,General Plants (Vegetables),General_Crop
+Rangpur,Solanum tuberosum (Paotato),Asha et al. (2024),0.4,0.04,0.1,0.56,0.38,14.4,6.65,8.79,Asha_2024,Solanum tuberosum (Paotato),Root_Tuber
+Rangpur,Oryza sativa (Rice),Halim et al. (2015),1.03,,1.05,2.09,1.58,27.13,18.74,5.41,Halim_2015,Oryza sativa (Rice),Cereal
+Chattogram,Oryza sativa (Rice),"Chowdhury and Rasid, (2016)",,0.39,14.23,,,,102.67,43.4,Chowdhury_2016,Oryza sativa (Rice),Cereal
+Chattogram,Solanum tuberosum (Paotato),"Chowdhury and Rasid, (2016)",,0.15,0.72,,,,4.77,0.04,Chowdhury_2016,Solanum tuberosum (Paotato),Root_Tuber
+Chattogram,Phaseolus vulgaris (Bean),"Chowdhury and Rasid, (2016)",,0.01,0.3,,,,2.63,1.0,Chowdhury_2016,Phaseolus vulgaris (Bean),Pulse
+Chattogram,Solanum lycopersicum (Tomato),"Chowdhury and Rasid, (2016)",,0.01,0.04,,,,0.99,0.37,Chowdhury_2016,Solanum lycopersicum (Tomato),Fruit_Vegetable
+Chattogram,General Plants (Vegetables),Hasan et al. (2020),,0.08,1.09,2.62,2.33,35.5,61.3,14.7,Hasan_2020,General Plants (Vegetables),General_Crop

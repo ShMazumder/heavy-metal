@@ -1,0 +1,20 @@
+Division,Sampling_Site,Reference,As,Cd,Pb,Ni,Cr,Mn,Zn,Cu,Ref_Key,River_Canonical,Overlaps_P01_P28,Is_River_or_Surface
+Dhaka,Buriganga,Akbor et al. (2020),2.0,0.28,111.0,21.0,22.0,,222.0,169.0,Akbor_2020,Buriganga,False,True
+Dhaka,Shitalakshya,Jolly et al. (2023),13.94,5.03,20.01,39.45,69.42,611.9,162.7,147.03,Jolly_2023,Shitalakhya,False,True
+Dhaka,Savar,Rahman et al. (2022),,,8.78,,186.0,3.12,,1.76,Rahman_2022,,False,True
+Dhaka,Dhaleshwari,Rahman et al. (2019),,,8.78,,186.0,3.12,,1.76,Rahman_2019,Dhaleshwari,False,True
+Dhaka,Shitalakhya,Kabir et al. (2020),,0.64,13.16,,,38.39,75.48,24.6,Kabir_2020,Shitalakhya,False,True
+Dhaka,Buriganga,Hossain et al. (2020),,,18.33,34.06,111.6,,32.14,31.74,Hossain_2020,Buriganga,False,True
+Dhaka,Turag,Hossain et al. (2020),,,31.6,57.71,71.81,,168.21,49.95,Hossain_2020,Turag,False,True
+Chattogram,Coastal wetlands along the Bay of,Hossain et al. (2023),17.71,,22.45,53.22,76.96,1125.0,72.66,30.63,Hossain_2023,,False,True
+Chattogram,Karnaphuli,Ali et al. (2016),23.81,2.5,49.04,,92.11,,,,Ali_2016,Karnaphuli,True,True
+Chattogram,"Ship break area, Sitakunda",Rahman et al. (2019),11.55,,91.2,0.0,13.59,,150.35,18.66,Rahman_2019,,False,True
+Chattogram,Karnaphuli,,,,28.38,56.2,119.7,,116.3,58.17,,Karnaphuli,False,True
+Chattogram,"Kutubdia Channel Matarbari, Cox ’ s",Hossain et al. (2020),9.0,,22.0,,11.0,588.0,148.0,140.0,Hossain_2020,,False,True
+Khulna,Pasur,Ali et al. (2018),12.4,2.1,33.6,,57.7,,,,Ali_2018,Passur,False,True
+Khulna,Rupsha,Proshad et al. (2021),9.31,3.78,32.57,42.4,25.26,,,68.81,Proshad_2021,Rupsha,False,True
+Khulna,Rupsha,"Rahman and Hassan, (2020)",2.22,0.56,62.4,31.34,66.72,508.38,121.35,,Rahman_2020,Rupsha,False,True
+Khulna,Bhairab,Ali et al. (2022),4.0,1.67,25.46,,34.17,,,,Ali_2022,Bhairab,False,True
+Rajshahi,Korotoa,Islam et al. (2015d)Zakir et al.,27.0,1.5,63.0,103.0,118.0,,,82.0,Islam_2015d,Korotoa,True,True
+Rajshahi,Korotoa,(2012),,10.86,69.81,,8.37,,,,(2012),Korotoa,False,True
+Sylhet,Surma,Acharjee et al. (2022),,0.06,11.73,92.34,,88.03,6.12,2.68,Acharjee_2022,Surma,True,True
