@@ -102,6 +102,8 @@ class TestManuscriptConsistency(unittest.TestCase):
         "paper_2_environmental_pollution",
         "paper_3_systematic_review",
         "paper_4_data_descriptor",
+        "paper_5_spatial_ml_risk",
+        "paper_6_soil_crop_bioaccumulation",
         "conference_1_igarss",
         "conference_2_water",
     ]

@@ -12,6 +12,8 @@ A multi-publication research repository consolidating, modeling, and synthesizin
 | **Paper 2 (Phase 2)** | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI mathematical critique, and hydrographic surveillance gaps ($N=162$ metal assays, $N=268$ total) | **Pre-flight: Author Metadata** | `cd manuscripts/paper_2_environmental_pollution && ./build.sh` |
 | **Paper 4 (Phase 2)** | Nature *Scientific Data* / *Data in Brief* | Curated and UTM 45N snapped geospatial database of heavy metal concentrations in Bangladesh rivers (222 physical sites, 85 georeferenced) | **Hold: APC / Zenodo Draft** | `cd manuscripts/paper_4_data_descriptor && ./build.sh` |
 | **Paper 1 (Phase 3)** | *Science of The Total Environment* (STOTEN) | Spatial modeling & ecological risk assessment of river sediments using CatBoost, HydroSHEDS reach topology, and LORO transferability penalty ($N=289$) | **Reframed: Pre-flight** | `cd manuscripts/paper_1_stoten && ./build.sh` |
+| **Paper 5 (Track A ML)** | *Journal of Hazardous Materials* (JHM) | Industrial-proximity river-network ML, Meyer–Pebesma Area of Applicability, Hasi (2025) water augmentation, and correlated 10k-MC risk ($55{,}668$ reaches) | **Compiled (16 pp)** | `cd manuscripts/paper_5_spatial_ml_risk && ./build.sh` |
+| **Paper 6 (Track B Crop)** | *Science of The Total Environment* (STOTEN) | Soil-to-crop bioaccumulation ML, WHO/FAO exceedance classification, TreeSHAP provenance bias audit, and 10k-MC adult dietary THQ ($N=94$ pairs) | **Compiled (12 pp)** | `cd manuscripts/paper_6_soil_crop_bioaccumulation && ./build.sh` |
 | **Conference 1** | IEEE IGARSS | River-network ML vs. geostatistical collapse across disconnected basins | **Draft Compiled** (3 pp) | `cd manuscripts/conference_1_igarss && ./build.sh` |
 | **Conference 2** | IWA World Water Congress | Potable benchmark discordance and surveillance coverage deficits | **Draft Compiled** (3 pp) | `cd manuscripts/conference_2_water && ./build.sh` |
 
@@ -68,6 +70,8 @@ heavy-metal/
 │   ├── paper_2_environmental_pollution/# Environmental Pollution package (26 pp PDF, build.sh)
 │   ├── paper_3_systematic_review/     # Environmental Research package (21 pp PDF, build.sh)
 │   ├── paper_4_data_descriptor/       # Scientific Data package (9 pp PDF, build.sh)
+│   ├── paper_5_spatial_ml_risk/       # JHM Track A Spatial ML + AOA package (16 pp PDF, build.sh)
+│   ├── paper_6_soil_crop_bioaccumulation/# STOTEN Track B Soil-to-Crop package (12 pp PDF, build.sh)
 │   ├── conference_1_igarss/           # IEEE IGARSS package (3 pp PDF, build.sh)
 │   └── conference_2_water/            # IWA Water Conference package (3 pp PDF, build.sh)
 │
@@ -133,6 +137,12 @@ cd manuscripts/conference_1_igarss && ./build.sh
 
 # Conference 2 (Water, 3 pages)
 cd manuscripts/conference_2_water && ./build.sh
+
+# Paper 5 (JHM Spatial ML + AOA, 16 pages)
+cd manuscripts/paper_5_spatial_ml_risk && ./build.sh
+
+# Paper 6 (STOTEN Soil-to-Crop Bioaccumulation, 12 pages)
+cd manuscripts/paper_6_soil_crop_bioaccumulation && ./build.sh
 ```
 
 ---

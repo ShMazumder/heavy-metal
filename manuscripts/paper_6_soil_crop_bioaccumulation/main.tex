@@ -1,0 +1,223 @@
+\documentclass[authoryear,preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{lineno}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+
+\journal{Science of The Total Environment}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Machine Learning Prediction of Soil-to-Crop Heavy Metal Bioaccumulation, WHO Threshold Exceedance, and Probabilistic Dietary Risk in Bangladesh}
+
+\author[inst1]{Author One\corref{cor1}}
+\ead{author.one@university.edu}
+\author[inst1]{Author Two}
+\author[inst2]{Author Three}
+
+\affiliation[inst1]{organization={Department of Environmental Science and Engineering, University Name},
+            city={Dhaka},
+            country={Bangladesh}}
+\affiliation[inst2]{organization={Center for Geospatial and Water Research, Technical University},
+            city={Dhaka},
+            country={Bangladesh}}
+
+\cortext[cor1]{Corresponding author.}
+
+\begin{abstract}
+Soil-to-crop transfer represents the primary pathway through which industrial effluents and geogenic trace elements enter Bangladesh's food chain, yet predictive machine learning has rarely been audited against cross-study provenance bias or threshold classification under strict out-of-distribution splits. Using exact character bounding-box table parsing of a 2010--2024 multi-compartment synthesis, we harmonized 94 paired agricultural soil-and-crop observations across 23 plant species, 6 administrative divisions, 6 functional crop groups, and 38 primary studies covering eight trace elements (As, Cd, Pb, Ni, Cr, Mn, Zn, Cu), retaining an explicit provenance flag distinguishing exact same-study soil pairings ($n=23$) from division-median fallback pairings ($n=71$). Seven regression architectures and two probabilistic classifiers were benchmarked strictly under Leave-One-Study-Out (\texttt{LOSO\_Study}) and Leave-One-Division-Out (\texttt{LODO\_Division}) validation, coupled with TreeSHAP attribution and 10,000-iteration Monte Carlo adult dietary Target Hazard Quotient ($\mathrm{THQ}$) simulations. Continuous log$_{10}$-concentration regression exhibited severe cross-study and cross-division transferability limits: only crop Zn achieved consistently positive out-of-study predictability ($\text{SVR-RBF}$ $R^2_{\log}=0.2085$, Lin's $\text{CCC}=0.3389$, Spearman $\rho=0.4949$), while As ($R^2_{\log}=0.0236$, CatBoost) and Pb ($0.0021$, Random Forest) showed weak division-level generalization. Conversely, binary classification against WHO/FAO permissible crop limits revealed strong screening utility for Zn ($\text{CatBoost}$ $\text{AUROC}=0.8639$ \texttt{LODO}, $0.8367$ \texttt{LOSO}) and moderate discrimination for Cr ($\text{Logistic-L2}$ $\text{AUROC}=0.6520$ \texttt{LOSO}; $\text{CatBoost}$ $0.6340$ \texttt{LODO}) and Cd ($\text{CatBoost}$ $0.6044$ \texttt{LOSO}), alongside empirical exceedances of $73.7\%$ for As ($>0.1\ \mathrm{mg\,kg^{-1}}$), $68.5\%$ for Pb ($>0.3$), $48.8\%$ for Cd ($>0.2$), and $44.3\%$ for Cr ($>1.3$). TreeSHAP diagnostics exposed a critical methodological pitfall: provenance status (\texttt{soil\_match\_exact}, global mean $|\phi|=0.0805$) ranked nearly alongside bulk soil concentrations and outnumbered bulk soil Pb ($0.09558$ vs.\ $0.03516$) and Cd ($0.08955$ vs.\ $0.08518$), proving that literature ML models learn database pairing structure whenever co-located soil properties are absent. Finally, 10,000-iteration Monte Carlo dietary modeling confirmed staple cereal consumption as the dominant chronic health driver, with adult $\Pr(\mathrm{THQ}>1)$ reaching $91.85\%$ for As ($\mathrm{THQ}_{\mathrm{med}}=6.954$), $78.84\%$ for Cr ($\mathrm{THQ}_{\mathrm{med}}=3.066$), $63.80\%$ for Pb ($\mathrm{THQ}_{\mathrm{med}}=1.973$), and $54.91\%$ for Cd ($\mathrm{THQ}_{\mathrm{med}}=1.229$).
+\end{abstract}
+
+\begin{highlights}
+\item 94 soil-crop pairs (23 species, 8 metals) extracted via bbox table parsing.
+\item Strict LOSO/LODO CV reveals low regression transferability except crop Zn.
+\item CatBoost classifies crop Zn WHO exceedance at AUROC 0.864 LODO (0.837 LOSO).
+\item TreeSHAP shows soil\_match\_exact (0.0805) ranks beside bulk soil metal levels.
+\item 10k-MC adult dietary THQ >1 exceeds 91.9\% (As), 78.8\% (Cr), and 63.8\% (Pb).
+\end{highlights}
+
+\begin{keyword}
+Soil-to-crop bioaccumulation \sep Machine learning \sep Leave-one-study-out validation \sep TreeSHAP provenance bias \sep Dietary health risk \sep Bangladesh
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+\label{sec:intro}
+
+Agricultural soils surrounding Bangladesh's rapidly urbanizing belts receive sustained trace-element inputs from textile dyeing, tanneries, municipal wastewaters, brick kilns, agrochemicals, and naturally arsenic-enriched alluvial irrigation water \citep{BGS2001,Ahmed2015,Shaheen2016,HASI2025100266}. Root uptake and translocation into staple rice (\textit{Oryza sativa}), leafy greens (e.g., \textit{Amaranthus dubius}), fruit vegetables (\textit{Solanum melongena}), and pulses constitute the primary dietary exposure pathway linking soil contamination to human toxicity \citep{Tchounwou2012,Proshad2020,Kormoker2022,Angon2024}. While regional reviews such as \citet{HASI2025100266} and \citet{Pandit2025} emphasize the urgent need for machine-learning prediction of food-chain transfer and exposure exceedance, terrestrial bioaccumulation datasets compiled from literature present two structural hazards that routinely invalidate naive modeling studies.
+
+First, published synthesis tables frequently catalog agricultural soils and edible crops in separate summaries with uneven study coverage. Naive merging by administrative division mixes exact co-located field measurements with unpaired regional soil medians, allowing flexible tree ensembles to exploit metadata artifacts rather than physiological soil--plant transfer physics. Second, bulk total soil concentration alone omits soil pH, organic matter, cation exchange capacity (CEC), redox potential, and cultivar genetics that strongly govern phytoavailability \citep{Angon2024}. Testing continuous regression models under random $k$-fold cross-validation masks these missing-covariate limits \citep{Roberts2017}, whereas policy agencies primarily require actionable binary screening against World Health Organization and Codex Alimentarius permissible crop limits \citep{WHO2001} alongside probabilistic dietary Target Hazard Quotients ($\mathrm{THQ}$).
+
+To resolve these methodological gaps systematically, this study isolates terrestrial soil-to-crop bioaccumulation across Bangladesh (distinct from companion river-network hydrogeochemical work) and executes a transparent, leakage-proof audit combining:
+\begin{enumerate}
+    \item Character-level PDF coordinate parsing of \citet{HASI2025100266} Tables~1 and~3 with explicit pairing provenance tracking (\texttt{Exact\_Study\_Soil} vs.\ \texttt{Division\_Median\_Soil});
+    \item Dual-regime Leave-One-Study-Out (\texttt{LOSO\_Study}) and Leave-One-Division-Out (\texttt{LODO\_Division}) validation across seven regression models and two threshold classifiers predicting exceedance of WHO/FAO crop limits;
+    \item TreeSHAP feature attribution \citep{Lundberg2020} specifically auditing whether literature-compiled models depend on pairing provenance versus soil concentration and industrial corridor proximity; and
+    \item Propagated 10,000-iteration Monte Carlo adult dietary $\mathrm{THQ}$ distributions across six crop functional groups and eight elements.
+\end{enumerate}
+
+\section{Materials and Methods}
+\label{sec:methods}
+
+\subsection{Automated Bounding-Box Extraction and Provenance-Aware Pairing}
+Soil metal summaries (Table~1) and edible plant metal summaries (Table~3) spanning 2010--2024 were extracted programmatically from the digital publication of \citet{HASI2025100266} using character-level PyMuPDF (\texttt{rawdict}) bounding-box spatial column alignment. This preserved exact numeric values ($\mathrm{mg\,kg^{-1}}$ dry weight) across split cells and prevented column drift across the eight target elements (As, Cd, Pb, Ni, Cr, Mn, Zn, Cu).
+
+Plant species were taxonomically standardized into six functional crop groups: \texttt{Fruit\_Vegetable} ($n=29$), \texttt{General\_Crop} ($n=20$), \texttt{Cereal} ($n=17$), \texttt{Leafy} ($n=11$), \texttt{Root\_Tuber} ($n=10$), and \texttt{Pulse} ($n=7$). Pairing yielded $94$ harmonized soil-to-crop observations across $23$ crop species, $38$ primary references, and $6$ administrative divisions (Dhaka $n=42$, Khulna $n=27$, Rajshahi $n=17$, Chattogram $n=5$, Rangpur $n=2$, Sylhet $n=1$). Because soil and crop citations only partially overlap at study level, we paired crop rows to matching soil concentrations using a strict two-tier hierarchy: (i) \textbf{Tier 1 (\texttt{Exact\_Study\_Soil}, $n=23$):} exact author--year--division match between Table~1 and Table~3; and (ii) \textbf{Tier 2 (\texttt{Division\_Median\_Soil}, $n=71$):} division-specific median soil concentration when the plant paper did not co-report soil assays in Table~1. A binary provenance indicator (\texttt{soil\_match\_exact} $\in \{0,1\}$) was retained in the feature matrix so TreeSHAP could audit provenance reliance explicitly.
+
+\subsection{Geospatial Industrial Features, Regression, and Threshold Classification}
+Division centroids projected into metric UTM Zone 45N (\texttt{EPSG:32645}) provided baseline spatial coordinates (\texttt{utm\_x\_km}, \texttt{utm\_y\_km}) alongside distance to Dhaka's metropolitan core (\texttt{dist\_dhaka\_core\_km}) and nearest major industrial hub (\texttt{min\_dist\_industrial\_km}), combined with $\log_{10}(\mathrm{Soil\_Metal} + 10^{-4})$ and one-hot crop functional-group indicators ($12$ features total per metal).
+
+Because trace-metal uptake exhibits severe right-skewness, regression targets were modeled as $z = \log_{10}(\mathrm{Crop\_Metal} + 10^{-4})$ and back-transformed using \citet{Duan1983}'s nonparametric smearing estimator. Seven regression architectures were benchmarked: baseline \texttt{FoldMean}, regularized linear \texttt{ElasticNet}, radial-basis Support Vector Regression (\texttt{SVR\_RBF}), \texttt{RandomForest} \citep{Breiman2001}, \texttt{XGBoost} \citep{Chen2016}, \texttt{LightGBM} \citep{Ke2017}, and \texttt{CatBoost} \citep{Prokhorenkova2018}. Performance was scored via $R^2_{\log}$, $\text{RMSE}_{\log}$, $\text{MAE}_{\log}$, Lin's Concordance Correlation Coefficient ($\text{CCC}_{\log}$) \citep{Lin1989}, Spearman $\rho$, and split-conformal 90\% prediction interval coverage ($\text{PICP}_{90}$).
+
+Simultaneously, binary classifiers (\texttt{Logistic\_L2} and \texttt{CatBoost\_Cls}) predicted regulatory exceedance above WHO/FAO safe limits \citep{WHO2001} ($\mathrm{mg\,kg^{-1}}$ dry weight: As $>0.1$, Cd $>0.2$, Pb $>0.3$, Ni $>10.0$, Cr $>1.3$, Mn $>500.0$, Zn $>99.4$, Cu $>40.0$). Classification performance was evaluated using Area Under the Receiver Operating Characteristic Curve ($\mathrm{AUROC}$), threshold-$0.5$ $\mathrm{F1}$, and probabilistic Brier Score.
+
+\subsection{Cross-Validation Design, TreeSHAP Auditing, and Dietary THQ Simulation}
+All regression and classification models were evaluated strictly under two leakage-free grouping regimes \citep{Roberts2017}: \textbf{\texttt{LOSO\_Study}} (Leave-One-Study-Out across up to $36$ independent publications) and \textbf{\texttt{LODO\_Division}} (Leave-One-Division-Out across $3\text{--}6$ administrative divisions). Full-sample \texttt{CatBoost} regressors were decomposed via exact TreeSHAP values \citep{Lundberg2020} to rank global mean absolute predictor attributions ($|\phi_j|$ in $\log_{10}$ units).
+
+To translate predicted bioaccumulation into population health risk, we executed $10{,}000$ Monte Carlo iterations per metal and functional crop group by drawing synthetic crop concentrations from $10^{\mathcal{N}(\hat{\mu}_{\log}, \sigma_{\mathrm{res}}^2)}$, where $\hat{\mu}_{\log}$ is the functional-group median \texttt{CatBoost} prediction and $\sigma_{\mathrm{res}}$ is the out-of-fold residual standard deviation. Adult chronic Target Hazard Quotients were computed as:
+\begin{equation}
+    \mathrm{THQ} = \frac{C_{\mathrm{crop}} \times \mathrm{IR}}{\mathrm{RfD} \times \mathrm{BW}},
+\end{equation}
+using South Asian adult body weight $\mathrm{BW}=60.0\ \mathrm{kg}$, daily dry-weight ingestion rates $\mathrm{IR}=0.35\ \mathrm{kg\,day^{-1}}$ for staple \texttt{Cereal} crops and $0.05\ \mathrm{kg\,day^{-1}}$ for non-cereal groups, and USEPA oral reference doses ($\mathrm{RfD}$, $\mathrm{mg\,kg^{-1}\,day^{-1}}$: As $0.0003$, Cd $0.0005$, Pb $0.0035$, Cr $0.003$, Ni $0.02$, Cu $0.04$, Mn $0.14$, Zn $0.30$).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Dataset Composition and Empirical WHO/FAO Exceedance Rates}
+Across the $94$ paired soil--crop records, toxic metals exceeded WHO/FAO safe limits at high frequency prior to any predictive modeling (Table~\ref{tab:cls}). Exceedance prevalence was highest for As ($73.7\%$, $N=57$ across $25$ studies), Pb ($68.5\%$, $N=92$, $36$ studies), Cd ($48.8\%$, $N=80$, $33$ studies), and Cr ($44.3\%$, $N=61$, $27$ studies). By contrast, micronutrients and minor elements showed rare threshold exceedances: Ni ($6.4\%$, $N=47$), Zn ($5.8\%$, $N=52$), Cu ($1.4\%$, $N=69$), and Mn ($0.0\%$, $N=42$). Geographically, pairs concentrated heavily in industrialized Dhaka ($44.7\%$), Khulna ($28.7\%$), and Rajshahi ($18.1\%$) divisions.
+
+\subsection{Out-of-Study and Out-of-Division Regression Performance}
+Continuous prediction of logarithmic crop metal concentration under strict \texttt{LOSO\_Study} and \texttt{LODO\_Division} validation exposed fundamental limits of bulk-soil-only transfer models (Figure~\ref{fig:tb_bio}; Table~\ref{tab:tb_reg}). Only crop Zn under \texttt{LOSO\_Study} achieved robust positive predictive skill ($\text{SVR\_RBF}$ $R^2_{\log}=0.2085$, $\text{CCC}_{\log}=0.3389$, Spearman $\rho=0.4949$, $\text{PICP}_{90}=0.9038$). Weak positive division-level $R^2_{\log}$ emerged for As (\texttt{CatBoost} \texttt{LODO\_Division}: $R^2_{\log}=0.0236$, $\rho=0.2402$) and Pb (\texttt{RandomForest} \texttt{LODO\_Division}: $R^2_{\log}=0.0021$, $\rho=0.1891$), while Cr achieved positive rank correlation ($\rho=0.2566$, $\text{CCC}_{\log}=0.1112$) despite slightly negative $R^2_{\log}$ ($-0.0294$). For Cd, Cu, Mn, and Ni, naive \texttt{FoldMean} outscored parameterized learners under strict unseen-study and unseen-division splits because inter-study and inter-cultivar uptake variance exceeded the explanatory power of bulk total soil content alone. Split-conformal calibration still maintained reliable empirical interval coverage ($\text{PICP}_{90}=0.8421\text{--}0.9420$) across all eight elements.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_track_b_bioaccumulation.png}
+    \caption{Cross-validated soil-to-crop bioaccumulation regression ($R^2_{\log}$) and WHO/FAO limit exceedance classification ($\mathrm{AUROC}$) across \texttt{LOSO\_Study} and \texttt{LODO\_Division} validation regimes for eight trace elements.}
+    \label{fig:tb_bio}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Best continuous regression performance per metal under strict Leave-One-Study-Out (\texttt{LOSO\_Study}) and Leave-One-Division-Out (\texttt{LODO\_Division}) validation ($N=42\text{--}92$).}
+\label{tab:tb_reg}
+\scriptsize
+\begin{tabularx}{\textwidth}{lrrrrrrrr}
+\toprule
+Metal & $N$ (Studies, Divs) & Regime & Best Model & $R^2_{\log}$ & $\text{RMSE}_{\log}$ & $\text{CCC}_{\log}$ & Spearman $\rho$ & $\text{PICP}_{90}$ \\
+\midrule
+Zn & 52 (25, 6) & \texttt{LOSO\_Study} & \texttt{SVR\_RBF} & 0.2085 & 0.2896 & 0.3389 & 0.4949 & 0.9038 \\
+As & 57 (25, 3) & \texttt{LODO\_Division} & \texttt{CatBoost} & 0.0236 & 0.6020 & 0.0827 & 0.2402 & 0.8421 \\
+Pb & 92 (36, 5) & \texttt{LODO\_Division} & \texttt{RandomForest} & 0.0021 & 0.8544 & 0.1112 & 0.1891 & 0.9130 \\
+Cr & 61 (27, 5) & \texttt{LODO\_Division} & \texttt{CatBoost} & -0.0294 & 0.5204 & 0.1112 & 0.2566 & 0.9016 \\
+Cr & 61 (27, 5) & \texttt{LOSO\_Study} & \texttt{SVR\_RBF} & -0.1071 & 0.5396 & 0.1176 & 0.1580 & 0.9180 \\
+Ni & 47 (23, 5) & \texttt{LODO\_Division} & \texttt{FoldMean} & -0.0166 & 0.3714 & -0.0119 & -0.1913 & 0.8723 \\
+Mn & 42 (18, 6) & \texttt{LODO\_Division} & \texttt{FoldMean} & -0.0275 & 0.4150 & -0.0230 & -0.3167 & 0.9286 \\
+Cd & 80 (33, 5) & \texttt{LODO\_Division} & \texttt{FoldMean} & -0.0477 & 0.7038 & -0.0424 & -0.3666 & 0.9000 \\
+Cu & 69 (29, 6) & \texttt{LODO\_Division} & \texttt{FoldMean} & -0.0520 & 0.4098 & -0.0463 & -0.2571 & 0.9420 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Binary Classification of WHO/FAO Exceedance Thresholds}
+Recasting continuous concentrations into regulatory compliance classification yielded substantially stronger screening signals (Table~\ref{tab:cls}). For crop Zn ($>99.4\ \mathrm{mg\,kg^{-1}}$), \texttt{CatBoost\_Cls} discriminated exceeding harvests at $\text{AUROC}=0.8639$ under \texttt{LODO\_Division} (Brier Score $0.0640$) and $0.8367$ under \texttt{LOSO\_Study} (Brier Score $0.0544$). Chromium exceedance ($>1.3\ \mathrm{mg\,kg^{-1}}$, $44.3\%$ positive rate) reached $\text{AUROC}=0.6520$ under \texttt{LOSO\_Study} (\texttt{Logistic\_L2}, $\text{F1}=0.5098$, Brier $0.2402$) and $0.6340$ under \texttt{LODO\_Division} (\texttt{CatBoost\_Cls}, $\text{F1}=0.5846$, Brier $0.2541$). Cadmium ($>0.2\ \mathrm{mg\,kg^{-1}}$, $48.8\%$ positive rate) achieved $\text{AUROC}=0.6044$ (\texttt{CatBoost\_Cls} \texttt{LOSO\_Study}, $\text{F1}=0.5526$, Brier $0.2416$), while Arsenic ($>0.1\ \mathrm{mg\,kg^{-1}}$, $73.7\%$ positive rate) reached $\text{AUROC}=0.5865$ ($\text{F1}=0.8542$, \texttt{Logistic\_L2} \texttt{LODO\_Division}) and Pb reached $\text{AUROC}=0.5093$ ($\text{F1}=0.7218$). Extreme class rarity prevented meaningful separation in Ni ($6.4\%$ positives, $\text{AUROC}\le 0.4242$) and Cu ($1.4\%$, $\text{AUROC}=0.0294$; Mn had $0.0\%$ positives).
+
+\begin{table}[!htbp]
+\centering
+\caption{WHO/FAO crop threshold exceedance rates and cross-validated binary classification metrics across \texttt{LOSO\_Study} and \texttt{LODO\_Division} regimes (Mn omitted due to $0.0\%$ exceedances).}
+\label{tab:cls}
+\scriptsize
+\begin{tabularx}{\textwidth}{lrrrrrrr}
+\toprule
+Metal & WHO Limit ($\mathrm{mg\,kg^{-1}}$) & Exceedance (\%) & Best Regime & Best Classifier & AUROC & F1 ($p\ge 0.5$) & Brier Score \\
+\midrule
+Zn & 99.4 & 5.8\% & \texttt{LODO\_Division} & \texttt{CatBoost\_Cls} & 0.8639 & 0.0000 & 0.0640 \\
+Zn & 99.4 & 5.8\% & \texttt{LOSO\_Study} & \texttt{CatBoost\_Cls} & 0.8367 & 0.0000 & 0.0544 \\
+Cr & 1.3 & 44.3\% & \texttt{LOSO\_Study} & \texttt{Logistic\_L2} & 0.6520 & 0.5098 & 0.2402 \\
+Cr & 1.3 & 44.3\% & \texttt{LODO\_Division} & \texttt{CatBoost\_Cls} & 0.6340 & 0.5846 & 0.2541 \\
+Cd & 0.2 & 48.8\% & \texttt{LOSO\_Study} & \texttt{CatBoost\_Cls} & 0.6044 & 0.5526 & 0.2416 \\
+As & 0.1 & 73.7\% & \texttt{LODO\_Division} & \texttt{Logistic\_L2} & 0.5865 & 0.8542 & 0.2170 \\
+Pb & 0.3 & 68.5\% & \texttt{LODO\_Division} & \texttt{CatBoost\_Cls} & 0.5093 & 0.7218 & 0.2296 \\
+Ni & 10.0 & 6.4\% & \texttt{LOSO\_Study} & \texttt{Logistic\_L2} & 0.4242 & 0.0000 & 0.0865 \\
+Cu & 40.0 & 1.4\% & \texttt{LODO\_Division} & \texttt{Logistic\_L2} & 0.0294 & 0.0000 & 0.0151 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{TreeSHAP Provenance Audit and Probabilistic Dietary THQ Risk}
+Global TreeSHAP decompositions (Figure~\ref{fig:tb_thq_shap}b) uncovered a consequential provenance signal across the compiled literature dataset. Averaged across all eight element models, \texttt{soil\_match\_exact} ranked sixth overall (mean $|\phi|=0.0805$), immediately trailing bulk soil concentration predictors (\texttt{log10\_Soil\_Mn} $0.1095$, \texttt{Cu} $0.0983$, \texttt{Zn} $0.0955$, \texttt{As} $0.0927$, \texttt{Cd} $0.0852$) and ahead of \texttt{log10\_Soil\_Pb} ($0.0352$), \texttt{dist\_dhaka\_core\_km} ($0.0334$), \texttt{crop\_Cereal} ($0.0326$), and \texttt{crop\_General\_Crop} ($0.0305$). Within individual toxic metals, pairing provenance dominated Pb (\texttt{soil\_match\_exact} $0.09558$ vs.\ \texttt{log10\_Soil\_Pb} $0.03516$ and \texttt{crop\_Fruit\_Vegetable} $0.07752$) and exceeded bulk soil concentration for Cd ($0.08955$ vs.\ $0.08518$), whereas As uptake remained anchored by \texttt{log10\_Soil\_As} ($0.09272$), \texttt{crop\_Cereal} ($0.06254$), and \texttt{crop\_Fruit\_Vegetable} ($0.04300$).
+
+Propagating residual uncertainty through 10,000 Monte Carlo iterations across all six functional crop groups demonstrated that staple cereal consumption drives severe chronic non-carcinogenic dietary hazard in Bangladesh (Figure~\ref{fig:tb_thq_shap}a; Table~\ref{tab:thq}). Four elements exceeded unity median adult $\mathrm{THQ}$ via cereals alone: As ($\mathrm{THQ}_{\mathrm{med}}=6.9544$, $\mathrm{P95}=68.8065$, $\Pr(\mathrm{THQ}>1)=91.85\%$), Cr ($3.0663$, $\mathrm{P95}=31.6803$, $78.84\%$), Pb ($1.9726$, $\mathrm{P95}=54.5964$, $63.80\%$), and Cd ($1.2291$, $\mathrm{P95}=22.2839$, $54.91\%$). Among secondary pathways, Cu and Mn cereals presented $44.75\%$ and $42.03\%$ probabilities of $\mathrm{THQ}>1$, while leafy vegetables carried non-trivial tail hazards for Cd ($\mathrm{THQ}_{\mathrm{med}}=0.5595$, $\mathrm{P95}=10.1657$, $36.99\%$) and As ($0.5342$, $32.49\%$).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_track_b_thq_shap.png}
+    \caption{(a) Adult chronic dietary Target Hazard Quotient exceedance probability ($\Pr(\mathrm{THQ}>1)$ from 10,000 Monte Carlo draws) stratified by element and crop functional group, and (b) TreeSHAP provenance audit comparing bulk soil predictors against \texttt{soil\_match\_exact}, Dhaka corridor distance, and cereal crop indicators.}
+    \label{fig:tb_thq_shap}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Monte Carlo ($10{,}000$-iteration) adult dietary exposure assessment ($60\ \mathrm{kg}$ BW; $\mathrm{IR}=0.35\ \mathrm{kg\,day^{-1}}$ dw for Cereal, $0.05\ \mathrm{kg\,day^{-1}}$ dw otherwise) across priority metal--crop pathways.}
+\label{tab:thq}
+\scriptsize
+\begin{tabularx}{\textwidth}{llrrrrr}
+\toprule
+Metal & Crop Group & $N_{\mathrm{obs}}$ & Predicted Median ($\mathrm{mg\,kg^{-1}}$) & $\mathrm{THQ}_{\mathrm{median}}$ & $\mathrm{THQ}_{\mathrm{P95}}$ & $\Pr(\mathrm{THQ}>1)$ \\
+\midrule
+As & Cereal & 10 & 0.358 & 6.9544 & 68.8065 & 91.85\% \\
+Cr & Cereal & 14 & 1.577 & 3.0663 & 31.6803 & 78.84\% \\
+Pb & Cereal & 16 & 1.184 & 1.9726 & 54.5964 & 63.80\% \\
+Cd & Cereal & 15 & 0.105 & 1.2291 & 22.2839 & 54.91\% \\
+Cu & Cereal & 16 & 5.845 & 0.8524 & 6.7078 & 44.75\% \\
+Mn & Cereal & 6 & 16.587 & 0.6911 & 14.0832 & 42.03\% \\
+Cd & Leafy & 10 & 0.336 & 0.5595 & 10.1657 & 36.99\% \\
+Cr & General\_Crop & 14 & 2.167 & 0.6019 & 6.2465 & 35.87\% \\
+As & General\_Crop & 15 & 0.214 & 0.5956 & 5.9181 & 35.23\% \\
+As & Leafy & 5 & 0.192 & 0.5342 & 5.2945 & 32.49\% \\
+Pb & Leafy & 11 & 1.243 & 0.2960 & 8.2124 & 27.21\% \\
+Ni & Cereal & 14 & 1.499 & 0.4373 & 2.9479 & 23.53\% \\
+Zn & Cereal & 11 & 8.553 & 0.1663 & 2.2008 & 12.61\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Physiological Limits of Literature-Compiled Bioaccumulation Regression}
+Our strict \texttt{LOSO\_Study} and \texttt{LODO\_Division} results offer a sobering corrective to indiscriminate regression claims on literature-compiled plant--soil datasets. Why does only Zn achieve clear continuous regression transferability ($R^2_{\log}=0.2085$) while Pb, Cd, Cr, Cu, and Ni hover near zero or perform worse than fold averages? Biologically, zinc translocation follows relatively conserved homeostatic uptake proportional to extractable soil Zn pools, whereas toxic non-essential ions (Cd, Pb, Cr) depend heavily on rhizo-chemical speciation governed by soil pH, dissolved organic carbon, clay fraction, redox potential (especially flooded anaerobic paddy rice soils activating As oxyanions while immobilizing chalcophile CdS; \citealt{Ahmed2015,Shaheen2016}), and cultivar-specific root transporters \citep{Angon2024}. When synthesis papers tabulate total soil metal concentrations alongside division labels without harmonized soil pH or organic matter, machine-learning regressors hit an irreducible physical ceiling across unseen studies and regions.
+
+\subsection{Why Threshold Classification Succeeds Where Exact Regression Fails}
+Recasting continuous uptake prediction into WHO/FAO safe-limit screening succeeds reliably for high-contrast regimes such as crop Zn ($\text{AUROC}=0.8639$ \texttt{LODO\_Division}) and achieves modest cross-study discrimination for Cr ($\text{AUROC}=0.6520$) and Cd ($0.6044$) because decision boundaries depend primarily on separation between contaminated industrial belts and rural reference soils rather than fine-grained phytoavailability kinetics. Nevertheless, poor binary performance on rare-positive metals (Ni $6.4\%$, Cu $1.4\%$) confirms that extreme class imbalance limits supervised classifiers when positive exceedances comprise only $1\text{--}3$ observations.
+
+\subsection{Exposing Provenance Leakage via TreeSHAP Auditing}
+A centerpiece methodological finding of this study is the quantitative proof of provenance reliance: \texttt{soil\_match\_exact} ranked above bulk soil Pb ($0.09558$ vs.\ $0.03516$) and Cd ($0.08955$ vs.\ $0.08518$) inside full-sample CatBoost models. Whenever literature reviews aggregate disparate soil tables (Table~1) and plant tables (Table~3) without requiring co-sampled pairing, hotspot studies targeting industrial estates (e.g., Dhaka tannery or Bogura industrial belts) tend to co-appear in both tables, whereas baseline surveys frequently omit co-located soil reporting. Unaudited ML models exploit that provenance asymmetry as a proxy for contamination severity. We recommend mandating explicit pairing provenance indicators and TreeSHAP audits in all future synthesis-based agricultural ML pipelines.
+
+\subsection{Food-Chain Prioritization and Policy Imperatives}
+Regardless of regression uncertainty, probabilistic 10,000-iteration dietary simulations pinpoint acute, non-negligible chronic toxicity burdens in staple grains across Bangladesh's agricultural corridors (Table~\ref{tab:thq}). Because dry-weight cereal intake ($\mathrm{IR}=0.35\ \mathrm{kg\,day^{-1}}$) amplifies even moderate tissue levels near WHO thresholds, As ($\Pr(\mathrm{THQ}>1)=91.85\%$), Cr ($78.84\%$), Pb ($63.80\%$), and Cd ($54.91\%$) exceed conservative adult safety limits across the majority of Monte Carlo realizations, echoing empirical grain risk surveys by \citet{Ahmed2015}, \citet{Proshad2020}, and \citet{Kormoker2022}. Remediation policy should prioritize irrigation-source arsenic mitigation and peri-urban tannery/textile effluent interception in Dhaka, Khulna, and Rajshahi paddy belts alongside routine co-sampled soil--pH--crop surveillance in under-monitored Rangpur and Sylhet divisions ($n=3$ pairs combined).
+
+\section{Conclusions}
+By pairing automated character-level PDF table parsing with leakage-free \texttt{LOSO\_Study} and \texttt{LODO\_Division} cross-validation, this study establishes realistic boundaries for machine-learning prediction of agricultural heavy-metal bioaccumulation in Bangladesh. While continuous cross-study regression remains limited by omitted soil chemistry (reaching $R^2_{\log}=0.2085$ for crop Zn and $\le 0.0236$ elsewhere), binary classifiers effectively screen WHO/FAO threshold exceedances for Zn ($\text{AUROC}=0.8639$) and moderately separate Cr ($0.6520$) and Cd ($0.6044$). Crucially, TreeSHAP decomposition proves that un-audited literature pairings leak study provenance (\texttt{soil\_match\_exact}), while 10,000-iteration Monte Carlo modeling flags staple cereal As, Cr, Pb, and Cd as dominant nationwide dietary risks ($\Pr(\mathrm{THQ}>1)=54.9\%\text{--}91.9\%$). Future national food-safety campaigns must mandate co-located soil pH, organic carbon, and crop assays to transition from provenance-constrained syntheses to mechanistic risk forecasting.
+
+\section*{Data and Code Availability}
+All extracted CSV tables, harmonized soil-to-crop parquet datasets, TreeSHAP attributions, Monte Carlo scripts, and reproducible validation code are available in the project repository.
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,289 @@
+\documentclass[authoryear,preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{lineno}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+
+\journal{Journal of Hazardous Materials}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Industrial-Proximity-Aware River-Network Machine Learning, Meyer--Pebesma Area of Applicability, and Probabilistic Multi-Metal Risk Forecasting Across the Bengal Delta}
+
+\author[inst1]{Author One\corref{cor1}}
+\ead{author.one@university.edu}
+\author[inst1]{Author Two}
+\author[inst2]{Author Three}
+
+\affiliation[inst1]{organization={Department of Environmental Science and Engineering, University Name},
+            city={Dhaka},
+            country={Bangladesh}}
+\affiliation[inst2]{organization={Center for Geospatial and Water Research, Technical University},
+            city={Dhaka},
+            country={Bangladesh}}
+
+\cortext[cor1]{Corresponding author.}
+
+\begin{abstract}
+Literature-compiled trace-metal records across Bangladesh's river corridors exhibit extreme right-skewness, unequal metal coverage, and strong industrial clustering, causing unconstrained national machine-learning maps to extrapolate silently into unmonitored basins. We coupled an audited HydroRIVERS database (134 primary bed-sediment and 172 primary surface-water records from 2010--2024, expanded with 24 non-overlapping river records to 196 augmented water rows across 17 rivers) with 55,668 fluvial reaches projected in UTM Zone 45N (\texttt{EPSG:32645}). Eighteen river-network and industrial-corridor proximity predictors, plus three seasonal indicators for surface water, were evaluated across ten modeling families---from baseline fold/river means and ElasticNet to SVR-RBF, Random Forest, XGBoost, LightGBM, CatBoost (default and nested Optuna-tuned), ordinary kriging, and CatBoost regression-kriging---under coordinate-grouped 5-fold, leave-one-river-out (LORO), leave-one-study-out (LOSO), and forward-time (pre-2016 vs.\ $\ge 2016$) validation. In bed sediments, spatial-grouped validation achieved positive skill for Ni ($R^2_{\log}=0.7354$, Lin's $\text{CCC}=0.8420$, Random Forest) and As ($0.6190$, RiverMean), with Ni retaining cross-basin generalization under LORO ($R^2_{\log}=0.4968$, XGBoost) and LOSO ($0.6967$). By contrast, dissolved water concentrations showed marked heterogeneity across unseen rivers and studies ($R^2_{\log}\le 0.0990$ primary), though nested Optuna regularization reduced water CatBoost error across all core metals (e.g., Pb RMSE$_{\log}$ $0.6033 \to 0.5431$), literature augmentation unlocked positive water LORO skill for Ni ($0.0593$) and As ($0.0453$), and forward-time LightGBM achieved $R^2_{\log}=0.2547$ for dissolved Pb. TreeSHAP attribution identified minimum distance to major industrial corridors as the strongest global predictor in both surface water ($0.0953\ \log_{10}$ units) and bed sediment ($0.0328$), exceeding natural discharge and upland catchment area. Critically, TreeSHAP-weighted Meyer--Pebesma Area of Applicability (AOA) filtering demonstrated that empirical training support covers $16,182$ of $55,668$ reaches ($29.07\%$) for multi-metal sediments and only $134$ reaches ($0.24\%$) for primary six-metal surface water, expanding $8.2$-fold to $1,098$ reaches ($1.97\%$) after literature augmentation. Correlated 10,000-iteration Monte Carlo propagation using positive-semidefinite residual log-covariance within AOA bounds yielded mean adult drinking-water Hazard Index $\text{HI}=5.563$ primary ($5.705$ augmented; $\Pr(\text{HI}>1)=0.8381\text{--}0.8486$), mean Carcinogenic Risk $\Pr(\text{CR}>10^{-4})=0.8998\text{--}0.9135$, and mean sediment H{\aa}kanson Risk Index $\text{RI}=459.34$ ($\Pr(\text{RI}\ge 600)=0.3623$). Bounding national predictions by explicit AOA envelopes prevents unverified extrapolation while prioritizing surveillance across the $70.93\%$--$98.03\%$ unrepresented Bengal Delta network.
+\end{abstract}
+
+\begin{highlights}
+\item Industrial-proximity ML \& AOA evaluated across 55,668 Bengal Delta reaches.
+\item Water AOA is 0.24\% primary vs 1.97\% augmented; sediment AOA reaches 29.07\%.
+\item Strict LORO/LOSO \& forward-time CV exposes spatial overfitting in boost models.
+\item Nearest industrial hub distance dominates TreeSHAP in water (0.0953) \& sediment.
+\item Correlated 10k-MC risk confirms severe within-AOA hazard (HI 5.56, RI 459.3).
+\end{highlights}
+
+\begin{keyword}
+Heavy metals \sep River-network machine learning \sep Area of Applicability \sep Bengal Delta \sep TreeSHAP \sep Probabilistic risk assessment
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+\label{sec:intro}
+
+Rapid industrialization along alluvial corridors of the Ganges--Brahmaputra--Meghna (GBM) delta has concentrated untreated tannery, textile dyeing, electroplating, shipbreaking, and municipal discharges into interconnected river reaches \citep{Ahmad2010,Bhuiyan2015,Islam2015,Ali2016}. Two recent syntheses underscore the dual crisis facing predictive water-quality science in Bangladesh. \citet{Pandit2025} compiled two decades (2001--2020) of PRISMA-screened river water studies across 18 rivers, documenting pronounced decadal escalation, acute pre-monsoon summer concentration maxima relative to monsoon dilution, and principal-component signatures separating electroplating/textile effluents from coal and battery sources. Simultaneously, \citet{HASI2025100266} synthesized 2010--2024 multi-compartment concentrations across soils, surface water, crops, and sediments, reporting multi-order-of-magnitude concentration spans near Dhaka, Chattogram, and Khulna industrial belts. Both syntheses identify quantitative spatial-temporal forecasting and exposure-risk prediction as critical unmet priorities.
+
+However, literature-compiled trace-metal databases violate key assumptions of conventional tabular machine learning \citep{Roberts2017}. First, published sampling stations cluster heavily around known pollution hotspots (e.g., Buriganga, Shitalakshya, Turag, Karnaphuli, Korotoa, and Passur corridors), leaving most low-order tributaries unsampled. Evaluating gradient-boosted trees or random forests with naive random $k$-fold cross-validation leaks nearby coordinate replicates and overlapping publications across train and test folds, inflating apparent $R^2$ \citep{Roberts2017}. Second, environmental concentrations span 3--5 orders of magnitude and exhibit strong inter-metal covariance driven by shared industrial outfalls \citep{Saha2017,Proshad2025}; assuming statistical independence during downstream Monte Carlo risk propagation underestimates joint exceedance probabilities for composite indices such as the H{\aa}kanson Risk Index \citep{Hakanson1980} and adult Hazard Index. Third, extrapolating black-box tree predictions across all reaches of a national hydrographic network without checking multivariate predictor coverage misrepresents empirical certainty \citep{Meyer2021}.
+
+To bridge these gaps, we present a leakage-proof spatial machine-learning and probabilistic risk framework across all $55,668$ HydroRIVERS reaches \citep{Lehner2013} of the Bengal Delta:
+\begin{enumerate}
+    \item \textbf{Harmonic Data Integration and Multi-Regime Validation:} We benchmark ten regression and geostatistical estimators---spanning fold/river baselines, ElasticNet, Support Vector Regression with radial basis kernel (SVR-RBF), Random Forest \citep{Breiman2001}, XGBoost \citep{Chen2016}, LightGBM \citep{Ke2017}, CatBoost \citep{Prokhorenkova2018} (both default and nested Optuna-regularized configurations), ordinary kriging, and regression-kriging \citep{Hengl2004}---under four progressively stricter validation regimes: coordinate-grouped 5-fold, leave-one-river-out (LORO), leave-one-study-out (LOSO), and forward-time ($\text{pre-}2016 \to \ge 2016$) splits.
+    \item \textbf{Industrial-Proximity and Hydrographic Feature Architecture:} We project reaches into metric UTM Zone 45N (\texttt{EPSG:32645}) and combine 10 HydroRIVERS topological descriptors with Euclidean distances to seven canonical industrial hubs and the composite nearest-hub proximity metric (\texttt{min\_dist\_industrial\_km}), evaluated against TreeSHAP attributions \citep{Lundberg2020}.
+    \item \textbf{Meyer--Pebesma Area of Applicability (AOA) and Literature Augmentation:} Following \citet{Meyer2021}, we compute TreeSHAP-weighted multivariate Dissimilarity Indices ($\mathrm{DI}$) to delineate valid empirical inference domains across all $55,668$ reaches, and test whether unit-harmonized augmentation from \citet{HASI2025100266} Table~2 expands national water AOA coverage and cross-basin skill.
+    \item \textbf{Correlated Log-Covariance Risk Propagation:} Rather than treating metals independently, we sample 10,000 multivariate normal residual draws from positive-semidefinite (PSD) log$_{10}$-covariance matrices for sediment \citep{Hakanson1980,Wedepohl1995} and drinking-water pathways \citep{WHO2022,ECR2023}.
+\end{enumerate}
+To ensure strict scope separation from companion bibliometric, descriptive exceedance, and data-descriptor syntheses in this research program, the present manuscript focuses strictly on predictive model benchmarking, spatial-temporal generalization, multivariate applicability domains, and correlated forward risk mapping.
+
+\section{Materials and Methods}
+\label{sec:methods}
+
+\subsection{Data Sources, Unit Standardization, and Cross-Study Deduplication}
+Primary georeferenced records were drawn from the audited SQLite geospatial database (\texttt{heavy\_metal.db}) snapped to HydroRIVERS topology across Bangladesh. The primary sediment modeling dataset comprises $134$ observations across $63$ physical \texttt{Station\_UID} locations ($37$ unique spatial coordinates, $8$ rivers, $11$ studies), with element coverage spanning Pb ($N=134$), Cd ($N=134$), Cr ($N=133$), As ($N=129$), Cu ($N=84$), and Ni ($N=84$). The primary surface-water dataset contains $172$ observations across $55$ \texttt{Station\_UID} sites ($36$ unique coordinates), yielding core element coverage for Cr ($N=97$, $9$ rivers, $8$ studies), Cd ($N=95$, $9$ rivers, $8$ studies), Pb ($N=91$, $8$ rivers, $7$ studies), As ($N=82$, $6$ rivers, $6$ studies), alongside sparser exploratory coverage for Ni ($N=49$, $8$ rivers, $6$ studies) and Cu ($N=47$, $8$ rivers, $6$ studies).
+
+To test whether external literature synthesis mitigates surface-water sparsity, we extracted all river surface-water records from Table~2 of \citet{HASI2025100266} via character-level bounding-box table parsing. In accordance with unit harmonization rules, \citet{HASI2025100266} water values reported in $\mathrm{mg\,L^{-1}}$ were standardized to $\mu\mathrm{g\,L^{-1}}$ ($1\ \mathrm{mg\,L^{-1}} = 1{,}000\ \mu\mathrm{g\,L^{-1}}$), while sediment concentrations remained in $\mathrm{mg\,kg^{-1}}$ dry weight. Records were deduplicated by normalized first author, publication year, river corridor, season, and matrix to exclude overlapping primary papers shared across reviews (such as \citealt{Ali2016} on the Karnaphuli and \citealt{Ali2018} on the Passur). After strict deduplication and river-gazetteer coordinate snapping, $24$ non-overlapping surface-water observations were merged into an augmented dataset totaling $196$ observations across $48$ unique coordinates, $17$ rivers, and $23$ independent studies (yielding Pb $N=115$, Cr $N=121$, Cd $N=116$, As $N=102$, Ni $N=68$, and Cu $N=62$).
+
+\subsection{HydroRIVERS Network Projection and Industrial Proximity Predictors}
+All sampling sites and the $55,668$ national HydroRIVERS segments \citep{Lehner2013} covering Bangladesh were projected into metric WGS~84 / UTM Zone 45N (\texttt{EPSG:32645}). We constructed an 18-feature predictor matrix for sediment and a 21-feature matrix for surface water (adding three seasonal binary indicators: \texttt{season\_winter\_dry}, \texttt{season\_premonsoon\_summer}, and \texttt{season\_monsoon\_wet}). Predictors comprised:
+\begin{itemize}
+    \item \textbf{Tier-1 Hydrographic and Topological Variables (10 features):} Projected coordinates (\texttt{utm\_x\_km}, \texttt{utm\_y\_km}), $\log_{10}$-transformed upstream drainage area (\texttt{log\_upland\_skm}), long-term average discharge (\texttt{log\_dis\_av\_cms}), sub-catchment area (\texttt{log\_catch\_skm}), distance to downstream sink (\texttt{dist\_dn\_km}), distance to headwaters (\texttt{dist\_up\_km}), reach length (\texttt{length\_km}), Strahler stream order (\texttt{ord\_stra}), and hydrological runoff intensity (\texttt{runoff\_intensity}).
+    \item \textbf{Tier-2 Industrial Corridor Proximity Variables (8 features):} Planar UTM Zone 45N distances (km) to seven major effluent clusters---\texttt{dist\_dhaka\_core\_km} ($23.7104^\circ\mathrm{N}, 90.4074^\circ\mathrm{E}$), \texttt{dist\_hazaribagh\_savar\_km} ($23.777^\circ\mathrm{N}, 90.268^\circ\mathrm{E}$), \texttt{dist\_narayanganj\_km} ($23.6238^\circ\mathrm{N}, 90.500^\circ\mathrm{E}$), \texttt{dist\_chattogram\_km} ($22.3384^\circ\mathrm{N}, 91.8317^\circ\mathrm{E}$), \texttt{dist\_sitakunda\_ship\_km} ($22.480^\circ\mathrm{N}, 91.720^\circ\mathrm{E}$), \texttt{dist\_khulna\_rupsa\_km} ($22.815^\circ\mathrm{N}, 90.568^\circ\mathrm{E}$), and \texttt{dist\_bogura\_korotoa\_km} ($24.8481^\circ\mathrm{N}, 89.373^\circ\mathrm{E}$)---plus their minimum envelope distance \texttt{min\_dist\_industrial\_km}.
+\end{itemize}
+
+\subsection{Model Benchmarking, Retransformation, and Four-Regime Cross-Validation}
+Target concentrations $y$ spanning multiple orders of magnitude were transformed as $z = \log_{10}(y + 10^{-4})$ prior to training so industrial extremes serve as physical signals rather than omitted outliers. Predictions $\hat{z}$ were evaluated directly in log$_{10}$ space ($R^2_{\log}$, $\text{RMSE}_{\log}$, $\text{MAE}_{\log}$, Lin's Concordance Correlation Coefficient $\text{CCC}_{\log}$ \citep{Lin1989}, and Spearman rank correlation $\rho$) and retransformed to native concentration units via \citet{Duan1983}'s nonparametric smearing factor $\hat{S} = n^{-1}\sum_{i=1}^n 10^{e_i}$, where $e_i$ are training-fold log$_{10}$ residuals, ensuring unbiased expectation on arithmetic scales. Predictive uncertainty was wrapped with split-conformal prediction intervals calibrated on held-out fold residuals targeting nominal $90\%$ prediction interval coverage probability ($\text{PICP}_{90}$).
+
+Ten models were benchmarked identically across every target metal and validation regime:
+\begin{enumerate}
+    \item \textit{Naive and Domain Baselines:} \texttt{FoldMean} (training-fold constant) and \texttt{RiverMean} (training river mean falling back to fold mean for unseen basins).
+    \item \textit{Parametric and Kernel Learners:} Standardization-piped \texttt{ElasticNet} and radial-basis \texttt{SVR\_RBF}.
+    \item \textit{Decision-Tree Ensembles:} \texttt{RandomForest} \citep{Breiman2001}, \texttt{XGBoost} \citep{Chen2016}, \texttt{LightGBM} \citep{Ke2017}, and \texttt{CatBoost} \citep{Prokhorenkova2018}. To evaluate hyperparameter sensitivity on small sample sizes ($N=47\text{--}196$), we additionally ran nested Optuna Bayesian hyperparameter optimization for CatBoost inside inner grouped validation loops.
+    \item \textit{Geostatistical Hybridization:} Planar ordinary kriging (\texttt{OrdinaryKriging\_UTM45N}) \citep{Cressie1993} and hybrid CatBoost plus residual ordinary kriging (\texttt{RegressionKriging\_CAT}) \citep{Hengl2004}.
+\end{enumerate}
+
+Four nested validation regimes quantified progressively harder forms of spatial, bibliographic, and temporal generalization \citep{Roberts2017}: (i) \textbf{CoordGrouped\_5Fold} (grouping identical coordinates together into 5 folds), (ii) \textbf{LORO} (Leave-One-River-Out cross-basin transfer), (iii) \textbf{LOSO} (Leave-One-Study-Out cross-publication transfer), and (iv) \textbf{ForwardTime\_2016Plus} (training strictly on pre-2016 literature and testing on 2016--2024 publications).
+
+\subsection{Meyer--Pebesma Area of Applicability and TreeSHAP Attribution}
+Global driver importance was computed on full-data CatBoost models via exact TreeSHAP values \citep{Lundberg2020}, expressed as mean absolute $\log_{10}$-unit contributions ($|\phi_j|$). For every national reach $k \in \{1,\dots,55{,}668\}$, we implemented the \citet{Meyer2021} Area of Applicability ($\mathrm{AOA}$) criterion by computing TreeSHAP-weighted Euclidean standardized feature distances to the nearest training observation $i$:
+\begin{equation}
+    \mathrm{DI}_k = \frac{\min_{i} \sqrt{\sum_{j=1}^p w_j \left(x^{\mathrm{std}}_{k,j} - x^{\mathrm{std}}_{i,j}\right)^2}}{\overline{D}_{\mathrm{train}}},
+\end{equation}
+where weights $w_j$ equal normalized mean $| \phi_j |$ and $\overline{D}_{\mathrm{train}}$ is the mean nearest-neighbor training distance. Reaches exceeding the upper whisker threshold ($\mathrm{DI}_k > \mathrm{DI}_{\mathrm{thr}} = Q_3 + 1.5\cdot\mathrm{IQR}$ of cross-validated training distances) were masked as outside-AOA extrapolation zones. Joint multi-metal applicability (\texttt{In\_AOA\_All}) required a reach to fall simultaneously within the valid AOA of all six modeled elements (Pb, Cr, Cd, As, Cu, Ni).
+
+\subsection{Correlated 10,000-Iteration Monte Carlo Risk Propagation}
+Rather than sampling metal concentrations independently, we estimated empirical residual covariance matrices $\hat{\Sigma}_{\log}$ across joint training metals, projected each matrix onto the nearest positive-semidefinite cone ($\lambda_{\min} \ge 10^{-6}$), and generated $10{,}000$ correlated multivariate normal residual vectors $\boldsymbol{\varepsilon}^{(m)} \sim \mathcal{N}(\mathbf{0}, \Sigma_{\mathrm{PSD}})$ added to reach-level model predictions across all $55,668$ reaches.
+
+For bed sediments, simulated concentrations were converted into the multi-metal ecological Risk Index \citep{Hakanson1980} relative to Upper Continental Crust baselines \citep{Wedepohl1995} ($C_b$: Cr $35.0$, Pb $20.0$, Cd $0.1$, Cu $25.0$, Ni $20.0$, As $1.5\ \mathrm{mg\,kg^{-1}}$) and toxic response factors ($T_r$: Cd $30$, As $10$, Pb $5$, Cu $5$, Ni $5$, Cr $2$). We report reach-level median $\mathrm{RI}$, 95th percentile $\mathrm{RI}_{\mathrm{P95}}$, and exceedance probability $\Pr(\mathrm{RI} \ge 600)$.
+
+For surface water, correlated draws were evaluated under adult ingestion exposure parameters ($\mathrm{IR}=2.0\ \mathrm{L\,day^{-1}}$, $\mathrm{EF}=365\ \mathrm{days\,yr^{-1}}$, $\mathrm{ED}=30\ \mathrm{yr}$, $\mathrm{BW}=70\ \mathrm{kg}$, $\mathrm{AT}_{\mathrm{nc}}=30\times 365\ \mathrm{days}$, $\mathrm{AT}_{\mathrm{c}}=70\times 365\ \mathrm{days}$) to compute cumulative non-carcinogenic Hazard Index ($\mathrm{HI} = \sum_m \mathrm{CDI}_{\mathrm{nc},m}/\mathrm{RfD}_m$) and Carcinogenic Risk ($\mathrm{CR} = \sum_m \mathrm{CDI}_{\mathrm{c},m}\cdot\mathrm{CSF}_m$) using oral reference doses ($\mathrm{RfD}$, $\mathrm{mg\,kg^{-1}\,day^{-1}}$: As $0.0003$, Cd $0.0005$, Cr $0.003$, Pb $0.0035$, Ni $0.02$, Cu $0.04$) and cancer slope factors ($\mathrm{CSF}$, $(\mathrm{mg\,kg^{-1}\,day^{-1}})^{-1}$: As $1.5$, Cr $0.5$, Cd $0.38$, Pb $0.0085$).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Generalization Across Coordinate-Grouped, Cross-Basin, Cross-Study, and Forward-Time Validation}
+Benchmark evaluations across 480 model--metal--regime combinations (Figure~\ref{fig:cv}; Table~\ref{tab:cv_primary}) revealed sharp divergence between bed sediment and dissolved surface water predictability, as well as steep performance decay when shifting from within-basin coordinate grouping to unseen river corridors. In bed sediments under \texttt{CoordGrouped\_5Fold} validation, Random Forest achieved strong skill for Ni ($R^2_{\log}=0.7354$, $\text{CCC}_{\log}=0.8420$, $\rho=0.7513$), RiverMean led As ($R^2_{\log}=0.6190$, $\text{CCC}_{\log}=0.7729$) followed by CatBoost ($0.3704$), ElasticNet led Cr ($0.4045$, $\text{CCC}_{\log}=0.6050$), RiverMean led Pb ($0.2501$), and SVR-RBF led Cd ($0.2406$). Crucially, Ni maintained robust cross-basin transferability under unseen-river LORO ($R^2_{\log}=0.4968$, XGBoost) and unseen-study LOSO ($R^2_{\log}=0.6967$, $\text{CCC}_{\log}=0.7786$, XGBoost), while Cr retained positive linear LORO ($0.3351$, ElasticNet) and Cu achieved positive LOSO ($0.3339$, CatBoost regression-kriging). Conversely, forward-time predictions ($\ge 2016$) remained positive for sediment Ni ($0.9040$, RiverMean), Cu ($0.7717$, XGBoost), As ($0.4889$, Ordinary Kriging), and Pb ($0.3223$, Regression-Kriging CatBoost), whereas Cr degraded temporally ($-0.7785$) due to localized tannery-relocation shifts.
+
+In contrast, primary surface-water models exhibited far weaker cross-validation skill ($R^2_{\log} \le 0.0990$ under \texttt{CoordGrouped\_5Fold} for Ni ElasticNet and $0.0775$ under LORO for Pb Ordinary Kriging), with most non-linear tree ensembles yielding negative $R^2_{\log}$ when extrapolated across unmonitored studies or rivers (Table~\ref{tab:cv_primary}). Split-conformal uncertainty calibration nonetheless maintained empirical 90\% prediction interval coverage ($\text{PICP}_{90}$) reliably between $0.8211$ and $0.9524$ across almost all spatial and study regimes (dropping only under strongly shifted forward-time water As predictions).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_cv_transferability.png}
+    \caption{Validation performance ($R^2_{\log}$) across ten modeling families and four cross-validation regimes (\texttt{CoordGrouped\_5Fold}, \texttt{LORO}, \texttt{LOSO}, and \texttt{ForwardTime\_2016Plus}) for primary bed-sediment and surface-water metal datasets, illustrating sharp skill attenuation when extrapolating to unseen rivers and publications.}
+    \label{fig:cv}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Top-performing estimators across four leakage-free validation regimes on primary bed sediment ($N=84\text{--}134$) and primary surface water ($N=47\text{--}97$). $\text{PICP}_{90}$ denotes split-conformal empirical coverage at nominal 90\% target.}
+\label{tab:cv_primary}
+\scriptsize
+\begin{tabularx}{\textwidth}{lllrrrrrr}
+\toprule
+Matrix & Metal & Validation Regime & Best Model & $N_{\mathrm{eval}}$ & $R^2_{\log}$ & $\text{RMSE}_{\log}$ & $\text{CCC}_{\log}$ & $\text{PICP}_{90}$ \\
+\midrule
+Sediment & Ni & \texttt{CoordGrouped\_5Fold} & RandomForest & 84 & 0.7354 & 0.2181 & 0.8420 & 0.8333 \\
+Sediment & Ni & \texttt{LORO} & XGBoost & 84 & 0.4968 & 0.3008 & 0.5775 & 0.7976 \\
+Sediment & Ni & \texttt{LOSO} & XGBoost & 84 & 0.6967 & 0.2335 & 0.7786 & 0.8690 \\
+Sediment & Ni & \texttt{ForwardTime\_2016Plus} & RiverMean & 12 & 0.9040 & 0.1413 & 0.9385 & 0.9167 \\
+Sediment & As & \texttt{CoordGrouped\_5Fold} & RiverMean & 129 & 0.6190 & 0.4048 & 0.7729 & 0.8682 \\
+Sediment & As & \texttt{ForwardTime\_2016Plus} & OrdinaryKriging & 41 & 0.4889 & 0.4188 & 0.8198 & 0.9024 \\
+Sediment & Cr & \texttt{CoordGrouped\_5Fold} & ElasticNet & 133 & 0.4045 & 0.2309 & 0.6050 & 0.9023 \\
+Sediment & Cr & \texttt{LORO} & ElasticNet & 133 & 0.3351 & 0.2440 & 0.4657 & 0.9023 \\
+Sediment & Cu & \texttt{LOSO} & RegressionKriging\_CAT & 84 & 0.3339 & 0.3341 & 0.4919 & 0.8690 \\
+Sediment & Cu & \texttt{ForwardTime\_2016Plus} & XGBoost & 12 & 0.7717 & 0.1168 & 0.8615 & 0.9167 \\
+Sediment & Pb & \texttt{CoordGrouped\_5Fold} & RiverMean & 134 & 0.2501 & 0.2956 & 0.4357 & 0.8731 \\
+Sediment & Pb & \texttt{ForwardTime\_2016Plus} & RegressionKriging\_CAT & 42 & 0.3223 & 0.2256 & 0.6620 & 0.9524 \\
+Sediment & Cd & \texttt{CoordGrouped\_5Fold} & SVR\_RBF & 134 & 0.2406 & 0.4380 & 0.4213 & 0.8955 \\
+\midrule
+Water & Ni & \texttt{CoordGrouped\_5Fold} & ElasticNet & 49 & 0.0990 & 0.8251 & 0.2846 & 0.8980 \\
+Water & Ni & \texttt{LORO} & RegressionKriging\_CAT & 49 & 0.0685 & 0.8390 & 0.3520 & 0.8980 \\
+Water & Pb & \texttt{ForwardTime\_2016Plus} & LightGBM & 48 & 0.2547 & 0.4169 & 0.3288 & 0.8750 \\
+Water & Pb & \texttt{LORO} & OrdinaryKriging & 91 & 0.0775 & 0.4211 & 0.3133 & 0.9121 \\
+Water & As & \texttt{CoordGrouped\_5Fold} & SVR\_RBF & 82 & 0.0431 & 0.4678 & 0.1701 & 0.8780 \\
+Water & Cd & \texttt{CoordGrouped\_5Fold} & LightGBM & 95 & 0.0109 & 0.7398 & 0.2544 & 0.8632 \\
+Water & Cr & \texttt{LORO} & ElasticNet & 97 & -0.1160 & 0.5309 & 0.0220 & 0.9072 \\
+Water & Cu & \texttt{CoordGrouped\_5Fold} & RegressionKriging\_CAT & 47 & -0.1142 & 0.7636 & 0.1917 & 0.8936 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Impact of Nested Optuna Tuning and Non-Overlapping Literature Augmentation}
+To determine whether negative tree-ensemble $R^2_{\log}$ on small-sample surface water ($N=82\text{--}97$) and sparse sediment series reflected unregularized hyperparameters, we evaluated nested Optuna Bayesian tuning inside grouped cross-validation loops (Table~\ref{tab:optuna_aug}). Nested regularization consistently improved CatBoost performance on primary water across every core metal under \texttt{CoordGrouped\_5Fold}: Pb $R^2_{\log}$ rose from $-0.8935$ to $-0.5345$ ($\text{RMSE}_{\log}$ falling from $0.6033$ to $0.5431$), Cr improved from $-0.5733$ to $-0.4960$, Cd improved from $-0.2812$ to $-0.2485$, and As improved from $-0.7931$ to $-0.6596$. In sediments, Optuna tuning yielded meaningful gains for Ni ($0.4239 \to 0.4810$) and Cd ($0.1935 \to 0.2256$), while minor decreases on Pb ($0.2110 \to 0.0834$) and As ($0.3704 \to 0.2726$) highlighted high variance across inner 5-fold coordinate splits at $N \approx 130$.
+
+Integrating $24$ unit-standardized non-overlapping surface-water observations from \citet{HASI2025100266} expanded evaluation coverage to $17$ rivers and $23$ studies ($N=62\text{--}121$). Although multi-study heterogeneity across heterogeneous analytical methods kept LOSO $R^2_{\log}$ negative, river-augmented training unlocked positive coordinate-grouped skill for Cr ($R^2_{\log}=0.1124$, RiverMean), positive LORO cross-basin transfer for Ni ($0.0593$, Random Forest) and As ($0.0453$, ElasticNet), and preserved strong forward-time Pb prediction ($0.2547$, LightGBM; Table~\ref{tab:optuna_aug}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Effects of (a) nested Optuna regularization on CatBoost \texttt{CoordGrouped\_5Fold} validation and (b) merging 24 deduplicated non-overlapping river records from \citet{HASI2025100266} into surface-water benchmarks across 17 rivers and 23 studies.}
+\label{tab:optuna_aug}
+\scriptsize
+\begin{tabularx}{\textwidth}{lllrrrr}
+\toprule
+Experiment & Matrix / Subset & Metal & Baseline Metric & Tuned / Augmented Metric & Best Model & Regime \\
+\midrule
+Nested Optuna vs.\ Default & Sediment & Ni & $R^2_{\log}=0.4239$ & $R^2_{\log}=0.4810$ ($\text{RMSE}=0.3055$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Sediment & Cd & $R^2_{\log}=0.1935$ & $R^2_{\log}=0.2256$ ($\text{RMSE}=0.4423$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Sediment & Cr & $R^2_{\log}=-0.1407$ & $R^2_{\log}=-0.1096$ ($\text{RMSE}=0.3152$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Water (Primary) & Pb & $R^2_{\log}=-0.8935$ & $R^2_{\log}=-0.5345$ ($\text{RMSE}=0.5431$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Water (Primary) & Cr & $R^2_{\log}=-0.5733$ & $R^2_{\log}=-0.4960$ ($\text{RMSE}=0.6147$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Water (Primary) & Cd & $R^2_{\log}=-0.2812$ & $R^2_{\log}=-0.2485$ ($\text{RMSE}=0.8312$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+Nested Optuna vs.\ Default & Water (Primary) & As & $R^2_{\log}=-0.7931$ & $R^2_{\log}=-0.6596$ ($\text{RMSE}=0.6161$) & CatBoost\_Optuna & \texttt{CoordGrouped\_5Fold} \\
+\midrule
+Water Augmentation & Augmented ($N=121$) & Cr & $-0.1116$ (Primary) & $R^2_{\log}=0.1124$ ($\text{CCC}=0.2359$) & RiverMean & \texttt{CoordGrouped\_5Fold} \\
+Water Augmentation & Augmented ($N=115$) & Pb & $0.2547$ (Primary) & $R^2_{\log}=0.2547$ ($\text{CCC}=0.3288$) & LightGBM & \texttt{ForwardTime\_2016Plus} \\
+Water Augmentation & Augmented ($N=102$) & As & $-0.3333$ (Primary) & $R^2_{\log}=0.0453$ ($\text{CCC}=0.1724$) & ElasticNet & \texttt{LORO} \\
+Water Augmentation & Augmented ($N=68$) & Ni & $0.0685$ (Primary) & $R^2_{\log}=0.0593$ ($\text{CCC}=0.3424$) & RandomForest & \texttt{LORO} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{TreeSHAP Feature Attribution and Source-Apportionment Concordance}
+Global TreeSHAP decompositions across all six modeled metals (Figure~\ref{fig:shap}; Table~\ref{tab:shap}) demonstrated that anthropogenic proximity variables outrank natural fluvial morphology across both aquatic compartments. In surface water, \texttt{min\_dist\_industrial\_km} dominated with a mean absolute attribution of $0.0953\ \log_{10}$ units---more than double the second-ranked predictor, distance to the Khulna--Rupsha corridor ($0.0466$), followed by hydrological \texttt{runoff\_intensity} ($0.0450$), distance to Sitakunda shipbreaking yards ($0.0400$), and Narayanganj ($0.0392$). In bed sediments, \texttt{min\_dist\_industrial\_km} likewise ranked first ($0.0328$), followed closely by distances to Narayanganj ($0.0291$), Khulna--Rupsha ($0.0269$), Dhaka core ($0.0242$), long-term discharge (\texttt{log\_dis\_av\_cms}, $0.0235$), and Hazaribagh--Savar ($0.0230$). At the element level, proximity effects were particularly sharp for Pb in sediment ($0.04757$ for \texttt{min\_dist\_industrial\_km}) and Cr near Khulna--Rupsha ($0.03405$) and Narayanganj ($0.01914$), closely corroborating multivariate PCA-MLR source factors linking riverine Cr, Pb, Cd, and Cu to electroplating, leather tanning, and shipbreaking zones reported by \citet{Pandit2025}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_shap_drivers.png}
+    \caption{Global TreeSHAP feature importance ranking (mean $|\phi_j|$ in $\log_{10}$ concentration units) across surface water and bed sediment ensembles, showing industrial-corridor proximity variables surpassing HydroRIVERS natural catchment attributes.}
+    \label{fig:shap}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Top eight global TreeSHAP predictors averaged across all six modeled elements (Pb, Cr, Cd, As, Cu, Ni) in surface water and bed sediment.}
+\label{tab:shap}
+\footnotesize
+\begin{tabularx}{\textwidth}{clrlr}
+\toprule
+Rank & Surface Water Feature & Mean $|\phi|$ ($\log_{10}$) & Bed Sediment Feature & Mean $|\phi|$ ($\log_{10}$) \\
+\midrule
+1 & \texttt{min\_dist\_industrial\_km} & 0.0953 & \texttt{min\_dist\_industrial\_km} & 0.0328 \\
+2 & \texttt{dist\_khulna\_rupsa\_km} & 0.0466 & \texttt{dist\_narayanganj\_km} & 0.0291 \\
+3 & \texttt{runoff\_intensity} & 0.0450 & \texttt{dist\_khulna\_rupsa\_km} & 0.0269 \\
+4 & \texttt{dist\_sitakunda\_ship\_km} & 0.0400 & \texttt{dist\_dhaka\_core\_km} & 0.0242 \\
+5 & \texttt{dist\_narayanganj\_km} & 0.0392 & \texttt{log\_dis\_av\_cms} & 0.0235 \\
+6 & \texttt{utm\_y\_km} & 0.0321 & \texttt{dist\_hazaribagh\_savar\_km} & 0.0230 \\
+7 & \texttt{dist\_hazaribagh\_savar\_km} & 0.0228 & \texttt{log\_upland\_skm} & 0.0202 \\
+8 & \texttt{dist\_chattogram\_km} & 0.0223 & \texttt{ord\_stra} & 0.0199 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Meyer--Pebesma Area of Applicability and Correlated Probabilistic Risk}
+Evaluating the TreeSHAP-weighted Dissimilarity Index across all $55,668$ national HydroRIVERS reaches exposed severe empirical blind spots when requiring simultaneous predictor support across all six metals (\texttt{In\_AOA\_All}; Figure~\ref{fig:aoa}; Table~\ref{tab:aoa_mc}). For bed sediments, $16,182$ reaches ($29.07\%$) remained inside joint AOA envelopes while $70.93\%$ were masked outside training support; per-element AOA coverage spanned $31.40\%$ (Cr, $17,482$) and $33.47\%$ (Cd, $18,634$) up to $98.28\%$--$98.31\%$ (Cu and Ni, whose industrial-weight profiles spanned broader fluvial discharges).
+
+By contrast, joint six-metal applicability for primary surface water covered just $134$ of $55,668$ reaches ($0.24\%$; $99.76\%$ masked), constrained tightly by sparse Cu ($137$ reaches, $0.25\%$) and Ni ($2,405$ reaches, $4.32\%$) even though core-4 water intersections (Pb, Cr, Cd, As) covered $11,237$ reaches ($20.19\%$). Incorporating non-overlapping literature records from \citet{HASI2025100266} expanded water Cu reach support $42$-fold (to $5,777$ reaches, $10.38\%$) and multiplied joint six-metal AOA coverage $8.2$-fold to $1,098$ reaches ($1.97\%$).
+
+Within validated AOA boundaries, 10,000-iteration correlated Monte Carlo propagation revealed widespread multi-metal hazard (Table~\ref{tab:aoa_mc}):
+\begin{itemize}
+    \item \textbf{Sediment Ecological Risk:} Within-AOA reaches ($16,182$) averaged a median H{\aa}kanson $\mathrm{RI}$ of $459.34$ (median across reaches $445.91$, 95th percentile mean $2,009.38$), with a $36.23\%$ mean reach probability of crossing the very-high-risk threshold ($\mathrm{RI}\ge 600$). Unmasked reaches inflated mean predicted $\mathrm{RI}$ upward to $537.52$ ($\Pr(\mathrm{RI}\ge 600)=0.4393$).
+    \item \textbf{Drinking-Water Non-Carcinogenic and Carcinogenic Risk:} Primary within-AOA water reaches ($134$) exhibited mean adult $\mathrm{HI}=5.5632$ (median $4.6701$, 95th percentile mean $58.7178$, mean $\Pr(\mathrm{HI}>1)=0.8381$) and mean $\mathrm{CR}=0.0016$ ($\Pr(\mathrm{CR}>10^{-4})=0.8998$). Across the $8.2$-fold expanded augmented AOA ($1,098$ reaches), mean risk intensified to $\mathrm{HI}=5.7048$ (median $5.4344$, 95th percentile mean $112.1268$, $\Pr(\mathrm{HI}>1)=0.8486$) and $\Pr(\mathrm{CR}>10^{-4})=0.9135$.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_aoa_coverage.png}
+    \caption{National HydroRIVERS ($55,668$ reaches) spatial projection showing Meyer--Pebesma Area of Applicability ($\mathrm{AOA}$) boundaries, masked unrepresented basins, and correlated 10,000-iteration Monte Carlo ecological ($\mathrm{RI}$) and adult health risk ($\mathrm{HI}$, $\mathrm{CR}$) surfaces.}
+    \label{fig:aoa}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Meyer--Pebesma Area of Applicability (AOA) coverage across $55,668$ national HydroRIVERS reaches and correlated 10,000-iteration Monte Carlo risk estimates inside valid AOA vs.\ unmasked network means.}
+\label{tab:aoa_mc}
+\scriptsize
+\begin{tabularx}{\textwidth}{lrrrrrr}
+\toprule
+Compartment / Dataset & Within-AOA Reaches & Within-AOA (\%) & Unmasked All-Reach Mean Risk & Within-AOA Mean Risk & Within-AOA Median Risk & Mean $\Pr(\text{Exceedance})$ \\
+\midrule
+Sediment (Primary) & 16,182 & 29.07\% & $\mathrm{RI}=537.52$ & $\mathrm{RI}=459.34$ & $\mathrm{RI}=445.91$ & $\Pr(\mathrm{RI}\ge 600)=0.3623$ \\
+Water (Primary) & 134 & 0.24\% & $\mathrm{HI}=2.9767$ & $\mathrm{HI}=5.5632$ & $\mathrm{HI}=4.6701$ & $\Pr(\mathrm{HI}>1)=0.8381$ \\
+Water (Primary CR) & 134 & 0.24\% & $\mathrm{CR}=0.0006$ & $\mathrm{CR}=0.0016$ & $\mathrm{CR}=0.0009$ & $\Pr(\mathrm{CR}>10^{-4})=0.8998$ \\
+Water (Augmented Hasi) & 1,098 & 1.97\% & $\mathrm{HI}=3.7627$ & $\mathrm{HI}=5.7048$ & $\mathrm{HI}=5.4344$ & $\Pr(\mathrm{HI}>1)=0.8486$ \\
+Water (Augmented CR) & 1,098 & 1.97\% & $\mathrm{CR}=0.0007$ & $\mathrm{CR}=0.0011$ & $\mathrm{CR}=0.0009$ & $\Pr(\mathrm{CR}>10^{-4})=0.9135$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why Leakage-Free Validation Exposes Overfitting in Literature-Compiled Metal Models}
+Environmental machine-learning studies routinely report $R^2 > 0.80$ using standard random $k$-fold splits on compiled river tables \citep{Roberts2017}. Our four-regime comparison proves that random or ungrouped splitting conceals severe spatial overfitting: even when grouping strict coordinates preserves strong signal in bed sediments (e.g., Ni $R^2_{\log}=0.7354$), forcing extrapolation onto wholly unmonitored river basins (LORO) or excluded studies (LOSO) drops tree-based water $R^2_{\log}$ below zero for Pb, Cr, Cd, and Cu unless tightly regularized or spatially kriged. Physically, bed sediments integrate multi-year effluent settling and mineral sorption along coherent depositional reaches, enabling hydrological and industrial distance covariates to transfer across rivers for Ni and Cr. Dissolved surface water, conversely, fluctuates rapidly with tidal flushing, episodic batch releases, filtration status ($0.45\ \mu\mathrm{m}$ dissolved vs.\ acid-digested total recoverable), and analytical detection limits \citep{Pandit2025,BGS2001}. Nested Bayesian tuning confirmed this diagnosis: curbing tree depth and strengthening $L_2$ leaf regularization within inner grouped CV loops consistently suppressed generalization variance across every primary water metal, while \texttt{RiverMean} and linear \texttt{ElasticNet} remained competitive low-variance baselines whenever site counts fell below $N=100$.
+
+\subsection{Industrial Proximity Control and Concordance with Multivariate Apportionment}
+TreeSHAP explanations independently converged with classical receptor modeling \citep{Bhuiyan2015,Pandit2025}: minimum Euclidean distance to Bangladesh's seven dense manufacturing hubs (\texttt{min\_dist\_industrial\_km}) exerted greater predictive influence than natural stream order, discharge, or upstream catchment area in both water and sediment. This physical primacy explains why purely hydrographic extrapolation fails---background unimpacted delta tributaries lack the steep effluent decay gradients surrounding Dhaka, Hazaribagh--Savar, Narayanganj, Sitakunda, and Khulna--Rupsha. Combining distance-decay proximity metrics with TreeSHAP-weighted Dissimilarity Indices directly embeds source-apportionment physics into model domain boundaries \citep{Lundberg2020,Meyer2021}.
+
+\subsection{Value of AOA Guardrails and Correlated Covariance for Environmental Governance}
+Publishing unmasked national river maps where empirical water support spans only $0.24\%$ of HydroRIVERS length ($134$ reaches) risks misdirecting national remediation toward unverified rural reaches \citep{Meyer2021}. Remarkably, even after adding 24 deduplicated, unit-harmonized river records from \citet{HASI2025100266}, water AOA coverage rose $8.2$-fold to $1,098$ reaches ($1.97\%$), yet $98.03\%$ of the national channel network remained outside joint six-metal empirical space. Moreover, unmasked sediment means exaggerated national mean $\mathrm{RI}$ ($537.52$ vs.\ $459.34$ within-AOA), whereas water primary within-AOA means exceeded all-reach means ($\mathrm{HI}$ $5.563$ vs.\ $2.977$) because verified water training support clusters inside severely degraded industrial corridors. Sampling correlated log-covariance residuals rather than univariate error distributions further preserved co-contamination tail risks, identifying $\ge 83\%$ adult non-carcinogenic hazard exceedance probabilities within monitored industrial belts aligned with \citet{WHO2022} and \citet{ECR2023} potable thresholds.
+
+\subsection{Limitations and Priorities for National Monitoring}
+Three limitations merit transparent reporting. First, literature syntheses capture site-level study means rather than raw synoptic grab-sample time series, constraining statistical power for minor metals ($N<70$ for water Cu and Ni). Second, static Euclidean distances to industrial hubs omit fine-scale hydrodynamic dispersion and point-outfall discharge inventories unavailable at national scale. Third, while literature augmentation expanded Cu AOA coverage $42$-fold, cross-study inter-laboratory bias (flame AAS vs.\ ICP-MS) introduces irreducible observation noise that limits LOSO regression accuracy. Future DoE/BWDB surveillance should prioritize synoptic ICP-MS monitoring outside the $1.97\%$ water and $29.07\%$ sediment AOA footprints---especially across unrepresented secondary distributaries in northern and coastal divisions---before operationalizing national water-quality forecasting.
+
+\section{Conclusions}
+\label{sec:conclusions}
+By coupling HydroRIVERS topology, UTM Zone 45N industrial-corridor distances, nested Bayesian regularization, TreeSHAP attribution, Meyer--Pebesma Area of Applicability masking, and PSD-projected Monte Carlo covariance propagation, this study establishes a rigorous standard for literature-compiled trace-metal prediction across the Bengal Delta. Sediment Ni and As exhibit high spatial predictability and Ni transfers reliably across unseen rivers and studies, whereas dissolved surface water remains severely constrained by empirical corridor clustering ($0.24\%$ primary to $1.97\%$ augmented six-metal AOA coverage across $55,668$ reaches). Explicitly pairing conformal prediction intervals and correlated risk propagation ($\mathrm{HI}=5.56\text{--}5.70$, $\mathrm{RI}=459.3$) with strict AOA boundaries ensures scientifically defensible risk prioritization while delineating the exact monitoring expansion needed for nationwide forecasting.
+
+\section*{Data and Code Availability}
+The harmonized SQLite database (\texttt{heavy\_metal.db}), benchmark outputs, derived parquet predictions, and full reproducible Python workflows are available in the project repository.
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

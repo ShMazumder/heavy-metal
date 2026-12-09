@@ -43,6 +43,26 @@ echo "Updated env_res_paper_3_submission.zip"
 )
 echo "Updated scientific_data_paper_4_submission.zip"
 
+# 5. Paper 5 (Journal of Hazardous Materials)
+(
+  cd manuscripts/paper_5_spatial_ml_risk
+  zip -q -r ../submissions/jhm_paper_5_submission.zip \
+    main.pdf main.tex references.bib elsarticle.cls elsarticle-harv.bst \
+    fig_cv_transferability.png fig_shap_drivers.png fig_aoa_coverage.png \
+    cover_letter_jhm.md
+)
+echo "Updated jhm_paper_5_submission.zip"
+
+# 6. Paper 6 (STOTEN Soil-to-Crop Bioaccumulation)
+(
+  cd manuscripts/paper_6_soil_crop_bioaccumulation
+  zip -q -r ../submissions/stoten_paper_6_submission.zip \
+    main.pdf main.tex references.bib elsarticle.cls elsarticle-harv.bst \
+    fig_track_b_bioaccumulation.png fig_track_b_thq_shap.png \
+    cover_letter_stoten_crop.md
+)
+echo "Updated stoten_paper_6_submission.zip"
+
 # 5. Zenodo deposit
 ./scripts/package_zenodo_deposit.sh
 

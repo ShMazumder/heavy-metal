@@ -12,6 +12,8 @@ This document provides a comprehensive operational roadmap for submitting the fo
 | **Paper 2 (Phase 2)** | Q1 Journal | **Environmental Pollution** (Elsevier, IF 8.9) | *Science of The Total Environment* (STOTEN), *Journal of Hazardous Materials* | [main.tex](../paper_2_environmental_pollution/main.tex)<br>[main.pdf](../paper_2_environmental_pollution/main.pdf)<br>[references.bib](../paper_2_environmental_pollution/references.bib)<br>[cover_letter_env_poll.md](../paper_2_environmental_pollution/cover_letter_env_poll.md) | [graphical_abstract.png](../paper_2_environmental_pollution/graphical_abstract.png)<br>[fig1_exceedance.png](../paper_2_environmental_pollution/fig1_exceedance.png)<br>[fig2_dilution.png](../paper_2_environmental_pollution/fig2_dilution.png)<br>[fig3_spatial_coverage_map.png](../paper_2_environmental_pollution/fig3_spatial_coverage_map.png) | **Phase 2: Pre-Flight Author Metadata** |
 | **Paper 4 (Phase 2)** | Q1 Journal | **Scientific Data** (Nature Portfolio, IF 5.8) | *Data in Brief* (Elsevier, $0 subscription/waiver), *Earth System Science Data* | [main.tex](../paper_4_data_descriptor/main.tex)<br>[main.pdf](../paper_4_data_descriptor/main.pdf)<br>[references.bib](../paper_4_data_descriptor/references.bib)<br>[cover_letter_scientific_data.md](../paper_4_data_descriptor/cover_letter_scientific_data.md) | [fig1_spatial_coverage.png](../paper_4_data_descriptor/fig1_spatial_coverage.png) | **Hold: APC ($2,690) / Publish Zenodo Draft** |
 | **Paper 1 (Phase 3)** | Q1 Journal | **Science of The Total Environment (STOTEN)** (Elsevier) | *Journal of Hazardous Materials*, *Environmental Pollution* | [main.tex](../paper_1_stoten/main.tex)<br>[main.pdf](../paper_1_stoten/main.pdf)<br>[references.bib](../paper_1_stoten/references.bib)<br>[cover_letter_stoten.md](../paper_1_stoten/cover_letter_stoten.md) | [fig1_shap.png](../paper_1_stoten/fig1_shap.png)<br>[fig2_risk_map.png](../paper_1_stoten/fig2_risk_map.png) | **Phase 3: LORO Reframed / Pre-Flight** |
+| **Paper 5 (Track A ML)** | Q1 Journal | **Journal of Hazardous Materials** (Elsevier) | *Chemosphere*, *Water Research* | [main.tex](../paper_5_spatial_ml_risk/main.tex)<br>[main.pdf](../paper_5_spatial_ml_risk/main.pdf)<br>[references.bib](../paper_5_spatial_ml_risk/references.bib)<br>[cover_letter_jhm.md](../paper_5_spatial_ml_risk/cover_letter_jhm.md) | [fig_cv_transferability.png](../paper_5_spatial_ml_risk/fig_cv_transferability.png)<br>[fig_shap_drivers.png](../paper_5_spatial_ml_risk/fig_shap_drivers.png)<br>[fig_aoa_coverage.png](../paper_5_spatial_ml_risk/fig_aoa_coverage.png) | **Compiled (16 pp PDF): Pre-Flight Author Metadata** |
+| **Paper 6 (Track B Crop)** | Q1 Journal | **Science of The Total Environment (STOTEN)** (Elsevier) | *Environmental Geochemistry and Health*, *Food Chemistry* | [main.tex](../paper_6_soil_crop_bioaccumulation/main.tex)<br>[main.pdf](../paper_6_soil_crop_bioaccumulation/main.pdf)<br>[references.bib](../paper_6_soil_crop_bioaccumulation/references.bib)<br>[cover_letter_stoten_crop.md](../paper_6_soil_crop_bioaccumulation/cover_letter_stoten_crop.md) | [fig_track_b_bioaccumulation.png](../paper_6_soil_crop_bioaccumulation/fig_track_b_bioaccumulation.png)<br>[fig_track_b_thq_shap.png](../paper_6_soil_crop_bioaccumulation/fig_track_b_thq_shap.png) | **Compiled (12 pp PDF): Pre-Flight Author Metadata** |
 | **Conference 1** | International Conference | **IEEE IGARSS** | **ACM SIGSPATIAL**, **AGU Fall Meeting** | [main.tex](../conference_1_igarss/main.tex)<br>[main.pdf](../conference_1_igarss/main.pdf)<br>[references.bib](../conference_1_igarss/references.bib) | [fig1_shap.png](../conference_1_igarss/fig1_shap.png)<br>[fig2_risk_map.png](../conference_1_igarss/fig2_risk_map.png) | **Compiled (3 pp, IEEE 2-column)** |
 | **Conference 2** | International Conference | **IWA World Water Congress & Exhibition** | **ASCE-EWRI Congress**, **EGU General Assembly** | [main.tex](../conference_2_water/main.tex)<br>[main.pdf](../conference_2_water/main.pdf)<br>[references.bib](../conference_2_water/references.bib) | [fig1_exceedance.png](../conference_2_water/fig1_exceedance.png)<br>[fig2_dilution.png](../conference_2_water/fig2_dilution.png) | **Compiled (3 pp, IEEE 2-column)** |
 
@@ -72,6 +74,24 @@ This document provides a comprehensive operational roadmap for submitting the fo
   1. Primary Manuscript: [main.pdf](../paper_4_data_descriptor/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `fig1_spatial_coverage.png`).
   2. Cover Letter: [cover_letter_scientific_data.md](../paper_4_data_descriptor/cover_letter_scientific_data.md).
   3. Repository Link: GitHub repository (`https://github.com/ShMazumder/heavy-metal.git`) and Zenodo reserved DOI (`10.5281/zenodo.24414976`, publish from Draft upon editorial data review).
+
+### 2.5 Journal Paper 5 (Track A): *Journal of Hazardous Materials* (JHM)
+- **Publisher:** Elsevier
+- **Title:** *Industrial-Proximity-Aware River-Network Machine Learning, Meyer--Pebesma Area of Applicability, and Probabilistic Multi-Metal Risk Forecasting Across the Bengal Delta*
+- **Publishing Model:** Hybrid Open Access. Choose **Subscription Publishing ($0 APC)**.
+- **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/hazmat/](https://www.editorialmanager.com/hazmat/)
+- **Submission Files Checklist:**
+  1. Primary Manuscript: [main.pdf](../paper_5_spatial_ml_risk/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `elsarticle.cls`, `elsarticle-harv.bst`, `fig_cv_transferability.png`, `fig_shap_drivers.png`, `fig_aoa_coverage.png`).
+  2. Cover Letter: [cover_letter_jhm.md](../paper_5_spatial_ml_risk/cover_letter_jhm.md).
+
+### 2.6 Journal Paper 6 (Track B): *Science of The Total Environment* (STOTEN)
+- **Publisher:** Elsevier
+- **Title:** *Machine Learning Prediction of Soil-to-Crop Heavy Metal Bioaccumulation, WHO Threshold Exceedance, and Probabilistic Dietary Risk in Bangladesh*
+- **Publishing Model:** Hybrid Open Access. Choose **Subscription Publishing ($0 APC)**.
+- **Submission Portal:** Elsevier Editorial Manager: [https://www.editorialmanager.com/stoten/](https://www.editorialmanager.com/stoten/)
+- **Submission Files Checklist:**
+  1. Primary Manuscript: [main.pdf](../paper_6_soil_crop_bioaccumulation/main.pdf) or LaTeX source bundle (`main.tex`, `references.bib`, `elsarticle.cls`, `elsarticle-harv.bst`, `fig_track_b_bioaccumulation.png`, `fig_track_b_thq_shap.png`).
+  2. Cover Letter: [cover_letter_stoten_crop.md](../paper_6_soil_crop_bioaccumulation/cover_letter_stoten_crop.md).
 
 ---
 
