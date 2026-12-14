@@ -47,9 +47,10 @@ from scripts.prediction_model.metrics import (
     duan_smearing_factor,
     evaluate_predictions,
     project_nearest_psd,
-    simulate_correlated_water_risk_mc,
     split_conformal_interval_coverage,
 )
+
+FIG_DIR_P5 = os.path.join(ROOT_DIR, "manuscripts", "paper_5_spatial_ml_risk")
 
 warnings.filterwarnings("ignore", category=UserWarning)
 SEED = 42
@@ -197,9 +198,10 @@ def run_cv_regime(
         "XGBoost",
         "LightGBM",
         "CatBoost",
-        "OrdinaryKriging_UTM45N",
-        "RegressionKriging_CAT",
     ]
+    if tune_nested:
+        model_names.append("CatBoost_Optuna")
+    model_names.extend(["OrdinaryKriging_UTM45N", "RegressionKriging_CAT"])
     oof_preds = {m: np.full(len(sub), np.nan, dtype=float) for m in model_names}
     smear_per_model = {m: [] for m in model_names}
     eval_mask = np.zeros(len(sub), dtype=bool)
@@ -230,7 +232,7 @@ def run_cv_regime(
         models = _make_models(SEED)
         if tune_nested:
             best_cb = _tune_catboost_inner(X_tr, y_tr_log, groups[tr_idx], n_trials=10, seed=SEED)
-            models["CatBoost"] = CatBoostRegressor(**best_cb)
+            models["CatBoost_Optuna"] = CatBoostRegressor(**best_cb)
 
         cat_tr_preds = None
         for m_name, model in models.items():
@@ -418,20 +420,14 @@ def evaluate_matrix(
             reach_out["In_AOA_All"] = reach_out[aoa_cols].min(axis=1)
 
         if matrix_label == "Water":
-            mc_res = simulate_correlated_water_risk_mc(
-                pred_log_means, cov_mat, primary_metals, n_iter=10000, seed=SEED
-            )
-            for k, arr in mc_res.items():
-                reach_out[k] = np.round(arr, 5)
-            # WHO & ECR 2023 Pb exceedance flag
-            if "pred_Pb_native" in reach_out.columns:
-                reach_out["Exceed_WHO_ECR2023_Pb"] = (
-                    reach_out["pred_Pb_native"] > WATER_BENCHMARKS["Pb"]["bd_2023"]
-                ).astype(int)
+            # Retain Primary Water strictly as a negative-transferability & AOA contrast;
+            # skip probabilistic water risk forecasting where OOF R2 <= 0
+            reach_out["Water_MC_Risk_Suppressed"] = 1
         elif matrix_label == "Sediment":
-            # Correlated Hakanson RI Monte Carlo simulation across all 55,668 reaches
+            # Correlated 10,000-iteration Hakanson RI Monte Carlo simulation across reaches,
+            # evaluated rigorously inside Meyer-Pebesma AOA guardrails
             rng = np.random.default_rng(SEED)
-            n_iter = 2000
+            n_iter = 10000
             cov_psd = project_nearest_psd(cov_mat, min_eig=1e-6)
             draws = rng.multivariate_normal(np.zeros(len(primary_metals)), cov_psd, size=n_iter).astype(np.float32)
             tr_vec = np.array([HAKANSON_TR[m] for m in primary_metals], dtype=np.float32)
@@ -453,6 +449,28 @@ def evaluate_matrix(
             reach_out["Hakanson_RI_MC_Median"] = np.round(ri_med, 2)
             reach_out["Hakanson_RI_MC_P95"] = np.round(ri_p95, 2)
             reach_out["Prob_Very_High_Risk_RI600"] = np.round(prob_very_high, 4)
+
+            in_aoa = reach_out[reach_out["In_AOA_All"] == 1]
+            mc_summary = pd.DataFrame([{
+                "Subset": "Within_AOA_Sediment",
+                "N_Reaches": int(len(in_aoa)),
+                "Share_Pct": round(float(len(in_aoa) / len(reach_out) * 100.0), 2),
+                "MC_Iterations": n_iter,
+                "RI_Mean_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].mean()), 2),
+                "RI_Median_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].median()), 2),
+                "RI_P95_Mean": round(float(in_aoa["Hakanson_RI_MC_P95"].mean()), 2),
+                "Mean_Prob_RI_ge_600": round(float(in_aoa["Prob_Very_High_Risk_RI600"].mean()), 4),
+            }, {
+                "Subset": "Unmasked_All_Reaches_Reference",
+                "N_Reaches": int(len(reach_out)),
+                "Share_Pct": 100.0,
+                "MC_Iterations": n_iter,
+                "RI_Mean_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].mean()), 2),
+                "RI_Median_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].median()), 2),
+                "RI_P95_Mean": round(float(reach_out["Hakanson_RI_MC_P95"].mean()), 2),
+                "Mean_Prob_RI_ge_600": round(float(reach_out["Prob_Very_High_Risk_RI600"].mean()), 4),
+            }])
+            mc_summary.to_csv(os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv"), index=False)
 
     return pd.DataFrame(bench_rows), pd.DataFrame(shap_rows), reach_out
 
@@ -484,26 +502,32 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
             ax.grid(axis="y", linestyle=":", alpha=0.5)
             ax.legend(title="Validation Regime", fontsize=8.5)
         plt.tight_layout()
+        os.makedirs(FIG_DIR_P5, exist_ok=True)
         fig.savefig(os.path.join(OUT_DIR, "fig_cv_transferability.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(FIG_DIR_P5, "fig_cv_transferability.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
-    # Fig 2: Mean TreeSHAP Drivers across Sediment Primary Metals
+    # Fig 2: Dual-Panel Mean TreeSHAP Drivers (Sediment vs Surface Water Contrast)
     if not shap_df.empty:
         sed_shap = shap_df[shap_df["Matrix"] == "Sediment"]
+        wat_shap = shap_df[shap_df["Matrix"] == "Water"]
         if not sed_shap.empty:
-            top_f = (
-                sed_shap.groupby("Feature")["Mean_Abs_SHAP_Log10"]
-                .mean()
-                .sort_values(ascending=True)
-                .tail(10)
-            )
-            fig, ax = plt.subplots(figsize=(8.5, 5.2), dpi=300)
-            top_f.plot(kind="barh", ax=ax, color="#1565C0", edgecolor="black")
-            ax.set_title("Top 10 Catchment & Industrial Proximity Predictors (Mean |TreeSHAP|, Sediment)", fontweight="bold")
-            ax.set_xlabel("Mean |SHAP| impact on log10(concentration)")
-            ax.grid(axis="x", linestyle=":", alpha=0.5)
+            fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
+            for ax, sub_s, title, col in [
+                (axes[0], sed_shap, "Bed Sediment Top 10 Drivers (Mean |TreeSHAP|)", "#1565C0"),
+                (axes[1], wat_shap, "Surface Water Contrast Top 10 Drivers (Mean |TreeSHAP|)", "#00838F"),
+            ]:
+                if sub_s.empty:
+                    ax.axis("off")
+                    continue
+                top_f = sub_s.groupby("Feature")["Mean_Abs_SHAP_Log10"].mean().sort_values(ascending=True).tail(10)
+                top_f.plot(kind="barh", ax=ax, color=col, edgecolor="black")
+                ax.set_title(title, fontweight="bold")
+                ax.set_xlabel("Mean |SHAP| impact on log10(concentration)")
+                ax.grid(axis="x", linestyle=":", alpha=0.5)
             plt.tight_layout()
             fig.savefig(os.path.join(OUT_DIR, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
+            fig.savefig(os.path.join(FIG_DIR_P5, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
             plt.close(fig)
 
     # Fig 3: AOA Applicability Mask Map across 55,668 Bangladesh Reaches
@@ -513,14 +537,15 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
         in_aoa = reach_sed[reach_sed["In_AOA_All"] == 1]
         ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.2, label=f"Extrapolation / Outside AOA ({len(out_aoa):,} reaches)")
         sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches)")
-        plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via Correlated MC")
-        ax.set_title("National Sediment Risk Screening with Meyer-Pebesma AOA Mask\n(Unmonitored Extrapolation Reaches Masked in Gray)", fontweight="bold")
+        plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via 10k-MC")
+        ax.set_title("National Bed-Sediment Risk Screening with Meyer-Pebesma AOA Mask\n(Unmonitored Extrapolation Reaches Masked in Gray)", fontweight="bold")
         ax.set_xlabel("Longitude (°E)")
         ax.set_ylabel("Latitude (°N)")
         ax.set_aspect("equal")
         ax.legend(loc="lower left", fontsize=8.5, markerscale=4)
         plt.tight_layout()
         fig.savefig(os.path.join(OUT_DIR, "fig_aoa_coverage.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(FIG_DIR_P5, "fig_aoa_coverage.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
 

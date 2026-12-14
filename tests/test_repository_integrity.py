@@ -27,7 +27,7 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
     def test_expected_table_cardinalities(self):
         self.assertEqual(len(self.studies), 28)
         self.assertEqual(len(self.stations), 222)
-        self.assertEqual(len(self.matched), 85)
+        self.assertEqual(len(self.matched), 89)
         self.assertEqual(len(self.water), 268)
         self.assertEqual(len(self.sediment), 289)
         self.assertEqual(len(self.master), 557)
@@ -59,14 +59,45 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
     def test_georeferenced_station_bounds_and_snapping(self):
         georef = self.stations.dropna(subset=["Lat_WGS84", "Lon_WGS84"])
-        self.assertEqual(len(georef), 85)
+        self.assertEqual(len(georef), 89)
         self.assertEqual(
-            len(georef[["Lat_WGS84", "Lon_WGS84"]].drop_duplicates()), 58
+            len(georef[["Lat_WGS84", "Lon_WGS84"]].drop_duplicates()), 62
         )
         self.assertTrue(((georef["Lat_WGS84"] >= 20.0) & (georef["Lat_WGS84"] <= 27.0)).all())
         self.assertTrue(((georef["Lon_WGS84"] >= 87.5) & (georef["Lon_WGS84"] <= 93.0)).all())
         self.assertTrue((self.matched["snap_dist_utm45n_m"] >= 0).all())
         self.assertLessEqual(self.matched["snap_dist_utm45n_m"].max(), 2000.0)
+
+        # Verify repaired primary-PDF provenance for P18 (Barishal), P26 (Padma), P22 (ICP-MS), and 3-tier water phase
+        p18 = self.stations[self.stations["Study_ID"] == "P18"].dropna(subset=["Lat_WGS84"])
+        self.assertFalse(p18.empty)
+        self.assertTrue(((p18["Lat_WGS84"] > 22.6) & (p18["Lat_WGS84"] < 22.8)).all())
+        self.assertTrue(((p18["Lon_WGS84"] > 90.3) & (p18["Lon_WGS84"] < 90.5)).all())
+
+        p26 = self.stations[self.stations["Study_ID"] == "P26"].dropna(subset=["Lat_WGS84"])
+        self.assertEqual(len(p26), 4)
+        self.assertTrue(((p26["Lat_WGS84"] > 24.34) & (p26["Lat_WGS84"] < 24.38)).all())
+
+        p22_method = self.studies.loc[self.studies["Study_ID"] == "P22", "Detection_Method"].iloc[0]
+        self.assertIn("ICP-MS", str(p22_method))
+
+        self.assertIn("Water_Phase_Class", self.water.columns)
+        valid_phases = {
+            "Pre_Acid_045um_Dissolved",
+            "Post_Digest_Total",
+            "Unfiltered_or_Coarse",
+            "Bulk_WQ_Only",
+        }
+        observed_phases = set(self.water["Water_Phase_Class"].dropna().unique())
+        self.assertTrue(observed_phases.issubset(valid_phases))
+        self.assertEqual(observed_phases, valid_phases)
+
+        self.assertTrue(
+            (
+                self.evidence["Verification_Status"]
+                == "Single-curator audit reconciled against primary PDFs (P01-P28); dual-reviewer CEE sign-off pending"
+            ).all()
+        )
 
     def test_sqlite_database_tables_and_views(self):
         con = sqlite3.connect(PROCESSED / "heavy_metal.db")
@@ -79,7 +110,7 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
             expected_counts = {
                 "studies": 28,
                 "stations": 222,
-                "station_hydrorivers": 85,
+                "station_hydrorivers": 89,
                 "water_records": 268,
                 "sediment_records": 289,
                 "master_harmonized": 557,
@@ -97,24 +128,27 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
 
 class TestManuscriptConsistency(unittest.TestCase):
-    MANUSCRIPT_DIRS = [
-        "paper_1_stoten",
+    ACTIVE_MANUSCRIPTS = [
         "paper_2_environmental_pollution",
         "paper_3_systematic_review",
         "paper_4_data_descriptor",
         "paper_5_spatial_ml_risk",
+    ]
+    RETIRED_MANUSCRIPTS = [
+        "paper_1_stoten",
         "paper_6_soil_crop_bioaccumulation",
         "conference_1_igarss",
         "conference_2_water",
     ]
 
-    def test_all_manuscript_figures_and_citations_resolve(self):
+    def test_active_manuscript_figures_and_citations_resolve(self):
         cite_re = re.compile(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]+)\}")
         fig_re = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}")
         bib_key_re = re.compile(r"@\w+\{([^,\s]+),")
 
-        for folder in self.MANUSCRIPT_DIRS:
+        for folder in self.ACTIVE_MANUSCRIPTS:
             mdir = MANUSCRIPTS / folder
+            self.assertTrue((mdir / "main.pdf").is_file(), f"Missing compiled PDF in {folder}")
             tex_text = (mdir / "main.tex").read_text(encoding="utf-8")
             bib_text = (mdir / "references.bib").read_text(encoding="utf-8")
             bib_keys = set(bib_key_re.findall(bib_text))
@@ -136,22 +170,49 @@ class TestManuscriptConsistency(unittest.TestCase):
                     f"Missing figure {fig_file} referenced in {folder}/main.tex",
                 )
 
-    def test_no_stale_projection_or_station_denominators(self):
-        p1_tex = (MANUSCRIPTS / "paper_1_stoten" / "main.tex").read_text(encoding="utf-8")
-        self.assertNotIn("EPSG:3857", p1_tex)
-        self.assertIn("EPSG:32645", p1_tex)
+    def test_retired_manuscripts_marked_explicitly(self):
+        for folder in self.RETIRED_MANUSCRIPTS:
+            mdir = MANUSCRIPTS / folder
+            self.assertTrue((mdir / "RETIRED.md").is_file(), f"Missing RETIRED.md in {folder}")
+            tex_text = (mdir / "main.tex").read_text(encoding="utf-8")
+            self.assertIn("[RETIRED]", tex_text)
 
-        c1_tex = (MANUSCRIPTS / "conference_1_igarss" / "main.tex").read_text(encoding="utf-8")
-        self.assertNotIn("EPSG:3857", c1_tex)
-        self.assertIn("EPSG:32645", c1_tex)
+    def test_no_stale_claims_fabricated_dois_or_corrupted_bib_years(self):
+        for folder in self.ACTIVE_MANUSCRIPTS:
+            mdir = MANUSCRIPTS / folder
+            tex_text = (mdir / "main.tex").read_text(encoding="utf-8")
+            bib_text = (mdir / "references.bib").read_text(encoding="utf-8")
 
-        p3_tex = (MANUSCRIPTS / "paper_3_systematic_review" / "main.tex").read_text(
-            encoding="utf-8"
-        )
+            self.assertNotIn("10.5281/zenodo.24414976", tex_text)
+            self.assertNotIn("double-blind re-extraction", tex_text)
+            self.assertNotIn("Zero numerical discrepancies", tex_text)
+            self.assertNotIn("Science of The Total Environment", tex_text)
+            self.assertNotIn("Chemosphere", tex_text)
+            self.assertNotIn("Hasi2025", tex_text)
+            self.assertNotIn("Water_Augmented", tex_text)
+            if folder != "paper_4_data_descriptor":
+                self.assertNotIn("EPSG:3857", tex_text)
+            if folder in {"paper_3_systematic_review", "paper_4_data_descriptor", "paper_5_spatial_ml_risk"}:
+                self.assertIn("EPSG:32645", tex_text)
+
+            # Verify Crossref-repaired BibTeX metadata when entries exist in bib_text
+            if "Mortuza2024" in bib_text:
+                self.assertNotIn("pages     = {e8}", bib_text)
+                self.assertIn("66--75", bib_text)
+            if "Ali2021" in bib_text:
+                self.assertNotIn("Ali2020", bib_text)
+
+        p3_tex = (MANUSCRIPTS / "paper_3_systematic_review" / "main.tex").read_text(encoding="utf-8")
         self.assertNotIn("N=426", p3_tex)
         self.assertNotIn("48.4\\%", p3_tex)
         self.assertNotIn("fig3_spatial.png", p3_tex)
         self.assertIn("fig3_evidence_map.png", p3_tex)
+        self.assertIn("fig_meta_regression_forest_plot.png", p3_tex)
+
+        p4_tex = (MANUSCRIPTS / "paper_4_data_descriptor" / "main.tex").read_text(encoding="utf-8")
+        self.assertIn("water_records w", p4_tex)
+        self.assertIn("station_hydrorivers m", p4_tex)
+        self.assertIn("N=97", p4_tex)
 
 
 if __name__ == "__main__":

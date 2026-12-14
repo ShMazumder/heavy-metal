@@ -102,10 +102,79 @@ water = pd.read_csv(os.path.join(DATA_DIR, "water_data.csv"))
 sediment = pd.read_csv(os.path.join(DATA_DIR, "sediment_data.csv"))
 studies = pd.read_csv(os.path.join(DATA_DIR, "studies.csv"))
 
-# Fix P23 and P25 coordinates in master
-master.loc[master['Paper_No'].isin(['P23', 'P25']) & (master['Station_No']=='S1'), 'Lon_WGS84'] = 89.372957
-master.loc[master['Paper_No'].isin(['P23', 'P25']) & (master['Station_No']=='S1'), 'Coord_Precision'] = 'DISTRICT_CENTROID_APPROX'
-master.loc[master['Paper_No'].isin(['P23', 'P25']) & (master['Station_No']=='S1'), 'Coord_Status'] = 'RESOLVED'
+# Fix coordinate provenance & locations verified against P01-P28 primary PDFs
+master.loc[master['Paper_No'].isin(['P23', 'P25']) & (master['Station_No'] == 'S1'), 'Lon_WGS84'] = 89.372957
+master.loc[master['Paper_No'].isin(['P23', 'P25']), 'Coord_Precision'] = master.loc[master['Paper_No'].isin(['P23', 'P25']), 'Lat_WGS84'].map(
+    lambda x: 'DISTRICT_CENTROID_APPROX' if pd.notna(x) else 'MISSING_IN_CURATION'
+)
+master.loc[master['Paper_No'].isin(['P23', 'P25']) & (master['Station_No'] == 'S1'), 'Coord_Status'] = 'RESOLVED'
+
+# P18 (Kirtankhola): P18.pdf prints DD formatted with DMS glyphs (22.722014-22.648640 N, 90.387326-90.345246 E at Barishal);
+# replace mis-parsed 22.122261 N, 90.653683 E (Bhola) with true bounding-box midpoint
+p18_mask = master['Paper_No'] == 'P18'
+master.loc[p18_mask, 'Latitude_Raw'] = '22.722014–22.648640 N (Barishal reach transect)'
+master.loc[p18_mask, 'Longitude_Raw'] = '90.387326–90.345246 E (Barishal reach transect)'
+master.loc[p18_mask, 'Lat_WGS84'] = round((22.722014 + 22.648640) / 2.0, 6)
+master.loc[p18_mask, 'Lon_WGS84'] = round((90.387326 + 90.345246) / 2.0, 6)
+master.loc[p18_mask, 'Coord_Precision'] = 'REACH_BOUNDING_BOX'
+master.loc[p18_mask, 'Coord_Status'] = 'RESOLVED'
+
+# P14 (Paira): study-area bounding box (22d20m50.04s-22d27m04.23s N, 90d22m50.81s-90d26m47.44s E) shared across S1-S8
+p14_mask = master['Paper_No'] == 'P14'
+master.loc[p14_mask, 'Lat_WGS84'] = round(((22 + 20/60 + 50.04/3600) + (22 + 27/60 + 4.23/3600)) / 2.0, 6)
+master.loc[p14_mask, 'Lon_WGS84'] = round(((90 + 22/60 + 50.81/3600) + (90 + 26/60 + 47.44/3600)) / 2.0, 6)
+master.loc[p14_mask, 'Coord_Precision'] = 'REACH_BOUNDING_BOX'
+master.loc[p14_mask, 'Coord_Status'] = 'RESOLVED'
+
+# P08, P20, P27 resolved points represent reach-level or aggregated representative coordinates, not individual station GPS
+master.loc[master['Paper_No'].isin(['P08', 'P20']), 'Coord_Precision'] = 'REACH_BOUNDING_BOX'
+master.loc[(master['Paper_No'] == 'P27') & master['Lat_WGS84'].notna(), 'Coord_Precision'] = 'REACH_BOUNDING_BOX'
+
+# P26 (Padma, S1-S4): populate exact DMS GPS coordinates directly from P26.pdf Table 1 (p. 2)
+p26_coords = {
+    'S1': ('N-24°21′42.41″', 'E-88°34′31.18″', round(24 + 21/60 + 42.41/3600, 6), round(88 + 34/60 + 31.18/3600, 6)),
+    'S2': ('N-24°21′42.30″', 'E-88°35′52.44″', round(24 + 21/60 + 42.30/3600, 6), round(88 + 35/60 + 52.44/3600, 6)),
+    'S3': ('N-24°21′34.95″', 'E-88°36′39.92″', round(24 + 21/60 + 34.95/3600, 6), round(88 + 36/60 + 39.92/3600, 6)),
+    'S4': ('N-24°21′29.30″', 'E-88°37′30.55″', round(24 + 21/60 + 29.30/3600, 6), round(88 + 37/60 + 30.55/3600, 6)),
+}
+for stn_no, (raw_lat, raw_lon, lat_dd, lon_dd) in p26_coords.items():
+    m26 = (master['Paper_No'] == 'P26') & (master['Station_No'] == stn_no)
+    master.loc[m26, 'Latitude_Raw'] = raw_lat
+    master.loc[m26, 'Longitude_Raw'] = raw_lon
+    master.loc[m26, 'Lat_WGS84'] = lat_dd
+    master.loc[m26, 'Lon_WGS84'] = lon_dd
+    master.loc[m26, 'Coord_Precision'] = 'EXACT_POINT_DD'
+    master.loc[m26, 'Coord_Status'] = 'RESOLVED'
+
+# Propagate normalized Detection_Method from studies.csv into every row of master_harmonized
+method_lookup = {
+    r['Study_ID']: ' '.join(str(r['Detection_Method']).split())
+    for _, r in studies.iterrows()
+    if pd.notna(r['Detection_Method'])
+}
+master['Detection_Method'] = master['Paper_No'].map(lambda s: method_lookup.get(s, np.nan))
+
+# Add explicit 3-tier Water_Phase_Class to water_data.csv
+water_phase_map = {
+    'P02': 'Pre_Acid_045um_Dissolved',
+    'P09': 'Pre_Acid_045um_Dissolved',
+    'P18': 'Pre_Acid_045um_Dissolved',
+    'P21': 'Pre_Acid_045um_Dissolved',
+    'P22': 'Pre_Acid_045um_Dissolved',
+    'P20': 'Post_Digest_Total',
+    'P28': 'Post_Digest_Total',
+    'P04': 'Unfiltered_or_Coarse',
+    'P06': 'Unfiltered_or_Coarse',
+    'P08': 'Unfiltered_or_Coarse',
+    'P11': 'Unfiltered_or_Coarse',
+    'P27': 'Unfiltered_or_Coarse',
+    'P07': 'Bulk_WQ_Only',
+    'P15': 'Bulk_WQ_Only',
+    'P16': 'Bulk_WQ_Only',
+    'P23': 'Bulk_WQ_Only',
+    'P26': 'Bulk_WQ_Only',
+}
+water['Water_Phase_Class'] = water['Study_ID'].map(lambda s: water_phase_map.get(s, 'Unknown'))
 
 # Impute Division where missing in master
 div_map = {
@@ -276,7 +345,7 @@ df_stations_norm['snap_dist_utm45n_m'] = df_stations_norm['Station_UID'].map(lam
 # Save stations.csv and station_hydrorivers_matched.csv
 df_stations_norm.to_csv(os.path.join(DATA_DIR, "stations.csv"), index=False)
 df_matched.to_csv(os.path.join(DATA_DIR, "station_hydrorivers_matched.csv"), index=False)
-print("Saved normalized stations.csv (222 rows) and station_hydrorivers_matched.csv (85 rows).")
+print(f"Saved normalized stations.csv ({len(df_stations_norm)} rows) and station_hydrorivers_matched.csv ({len(df_matched)} rows).")
 
 # -----------------------------------------------------------------------------
 # 5. Save Harmonized Observation Datasets
@@ -321,57 +390,73 @@ df_prisma.to_csv(os.path.join(DATA_DIR, "prisma_screening_records.csv"), index=F
 print("Saved machine-readable prisma_screening_records.csv.")
 
 # -----------------------------------------------------------------------------
-# 7. Enhance Study Extraction Evidence with Citation Provenance & Distinct Station Counts
+# 7. Rebuild Study Extraction Evidence Matrix Strictly from Verified PDFs (P01-P28)
 # -----------------------------------------------------------------------------
-print("\n--- 6. Enhancing Study Extraction Evidence Matrix ---")
+print("\n--- 6. Rebuilding Verified Study Extraction Evidence Matrix ---")
 df_ev = pd.read_csv(os.path.join(DATA_DIR, "study_extraction_evidence.csv"))
 
-# Calculate unique physical stations and georeferenced stations per study
+# Calculate unique physical stations, georeferenced stations, and unique coordinate locations per study
 stn_counts = df_stations_norm.groupby('Study_ID').size()
-georef_counts = df_stations_norm[df_stations_norm['Lat_WGS84'].notna()].groupby('Study_ID').size()
+georef_df = df_stations_norm[df_stations_norm['Lat_WGS84'].notna()].copy()
+georef_counts = georef_df.groupby('Study_ID').size()
+georef_df['Coord_Key'] = georef_df['Lat_WGS84'].round(5).astype(str) + ',' + georef_df['Lon_WGS84'].round(5).astype(str)
+unique_coord_counts = georef_df.groupby('Study_ID')['Coord_Key'].nunique()
 
-df_ev['Unique_Physical_Stations'] = df_ev['Study_ID'].map(lambda s: stn_counts.get(s, 0))
-df_ev['Georeferenced_Stations'] = df_ev['Study_ID'].map(lambda s: georef_counts.get(s, 0))
+df_ev['Unique_Physical_Stations'] = df_ev['Study_ID'].map(lambda s: int(stn_counts.get(s, 0)))
+df_ev['Georeferenced_Stations'] = df_ev['Study_ID'].map(lambda s: int(georef_counts.get(s, 0)))
+df_ev['Unique_Coordinate_Locations'] = df_ev['Study_ID'].map(lambda s: int(unique_coord_counts.get(s, 0)))
+df_ev['Water_Phase_Class'] = df_ev['Study_ID'].map(lambda s: water_phase_map.get(s, 'Sediment_Only'))
 
-# Add source citation audit provenance
-citation_map = {
-    'P01': 'Section 2.1 (p. 2-3), Table 1; Fig. 1',
-    'P02': 'Materials and Methods (p. 3-4), Table 2; Fig. 1',
-    'P03': 'Section 2 (Study area and sampling), Table 1; Fig. 1',
-    'P04': 'Materials and Methods (p. 2-4), Table 1; Fig. 2',
-    'P05': 'Materials and Methods (p. 1823-1825), Table 1; Fig. 1',
-    'P06': 'Materials and Methods (p. 3-5), Table 1; Fig. 1',
-    'P07': 'Section 2 (p. 2-5), Table 1; Fig. 1',
-    'P08': 'Materials and Methods (p. 3-4), Table 1; Fig. 1',
-    'P09': 'Section 2.1 (p. 2-3), Table 1; Fig. 1',
-    'P10': 'Section 2 (p. 3-6), Table 1; Fig. 1',
-    'P11': 'Materials and Methods (p. 102-104), Table 1',
-    'P12': 'Section 2.1 (p. 2-4), Table 1; Table 2',
-    'P13': 'Materials and Methods (p. 3539-3541), Table 1',
-    'P14': 'Section 2 (p. 311-314), Table 1; Fig. 1',
-    'P15': 'Materials and Methods (p. 2-3), Table 1',
-    'P16': 'Section 2 (p. 3-5), Table 1; Fig. 1',
-    'P17': 'Section 2 (p. 2-4), Table 1; Fig. 1',
-    'P18': 'Materials and Methods (p. 2-4), Table 1',
-    'P19': 'Materials and Methods (p. 3-5), Table 1',
-    'P20': 'Materials and Methods (p. 13078-13080), Table 1',
-    'P21': 'Materials and Methods (p. 2-4), Table 1',
-    'P22': 'Materials and Methods (p. 12542-12544), Table 1',
-    'P23': 'Section 2 (p. 2-4), Table 1; Fig. 1',
-    'P24': 'Section 2 (p. 2-5), Table 1; Fig. 1',
-    'P25': 'Materials and Methods (p. 116-118), Table 1',
-    'P26': 'Materials and Methods (p. 3-5), Table 1',
-    'P27': 'Materials and Methods (p. 2-4), Table 1',
-    'P28': 'Section 2 (p. 2-4), Table 1; Fig. 1'
+# Primary-PDF verified metadata per study (coordinates, handling/sieving, instrument, model, CRM, LOD, PDF page/table location)
+verified_pdf_audit = {
+    'P01': ('Descriptive local gazetteer names only', 'Sediment sieved <106 um and dry-weight standardized', 'ICP-MS', 'Agilent 7700 series', 'Yes: NMIJ CRM 7303 (Lake Sediment) analyzed with duplicates and blanks', 'Unstated numerical LOD/LOQ in article text (manufacturer SOP cited)', 'Section 2.1-2.2 (p. 4-6), Fig. 1, Tables 1-3'),
+    'P02': ('Reach bounding-box midpoint / cartographic localization (1 point)', 'Pre-acidification 0.45 um Millipore filtration (HNO3 pH < 2); sediment dry-weight standardized', 'Flame-AAS', 'PerkinElmer 3110 (water); EDXRF/NAA/AAS (sediment)', 'Yes: NIST SRM-1640 (groundwater) & IAEA/SRM standards in triplicate', 'Explicit numerical MLD tabulated for water (mg/L) and sediment (mg/kg)', 'Materials and Methods (p. 3-4), Fig. 1, Tables 1-2'),
+    'P03': ('Handheld GPS (decimal/DMS) in source tables', 'Sediment sieved <2 mm nylon sieve and dry-weight standardized', 'ICP-MS', 'Agilent 7500i', 'Yes: NMIJ CRM 7303-a (Lake Sediment) analyzed in triplicate with blanks', 'Unstated numerical LOD/LOQ in article text', 'Section 2.1-2.3 (p. 4-6), Table 1, Fig. 1'),
+    'P04': ('Descriptive local gazetteer names only (text gives 2 bridge coords)', 'Unfiltered water acid digested (Whatman No. 1 post-digestion); sediment dry-weight standardized', 'Flame-AAS', 'PerkinElmer PinAAcle 900H (acetylene burner)', 'Partial: procedural blanks & external calibration (no matrix CRM)', 'BDL flags reported in tables without tabulated numerical LOD/LOQ', 'Materials and Methods (p. 3-5), Tables 1-2, Fig. 1-2'),
+    'P05': ('Handheld GPS (decimal/DMS) in source tables', 'Sediment dry-weight standardized (bulk microwave HNO3+HF+H2O2 digestion)', 'ICP-MS', 'Spectro MS (Germany)', 'Yes: certified reference materials analyzed in duplicate with blanks', 'BDL flags reported in tables with sub-ug/L to ug/L ICP-MS range noted', 'Materials and Methods (p. 1823-1825), Table 1, Fig. 1'),
+    'P06': ('Handheld GPS (decimal/DMS) in source tables', 'Bulk unfiltered / Whatman 41 filtered water acid digestion', 'Flame-AAS', 'AAS (single-element lamp calibration)', 'Partial: procedural blanks & AAS-grade standard calibration (no matrix CRM)', 'BDL flags noted in text without numerical LOD/LOQ table', 'Materials and Methods (p. 2-3), Table 1, Fig. 1'),
+    'P07': ('Handheld GPS (decimal/DMS) in source tables', 'In-situ / bulk water quality probes (no dissolved trace metals)', 'Multiparameter probe / titrimetric', 'Field probes (bulk WQ only)', 'None: field calibration / bulk water quality only', 'Not applicable / unstated (bulk water quality only)', 'Section 2 (p. 4-5), Table 1, Fig. 1'),
+    'P08': ('Reach-level map localization (approx. 1 reach point per river)', 'Acidified (HNO3 pH 0.1) unfiltered water microwave digested prior to filtration', 'Flame-AAS', 'PerkinElmer PinAAcle 900H', 'Partial: Fluka stock calibration, blanks & duplicates (no matrix CRM)', 'BDL flags reported in tables without numerical LOD/LOQ table', 'Materials and Methods (p. 680-682), Fig. 1, Table 2'),
+    'P09': ('Handheld GPS (decimal/DMS) in source tables', 'Pre-acidification 0.45 um Millipore filtration (HNO3 pH < 2); sediment sieved <2 mm', 'GF-AAS / HG-AAS', 'Analytik Jena ZEEnit 700P', 'Yes: DORM-4 certified reference material analyzed (89-99% recovery, Table S3)', 'Referenced in supplement (Table S3); not printed in main PDF text', 'Section 2.1-2.3 (p. 2), Fig. 1, Table S3'),
+    'P10': ('Descriptive local gazetteer names only', 'Sediment sieved 10-mesh (~2 mm) and dry-weight standardized', 'Flame-AAS', 'AAS (single-element cathode lamps)', 'Partial: analytical blanks and spike samples (no matrix CRM)', 'Unstated numerical LOD/LOQ in article text', 'Section 2.2-2.4 (p. 4-5), Fig. 1'),
+    'P11': ('Estuary bounding-box text only (stations unlabeled in coords)', 'Acidified whole water digested and filtered through Whatman No. 40', 'Flame-AAS / GF-AAS', 'AAS (Fluka 1000 ppm standards)', 'Partial: acid blanks, triplicate runs & calibration recovery (95-97%, no matrix CRM)', 'BDL flags tabulated in results without numerical LOD/LOQ table', 'Materials and Methods (p. 10-11 of PDF), Fig. 3, Tables 1-2'),
+    'P12': ('Descriptive local gazetteer names only', 'Sediment sieved <2 mm and dry-weight standardized', 'Flame-AAS', 'PerkinElmer AAnalyst 700', 'Yes: NMIJ CRM 7303 (Lake Sediment) analyzed with duplicates', 'Explicit numerical LOD and LOQ values tabulated in Section 2.3 (mg/kg)', 'Section 2.1-2.3 (p. 2), Table 1'),
+    'P13': ('Handheld GPS (decimal/DMS) in source tables', 'Sediment sieved <106 um and dry-weight standardized', 'ICP-MS', 'Agilent 7700 series', 'Yes: CRM analyzed in duplicate with blanks', 'Unstated numerical LOD/LOQ in article text', 'Materials and Methods (p. 3-4 of PDF), Fig. 1'),
+    'P14': ('Reach bounding-box midpoint (study-area range shared across S1-S8)', 'Sediment sieved <2 mm and dry-weight standardized', 'ICP-MS', 'ICP-MS (Yokohama National Univ.)', 'Yes: NMIJ CRM 7303 (Lake Sediment) & DORM-2 analyzed in triplicate', 'Explicit numerical detection limits reported (ng/kg for Cr, Ni, Cu, As, Cd, Pb)', 'Section 2.1-2.2 (p. 312-313), Fig. 1, Tables 1-2'),
+    'P15': ('Descriptive local gazetteer names only', 'Bulk water physicochemical APHA assays (no trace metals)', 'Multiparameter probe / titrimetric', 'APHA standard instrumentation', 'None: field/APHA bulk water assays only', 'Not applicable / unstated (bulk water quality only)', 'Materials and Methods (p. 2-3 of PDF), Table 1'),
+    'P16': ('Handheld GPS (decimal/DMS) in source tables', 'Bulk water physicochemical APHA assays (no trace metals)', 'Multiparameter probe / titrimetric', 'Shimadzu UV-1650PC & meters', 'None: field/APHA bulk water assays only', 'Not applicable / unstated (bulk water quality only)', 'Section 2 (p. 3-4 of PDF), Fig. 1, Table 1'),
+    'P17': ('Reach bounding-box midpoint (1 point) from study-area range', 'Sediment sieved <2 mm; DTPA extraction (Fe, Mn, Cu, Zn) & HNO3-HClO4 (Ni, Pb, Cd)', 'Flame-AAS', 'Shimadzu AA-7000', 'Partial: local SRDI reference soil & calibration curves (no international matrix CRM)', 'Unstated numerical LOD/LOQ in main article (Table S2 cited)', 'Section 2.1-2.3 (p. 3-4), Table 1, Fig. 1'),
+    'P18': ('Reach bounding-box midpoint (transect corrected to 22.722-22.649 N, 90.387-90.345 E)', 'Pre-acidification 0.45 um Millipore filtration (HNO3); sediment sieved <106 um', 'GF-AAS / HG-AAS', 'Analytik Jena ZEEnit 700P', 'Yes: DORM-4 and NMIJ CRM 7303 analyzed', 'Unstated numerical LOD/LOQ in article PDF', 'Section 2.1-2.3 (p. 4-5 of PDF), Fig. 1, Tables 1-2'),
+    'P19': ('Descriptive local gazetteer names only', 'Sediment sieved <106 um and dry-weight standardized', 'ICP-MS', 'Agilent 7700 series', 'Yes: CRM analyzed in duplicate with blanks', 'Unstated numerical LOD/LOQ in article text', 'Materials and Methods (p. 3-5 of PDF), Tables 1-2'),
+    'P20': ('Reach-representative coord (5 GPS sites ST1-ST5 aggregated to S1)', 'Whole water acidified (pH~1), microwave digested (HNO3+HCl), then 0.45 um PTFE filtered', 'ICP-MS', 'Agilent 7700 series', 'Partial: acid blanks and duplicate digestions (no matrix CRM reported in PDF)', 'Unstated numerical LOD/LOQ in article PDF', 'Materials and Methods (p. 3-4 of PDF), Fig. 1, Table 1'),
+    'P21': ('Descriptive local gazetteer names only', 'Pre-acidification 0.45 um Millipore filtration before HNO3 acidification', 'ICP-MS', 'Agilent 7700 series', 'Yes: CRM analyzed in duplicate with blank digestions', 'Unstated numerical LOD/LOQ in article PDF', 'Materials and Methods (p. 3-4 of PDF), Fig. 1, Table 1'),
+    'P22': ('Descriptive local gazetteer names only', 'Pre-acidification 0.45 um Millipore filtration before HNO3 acidification', 'ICP-MS', 'Agilent 7700', 'Yes: STD TMDA-70.2 analyzed (96.1-103.3% recovery) with blanks (Table S1)', 'Half-LOD substitution rule documented for censored values (Table S1 cited)', 'Materials and Methods (p. 2-4 of PDF), Table 1'),
+    'P23': ('District centroid fallback (1 point for Bogura urban reach)', 'Extracted Table 3 bulk WQ only (article also reports 0.45 um + HNO3 metals in Fig. 2)', 'Multiparameter probe / ICP-MS (Fig. 2)', 'Hach/meter probes & Agilent 7800 ICP-MS', 'Yes: STD TMDA-70.2 analyzed with blanks (Table 1)', 'Explicit numerical MDL tabulated for trace metals in Table 1', 'Section 2 (p. 5-6 of PDF), Fig. 1, Table 1, Table 3'),
+    'P24': ('Descriptive local gazetteer names only', 'Sediment sieved <106 um and dry-weight standardized', 'GF-AAS / HG-AAS', 'Analytik Jena ZEEnit 700P', 'Yes: DORM-4 certified reference material analyzed (89-99% recovery)', 'Unstated numerical LOD/LOQ in article PDF', 'Materials and Methods (p. 4 of PDF), Fig. 1, Table 1'),
+    'P25': ('District centroid fallback (1 point for Bogura urban reach)', 'Sediment sieved <2 mm nylon sieve and dry-weight standardized', 'Flame-AAS', 'PerkinElmer AAnalyst 300', 'Yes: NMIJ CRM 7303 (Lake Sediment) & DORM-2 analyzed with blanks', 'Unstated numerical LOD/LOQ in article PDF', 'Materials and Methods (p. 7-8 of PDF), Table 1'),
+    'P26': ('Handheld GPS (DMS in Table 1: S1-S4 Rajshahi reach)', 'Bulk water physicochemical & bacteriological APHA assays (no trace metals)', 'Multiparameter probe / spectrophotometer', 'Jenway 3020, HACH FF2 & DR/2020, Adwa AD31', 'None: standard/meter calibration only (bulk water quality)', 'Not applicable / unstated (bulk water quality only)', 'Materials and Methods (p. 2-3 of PDF), Fig. 1, Table 1'),
+    'P27': ('Reach-level map approximation (S1 Paksey, S3 Charghat/Godagari)', 'Whatman No. 42 coarse pre-filtration before acid preservation; sediment dry-weight standardized', 'Flame-AAS', 'Flame AAS (Merck mono-element standards)', 'Partial: Merck mono-element standard calibration & acid blanks (no matrix CRM)', 'Unstated numerical LOD/LOQ in article PDF', 'Materials and Methods (p. 67-68), Table 1'),
+    'P28': ('District centroid fallback (10 stations mapped to Bogura centroid)', 'Whole water acidified (pH~1), microwave digested, then 0.45 um PTFE filtered; sediment <106 um', 'ICP-MS', 'ICP-MS', 'Yes: NMIJ CRM 7303 (Lake Sediment) analyzed in duplicate with blanks', 'Unstated numerical LOD/LOQ in article PDF', 'Section 2.1-2.2 (p. 2 of PDF), Fig. 1, Tables 1-2'),
 }
 
-df_ev['Evidence_Source_Location'] = df_ev['Study_ID'].map(lambda s: citation_map.get(s, 'Materials & Methods Section'))
+for idx, row in df_ev.iterrows():
+    sid = row['Study_ID']
+    if sid in verified_pdf_audit:
+        coords_p, handling, inst_cls, inst_mod, crm_st, lod_st, src_loc = verified_pdf_audit[sid]
+        df_ev.at[idx, 'Coordinates_Provided'] = coords_p
+        df_ev.at[idx, 'Sample_Handling_Documented'] = handling
+        df_ev.at[idx, 'Analytical_Instrument_Class'] = inst_cls
+        df_ev.at[idx, 'Instrument_Model'] = inst_mod
+        df_ev.at[idx, 'CRM_Verification_Status'] = crm_st
+        df_ev.at[idx, 'LOD_Reporting_Status'] = lod_st
+        df_ev.at[idx, 'Evidence_Source_Location'] = src_loc
+
 df_ev['Extractor_Identity'] = 'Primary Investigator (SM)'
-df_ev['Verification_Status'] = 'Independently audited against primary PDF tables & methods'
-df_ev['Disagreement_Resolution'] = 'Consensus reached via primary full-text re-inspection'
+df_ev['Verification_Status'] = 'Single-curator audit reconciled against primary PDFs (P01-P28); dual-reviewer CEE sign-off pending'
+df_ev['Disagreement_Resolution'] = 'PDF-vs-database discrepancies logged and corrected directly against primary PDFs (P01-P28)'
 
 df_ev.to_csv(os.path.join(DATA_DIR, "study_extraction_evidence.csv"), index=False)
-print("Saved enhanced study_extraction_evidence.csv with explicit source locations and physical station counts.")
+print("Saved verified study_extraction_evidence.csv with PDF-audited CRM, LOD, handling, Water_Phase_Class, and unique coord counts.")
 
 # -----------------------------------------------------------------------------
 # 8. Rebuild SQLite Database and Apache Parquet Columnar Exports

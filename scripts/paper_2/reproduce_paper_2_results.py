@@ -37,7 +37,6 @@ rng = np.random.default_rng(RNG_SEED)
 
 os.makedirs('data/derived/paper_2', exist_ok=True)
 os.makedirs('manuscripts/paper_2_environmental_pollution', exist_ok=True)
-os.makedirs('manuscripts/conference_2_water', exist_ok=True)
 
 print("=" * 75)
 print("STARTING PAPER 2 MASTER REPRODUCIBILITY PIPELINE (ROUND 3 AUDIT & SYNTHESIS)")
@@ -171,8 +170,13 @@ def rma_proportions_logit(df, col, thresh):
 print("\n--- 3. Computing Benchmark Exceedance Rates & Sensitivity Analysis ---")
 peri_urban = ['Buriganga', 'Turag', 'Shitalakhya']
 df_non_urban = df_water[~df_water['River'].isin(peri_urban)]
-# Confirmed dissolved fraction: 10 studies explicitly reported filtration through 0.45 um membranes
-df_confirmed_dissolved = df_water[~df_water['Study_ID'].isin(['P06', 'P11'])]
+# Strictly verified 3-tier water sample-handling strata:
+#   Pre_Acid_045um_Dissolved: P02, P09, P18, P21, P22 (true dissolved fraction)
+#   Post_Digest_Total: P20, P28 (whole water acidified + microwave digested prior to 0.45 um filtration)
+#   Unfiltered_or_Coarse: P04, P06, P08, P11, P27
+df_confirmed_dissolved = df_water[df_water['Water_Phase_Class'] == 'Pre_Acid_045um_Dissolved']
+df_post_digest_total = df_water[df_water['Water_Phase_Class'] == 'Post_Digest_Total']
+df_unfiltered_coarse = df_water[df_water['Water_Phase_Class'] == 'Unfiltered_or_Coarse']
 
 exceed_records = []
 sensitivity_master = []
@@ -257,7 +261,7 @@ for el in elements:
                 'Cluster_CI': f"[{c_nu_lo*100:.1f}–{c_nu_hi*100:.1f}%]"
             })
 
-            # 3. Confirmed Dissolved Only (0.45um)
+            # 3. Confirmed Pre-Acidification Dissolved Only (0.45 um before HNO3)
             sub_cd = df_confirmed_dissolved.dropna(subset=[col])
             n_cd = len(sub_cd)
             k_cd = sub_cd['Study_ID'].nunique()
@@ -268,11 +272,31 @@ for el in elements:
             
             sensitivity_master.append({
                 'Element': el, 'Benchmark': pfx, 'Threshold_mg_L': thresh,
-                'Subset': 'Confirmed Dissolved Only (0.45um)', 'N': n_cd, 'K_Studies': k_cd,
+                'Subset': 'Pre-Acidification 0.45um Dissolved', 'N': n_cd, 'K_Studies': k_cd,
                 'Exceed_Count': exc_cd, 'Exceed_Pct': round(pct_cd, 1),
                 'Wilson_CI': f"[{w_cd_lo*100:.1f}–{w_cd_hi*100:.1f}%]",
                 'Cluster_CI': f"[{c_cd_lo*100:.1f}–{c_cd_hi*100:.1f}%]"
             })
+
+            # 3b. Post-Digestion Filtered Total Recoverable (P20, P28) & Unfiltered/Coarse (P04, P06, P08, P11, P27)
+            for label_tier, df_tier in [
+                ('Post-Digestion Filtered Total', df_post_digest_total),
+                ('Unfiltered or Coarse Filtered', df_unfiltered_coarse)
+            ]:
+                sub_t = df_tier.dropna(subset=[col])
+                n_t = len(sub_t)
+                k_t = sub_t['Study_ID'].nunique()
+                exc_t = int((sub_t[col] > thresh).sum())
+                pct_t = (exc_t / n_t * 100.0) if n_t > 0 else 0.0
+                wt_lo, wt_hi = wilson_ci(exc_t, n_t)
+                ct_lo, ct_hi = cluster_bootstrap_ci(sub_t, col, thresh)
+                sensitivity_master.append({
+                    'Element': el, 'Benchmark': pfx, 'Threshold_mg_L': thresh,
+                    'Subset': label_tier, 'N': n_t, 'K_Studies': k_t,
+                    'Exceed_Count': exc_t, 'Exceed_Pct': round(pct_t, 1),
+                    'Wilson_CI': f"[{wt_lo*100:.1f}–{wt_hi*100:.1f}%]",
+                    'Cluster_CI': f"[{ct_lo*100:.1f}–{ct_hi*100:.1f}%]"
+                })
             
             # 4. Leave-one-river-out bounds
             loro_rates = []
@@ -309,9 +333,9 @@ for el in elements:
 # Flame-AAS: FAAS / AAS (DL 0.005–0.050 mg/L)
 df_meta = pd.read_csv('data/derived/paper_2/supplement_s1_studies.csv')
 merged_inst = pd.merge(df_water, df_meta[['Study_ID', 'Analytical_Method', 'Fraction']], on='Study_ID')
-high_sens_methods = ['GF-AAS / HG-AAS (Analytik Jena ZEEnit 700P)', 'ICP-MS', 'ICP-MS (Agilent 7700 series)']
-df_high_sens = merged_inst[merged_inst['Analytical_Method'].isin(high_sens_methods)]
-df_flame_aas = merged_inst[merged_inst['Analytical_Method'].str.contains('AAS|FAAS', na=False) & ~merged_inst['Analytical_Method'].isin(high_sens_methods)]
+is_high_sens = merged_inst['Analytical_Method'].str.contains('ICP-MS|GF-AAS|HG-AAS', case=False, na=False)
+df_high_sens = merged_inst[is_high_sens]
+df_flame_aas = merged_inst[(~is_high_sens) & merged_inst['Analytical_Method'].str.contains('AAS|FAAS', case=False, na=False)]
 
 instrument_strat_records = []
 for el in elements:
@@ -801,6 +825,30 @@ df_spatial_summary = pd.DataFrame([
 ])
 df_spatial_summary.to_csv('data/derived/paper_2/spatial_coverage_summary.csv', index=False)
 
+# Sync Supplement S2 site provenance directly from the verified database coordinates
+prec_method_map = {
+    'EXACT_POINT_DD': ('Primary publication reported GPS coordinates', '<=1 km (High precision GPS)'),
+    'REACH_BOUNDING_BOX': ('Reach bounding-box / map midpoint localization', '<=5 km (Moderate reach precision)'),
+    'DISTRICT_CENTROID_APPROX': ('District/reach centroid fallback', '>5 km (Coarse centroid)'),
+}
+s2_rows = []
+for (riv, lat_v, lon_v, prec), grp in metal_stations.groupby(['River', 'Lat_WGS84', 'Lon_WGS84', 'Coord_Precision']):
+    gmethod, uclass = prec_method_map.get(prec, ('Uncertain', 'Unclassified'))
+    s2_rows.append({
+        'River': riv,
+        'Lat_WGS84': round(float(lat_v), 6),
+        'Lon_WGS84': round(float(lon_v), 6),
+        'Studies': ', '.join(sorted(grp['Study_ID'].unique())),
+        'Station_IDs': ', '.join(sorted(grp['Station_ID'].astype(str).unique())),
+        'Coord_Precision': prec,
+        'N_Records': int(len(grp)),
+        'Geocode_Method': gmethod,
+        'Uncertainty_Class': uclass,
+    })
+pd.DataFrame(s2_rows).sort_values(['River', 'Lat_WGS84', 'Lon_WGS84']).to_csv(
+    'data/derived/paper_2/supplement_s2_site_provenance.csv', index=False
+)
+
 # -----------------------------------------------------------------------------
 # 7. GENERATE PUBLICATION FIGURES (PHASE 5)
 # -----------------------------------------------------------------------------
@@ -846,7 +894,6 @@ plt.tight_layout()
 
 fig.savefig('data/derived/paper_2/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig1_exceedance.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/conference_2_water/fig1_exceedance.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig1_exceedance.png (legend outside, ylim=110)")
 
@@ -879,7 +926,6 @@ plt.suptitle('Seasonal Contrast Dynamics of Heavy Metals in Bangladesh River Wat
 plt.tight_layout()
 fig.savefig('data/derived/paper_2/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig2_dilution.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/conference_2_water/fig2_dilution.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig2_dilution.png")
 
@@ -897,9 +943,11 @@ lines_lt10 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav
 lines_10_25 = [r['Coords_Line'] for _, r in df_bd_major[(df_bd_major['Min_Dist_Hav_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_km'] <= 25.0)].iterrows()]
 lines_gt25 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_km'] > 25.0].iterrows()]
 
-lc_gt25 = LineCollection(lines_gt25, colors='#de2d26', linewidths=1.2, alpha=0.85, zorder=3, label='Major Reaches > 25 km from Published Sites (83.5% length)')
-lc_10_25 = LineCollection(lines_10_25, colors='#fd8d3c', linewidths=1.3, alpha=0.9, zorder=4, label='Major Reaches 10–25 km from Published Sites (11.7% length)')
-lc_lt10 = LineCollection(lines_lt10, colors='#31a354', linewidths=1.6, alpha=0.95, zorder=5, label='Major Reaches <= 10 km from Published Sites (4.8% length)')
+cov_10_pct_len = cov_hav_10 / tot_major_len * 100.0
+cov_10_25_pct_len = (cov_hav_25 - cov_hav_10) / tot_major_len * 100.0
+lc_gt25 = LineCollection(lines_gt25, colors='#de2d26', linewidths=1.2, alpha=0.85, zorder=3, label=f'Major Reaches > 25 km from Published Sites ({unsamp_hav_25_pct_len:.1f}% length)')
+lc_10_25 = LineCollection(lines_10_25, colors='#fd8d3c', linewidths=1.3, alpha=0.9, zorder=4, label=f'Major Reaches 10–25 km from Published Sites ({cov_10_25_pct_len:.1f}% length)')
+lc_lt10 = LineCollection(lines_lt10, colors='#31a354', linewidths=1.6, alpha=0.95, zorder=5, label=f'Major Reaches <= 10 km from Published Sites ({cov_10_pct_len:.1f}% length)')
 
 ax.add_collection(lc_gt25)
 ax.add_collection(lc_10_25)
@@ -919,7 +967,7 @@ ax.set_ylim(20.5, 26.7)
 ax.set_aspect('equal')
 ax.set_xlabel('Longitude (°E)', fontsize=10, fontweight='bold')
 ax.set_ylabel('Latitude (°N)', fontsize=10, fontweight='bold')
-ax.set_title('River Network Coverage of Compiled Heavy Metal Sampling Sites in Bangladesh\n(HydroSHEDS HydroRIVERS Major Stream Network, N = 2,224 Reaches, 4,599.1 km)', fontsize=11, fontweight='bold', pad=12)
+ax.set_title(f'River Network Coverage of Compiled Heavy Metal Sampling Sites in Bangladesh\n(HydroSHEDS HydroRIVERS Major Stream Network, N = {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km)', fontsize=11, fontweight='bold', pad=12)
 
 ax.legend(loc='lower right', frameon=True, fontsize=8.5, framealpha=0.95)
 ax.grid(linestyle=':', alpha=0.4)
@@ -927,7 +975,6 @@ plt.tight_layout()
 
 fig.savefig('data/derived/paper_2/spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 fig.savefig('manuscripts/paper_2_environmental_pollution/fig3_spatial_coverage_map.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/conference_2_water/fig3_spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig3_spatial_coverage_map.png (clean polygon clip with 15 candidate stations)")
 
@@ -952,7 +999,8 @@ ax_a.bar(ga_x + ga_w, p_bd97, ga_w, label='Bangladesh ECR 1997 (Sched 3)', color
 ax_a.set_xticks(ga_x)
 ax_a.set_xticklabels(ga_elements, fontsize=11, fontweight='bold')
 ax_a.set_ylabel('Exceedance Rate (% of Assayed Records)', fontsize=10, fontweight='bold')
-ax_a.set_title('(A) Health Benchmark Exceedances in Monitored Corridors\n(Lead Benchmark Exceedance Matches WHO Guideline at 85.6%)', fontsize=11, fontweight='bold')
+pb_who_val = float(df_exceed[df_exceed['Element']=='Pb']['WHO_Exceed_Pct'].values[0])
+ax_a.set_title(f'(A) Health Benchmark Exceedances in Monitored Corridors\n(Lead Benchmark Exceedance Matches WHO Guideline at {pb_who_val:.1f}%)', fontsize=11, fontweight='bold')
 ax_a.set_ylim(0, 105)
 ax_a.grid(axis='y', linestyle='--', alpha=0.5)
 ax_a.legend(fontsize=8.5, frameon=True, loc='upper right')
@@ -985,7 +1033,7 @@ ax_c.legend(fontsize=8.5, frameon=True, loc='upper left')
 
 # Panel D: Spatial Coverage & Monitoring Blind Spots
 ax_d = axes_ga[1, 1]
-cov_labels = ['Unmonitored\n>25 km\n(83.5%)', 'Buffer\n10–25 km\n(11.7%)', 'Monitored\n<=10 km\n(4.8%)']
+cov_labels = [f'Unmonitored\n>25 km\n({unsamp_hav_25_pct_len:.1f}%)', f'Buffer\n10–25 km\n({cov_10_25_pct_len:.1f}%)', f'Monitored\n<=10 km\n({cov_10_pct_len:.1f}%)']
 cov_lens = [unsamp_hav_25_len, 
             df_bd_major[(df_bd_major['Min_Dist_Hav_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_km'] <= 25.0)]['LENGTH_KM'].sum(),
             df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 10.0]['LENGTH_KM'].sum()]
@@ -994,7 +1042,7 @@ for bar in bars_d:
     yval = bar.get_height()
     ax_d.text(bar.get_x() + bar.get_width()/2.0, yval + 60, f"{yval:.0f} km", ha='center', va='bottom', fontsize=9.5, fontweight='bold')
 ax_d.set_ylabel('Major River Reach Length (km)', fontsize=10, fontweight='bold')
-ax_d.set_title('(D) Compiled River Network Surveillance Deficit\n(83.5% Major Network Uncovered; 15 Candidate Sectors Plotted)', fontsize=11, fontweight='bold')
+ax_d.set_title(f'(D) Compiled River Network Surveillance Deficit\n({unsamp_hav_25_pct_len:.1f}% Major Network Uncovered; 15 Candidate Sectors Plotted)', fontsize=11, fontweight='bold')
 ax_d.set_ylim(0, 4300)
 ax_d.grid(axis='y', linestyle='--', alpha=0.5)
 
@@ -1077,11 +1125,17 @@ res_dict = {
     'ZincBdTwentyTwentyThreeExceedPct': str(df_exceed[df_exceed['Element']=='Zn']['BD2023_Exceed_Pct'].values[0]),
     
     # Confirmed Dissolved Sensitivity (0.45um Filtered Only)
-    'LeadConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Pb') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Confirmed Dissolved Only (0.45um)')]['Exceed_Pct'].values[0]),
-    'ArsenicConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='As') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Confirmed Dissolved Only (0.45um)')]['Exceed_Pct'].values[0]),
-    'ChromiumConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Cr') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Confirmed Dissolved Only (0.45um)')]['Exceed_Pct'].values[0]),
-    'CadmiumConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Cd') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Confirmed Dissolved Only (0.45um)')]['Exceed_Pct'].values[0]),
-    'NickelConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Ni') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Confirmed Dissolved Only (0.45um)')]['Exceed_Pct'].values[0]),
+    'ConfirmedDissolvedStudies': str(df_confirmed_dissolved['Study_ID'].nunique()),
+    'ConfirmedDissolvedRecords': str(len(df_confirmed_dissolved)),
+    'PostDigestTotalStudies': str(df_post_digest_total['Study_ID'].nunique()),
+    'PostDigestTotalRecords': str(len(df_post_digest_total)),
+    'UnfilteredCoarseStudies': str(df_unfiltered_coarse['Study_ID'].nunique()),
+    'UnfilteredCoarseRecords': str(len(df_unfiltered_coarse)),
+    'LeadConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Pb') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Pre-Acidification 0.45um Dissolved')]['Exceed_Pct'].values[0]),
+    'ArsenicConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='As') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Pre-Acidification 0.45um Dissolved')]['Exceed_Pct'].values[0]),
+    'ChromiumConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Cr') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Pre-Acidification 0.45um Dissolved')]['Exceed_Pct'].values[0]),
+    'CadmiumConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Cd') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Pre-Acidification 0.45um Dissolved')]['Exceed_Pct'].values[0]),
+    'NickelConfirmedDissolvedWhoPct': str(df_sens[(df_sens['Element']=='Ni') & (df_sens['Benchmark']=='WHO') & (df_sens['Subset']=='Pre-Acidification 0.45um Dissolved')]['Exceed_Pct'].values[0]),
     'LeadConfirmedDissolvedMedian': f"{confirmed_dissolved_medians['Pb']:.4f}",
     'ChromiumConfirmedDissolvedMedian': f"{confirmed_dissolved_medians['Cr']:.4f}",
     'NickelConfirmedDissolvedMedian': f"{confirmed_dissolved_medians['Ni']:.4f}",
@@ -1176,8 +1230,7 @@ def make_macro_file(filepath):
         f.write('\n'.join(lines) + '\n')
 
 make_macro_file('manuscripts/paper_2_environmental_pollution/results_macros.tex')
-make_macro_file('manuscripts/conference_2_water/results_macros.tex')
-print("Saved manuscripts/paper_2_environmental_pollution/results_macros.tex and conference_2_water/results_macros.tex")
+print("Saved manuscripts/paper_2_environmental_pollution/results_macros.tex")
 
 print("=" * 75)
 print("PAPER 2 REPRODUCIBILITY PIPELINE COMPLETED SUCCESSFULLY!")

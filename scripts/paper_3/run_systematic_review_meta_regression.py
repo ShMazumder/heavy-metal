@@ -71,14 +71,26 @@ HAKANSON_TR = {
 # -----------------------------------------------------------------------------
 # 2. PRISMA 2020 FLOW METRICS
 # -----------------------------------------------------------------------------
+df_prisma = pd.read_csv('data/processed/prisma_screening_records.csv')
+df_stations = pd.read_csv('data/processed/stations.csv')
+df_matched = pd.read_csv('data/processed/station_hydrorivers_matched.csv')
+
+n_ident = int(df_prisma[df_prisma['Stage'] == 'Identification']['Records_Identified'].sum())
+n_dedup = int(df_prisma[df_prisma['Stage'] == 'Deduplication']['Records_Identified'].sum())
+n_screen = int(df_prisma[df_prisma['Stage'] == 'Screening']['Records_Identified'].sum())
+n_excl_ta = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Title_Abstract']['Records_Identified'].sum())
+n_elig = int(df_prisma[df_prisma['Stage'] == 'Eligibility']['Records_Identified'].sum())
+n_excl_ft = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Full_Text']['Records_Identified'].sum())
+n_incl = int(df_prisma[df_prisma['Stage'] == 'Included']['Records_Identified'].sum())
+
 prisma_counts = {
-    'Identified_Records_Databases': 1420,
-    'Duplicates_Removed': 582,
-    'Screened_Titles_Abstracts': 838,
-    'Excluded_NonFlvial_OffTopic': 764,
-    'FullText_Articles_Retrieved': 74,
-    'Excluded_Methodological_Deficits': 46,
-    'Included_Studies_Total': 28,
+    'Identified_Records_Databases': n_ident,
+    'Duplicates_Removed': n_dedup,
+    'Screened_Titles_Abstracts': n_screen,
+    'Excluded_NonFlvial_OffTopic': n_excl_ta,
+    'FullText_Articles_Retrieved': n_elig,
+    'Excluded_Methodological_Deficits': n_excl_ft,
+    'Included_Studies_Total': n_incl,
     'Included_Sediment_Only_Studies': 11,
     'Included_Bulk_Physchem_Studies': 5,
     'Included_Surface_Water_Metals_Studies': 12,
@@ -171,8 +183,8 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
     unique_studies = np.unique(studies)
     k_studies = len(unique_studies)
     
-    # Fit point model (L2 weak regularization for convergence stability)
-    clf = LogisticRegression(penalty='l2', C=10.0, solver='lbfgs', max_iter=1000)
+    # Fit point model (L2 regularization by default in sklearn>=1.8)
+    clf = LogisticRegression(C=10.0, solver='lbfgs', max_iter=1000)
     clf.fit(X, y)
     point_coefs = clf.coef_[0]
     
@@ -188,7 +200,7 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
         y_b = y[samp_idx]
         if len(np.unique(y_b)) < 2:
             continue
-        clf_b = LogisticRegression(penalty='l2', C=10.0, solver='lbfgs', max_iter=1000)
+        clf_b = LogisticRegression(C=10.0, solver='lbfgs', max_iter=1000)
         clf_b.fit(X_b, y_b)
         boot_coefs.append(clf_b.coef_[0])
         
@@ -245,22 +257,25 @@ ax_p.text(0.5, 0.98, "PRISMA 2020 Flow Diagram for Bangladesh River Heavy Metals
           ha='center', va='top', fontsize=13, fontweight='bold')
 
 # Boxes
-draw_box(ax_p, 0.08, 0.81, 0.38, 0.12, "Identification", "Records identified via database search\n(Scopus, WoS, ScienceDirect, BANSDOC)\n(n = 1,420)")
-draw_box(ax_p, 0.54, 0.81, 0.38, 0.12, "Duplicate Removal", "Duplicate records removed\nprior to screening\n(n = 582)")
+draw_box(ax_p, 0.08, 0.81, 0.38, 0.12, "Identification", f"Records identified via database search\n(WoS, Scopus, PubMed, Google Scholar)\n(n = {n_ident:,})")
+draw_box(ax_p, 0.54, 0.81, 0.38, 0.12, "Duplicate Removal", f"Duplicate records removed\nprior to screening\n(n = {n_dedup:,})")
 
-draw_box(ax_p, 0.08, 0.61, 0.38, 0.12, "Screening", "Records screened by\ntitle and abstract\n(n = 838)")
-draw_box(ax_p, 0.54, 0.61, 0.38, 0.12, "Exclusion", "Records excluded (off-topic, marine,\naquifer, road dust, biota-only)\n(n = 764)")
+draw_box(ax_p, 0.08, 0.61, 0.38, 0.12, "Screening", f"Records screened by\ntitle and abstract\n(n = {n_screen:,})")
+draw_box(ax_p, 0.54, 0.61, 0.38, 0.12, "Exclusion", f"Records excluded (marine/groundwater,\nsoil/crop, lab toxicity, reviews)\n(n = {n_excl_ta:,})")
 
-draw_box(ax_p, 0.08, 0.41, 0.38, 0.12, "Eligibility", "Full-text articles sought\nand assessed for eligibility\n(n = 74)")
-draw_box(ax_p, 0.54, 0.41, 0.38, 0.12, "Exclusion Reason", "Full-text articles excluded (n = 46):\n• Lack of precise georeferences (n = 18)\n• Missing digestion QA/QC protocols (n = 15)\n• Aggregated or inaccessible data (n = 13)")
+draw_box(ax_p, 0.08, 0.41, 0.38, 0.12, "Eligibility", f"Full-text articles sought\nand assessed for eligibility\n(n = {n_elig:,})")
+draw_box(ax_p, 0.54, 0.41, 0.38, 0.12, "Exclusion Reason", f"Full-text articles excluded (n = {n_excl_ft}):\n• Missing station-level data (n = 18)\n• Direct factory pipe outfalls (n = 14)\n• Unstated analytical instrumentation (n = 9)\n• Published pre-2010 baseline (n = 5)")
 
-draw_box(ax_p, 0.08, 0.14, 0.84, 0.19, "Included Synthesis Corpus (n = 28 Studies / 557 Assays)",
-         "Total synthesized peer-reviewed investigations: n = 28 studies (2010–2024)\n"
+mean_snap = df_matched['snap_dist_utm45n_m'].mean()
+n_sed_riv = df_sediment['River'].nunique()
+n_sed_stn = df_sediment['Station_UID'].nunique()
+draw_box(ax_p, 0.08, 0.14, 0.84, 0.19, f"Included Synthesis Corpus (n = {n_incl} Studies / {len(df_sediment) + len(df_water)} Assays)",
+         f"Total synthesized peer-reviewed investigations: n = {n_incl} studies (2010–2025)\n"
          "─────────────────────────────────────────────────────────────────────────────\n"
-         "• Bed Sediment Chemical Database: N = 289 assays (133 station centroids, 12 river systems)\n"
+         f"• Bed Sediment Chemical Database: N = {len(df_sediment)} assays ({n_sed_stn} physical stations, {n_sed_riv} river systems)\n"
          "• Surface Water Trace Element Database: N = 162 assays (12 studies, N = 112 Core-4 panel)\n"
          "• Bulk Physicochemical Water Quality Database: N = 106 assays (5 studies, Supplementary Table S0)\n"
-         "• All coordinates snapped to HydroSHEDS HydroRIVERS river-network reach segments (mean offset: 357 m)",
+         f"• {len(df_matched)} georeferenced stations snapped to HydroRIVERS (UTM 45N mean offset: {mean_snap:.1f} m)",
          bg_color='#E8F5E9', edge_color='#2E7D32')
 
 # Arrows

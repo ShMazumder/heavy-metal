@@ -28,6 +28,7 @@ import struct
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.path import Path
 import matplotlib.patches as patches
 
 # Deterministic seed
@@ -60,12 +61,15 @@ print(f"Loaded {len(df_stations)} normalized physical stations (Lat non-null: {d
 # -----------------------------------------------------------------------------
 print("\n--- Deriving 8-Domain CEE / ROSES Appraisal Matrix From Documented Evidence ---")
 
-def eval_sampling_design(n_stn):
-    """Domain 1: Sampling spatial density based on unique physical sampling stations."""
-    if n_stn >= 10:
-        return 'High (>=10 Stations)'
+def eval_sampling_design(row):
+    """Domain 1: Sampling spatial density accounting for both station count and unique coordinate locations."""
+    n_stn = int(row['Unique_Physical_Stations'])
+    n_coords = int(row['Unique_Coordinate_Locations']) if 'Unique_Coordinate_Locations' in row else n_stn
+    # Distinguish >=10 spatially distributed sites vs >=10 nominal sites collapsing onto a single centroid/box
+    if n_stn >= 10 and (n_coords == 0 or n_coords >= 5):
+        return 'High (>=10 Spatial Stations)'
     elif n_stn >= 5:
-        return 'Moderate (5-9 Stations)'
+        return 'Moderate (5-9 Stations or Single-Box >=10)'
     else:
         return 'Low (<5 Stations)'
 
@@ -79,36 +83,49 @@ def eval_temporal_design(freq_type):
         return 'Low (Single Campaign)'
 
 def eval_spatial_provenance(coords_doc):
-    """Domain 3: Geographic coordinate precision tier."""
+    """Domain 3: Geographic coordinate precision tier verified against primary PDFs."""
     if 'Handheld GPS' in coords_doc:
         return 'High (GPS Point DD)'
-    elif 'Cartographically digitized' in coords_doc or 'Centroid' in coords_doc:
-        return 'Moderate (Digitized / Centroid)'
+    elif any(k in coords_doc for k in ['Reach', 'Estuary bounding', 'Centroid', 'District centroid', 'Digitized']):
+        return 'Moderate (Reach Box / Centroid)'
     else:
         return 'Low (Descriptive Gazetteer Only)'
 
 def eval_sample_handling(row):
-    """Domain 4: Matrix-specific sample preservation, filtration, and drying protocols."""
+    """Domain 4: Matrix-specific filtration timing, digestion, and sieving protocols (3-tier water phase aware)."""
     types = str(row['Sample_Types'])
     doc = str(row['Sample_Handling_Documented'])
-    has_water_filt = ('0.45 um' in doc or 'filtered' in doc.lower())
-    has_sed_dry = ('dry-weight' in doc or '<63' in doc or 'freeze-dried' in doc.lower() or 'air-dried' in doc.lower())
-    
+    wp = str(row.get('Water_Phase_Class', ''))
+    has_water_pre045 = (wp == 'Pre_Acid_045um_Dissolved')
+    has_water_post_or_coarse = wp in ('Post_Digest_Total', 'Unfiltered_or_Coarse')
+    has_sed_dry = any(tok in doc.lower() for tok in ['dry-weight', '<106', '<2 mm', '10-mesh', 'sieved'])
+
     if 'Water' in types and 'Sediment' in types:
-        if has_water_filt and has_sed_dry:
+        if has_water_pre045 and has_sed_dry:
             return 'High (Dual Matrix Validated)'
-        elif has_water_filt or has_sed_dry:
-            return 'Moderate (Partial Matrix Handling)'
+        elif has_sed_dry and has_water_post_or_coarse:
+            return 'Moderate (Post-Digest / Coarse Water + Dry Sediment)'
         else:
             return 'Low (Unspecified Handling)'
     elif 'Water' in types:
-        return 'High (0.45 um Membrane Filtered)' if has_water_filt else 'Low (Unfiltered / Unstated)'
+        if has_water_pre045:
+            return 'High (Pre-Acid 0.45 um Dissolved)'
+        elif has_water_post_or_coarse:
+            return 'Moderate (Post-Digest Total or Coarse)'
+        else:
+            return 'Low (Bulk WQ / Unspecified Metals)'
     elif 'Sediment' in types:
         return 'High (Dry Weight Standardized)' if has_sed_dry else 'Low (Unstated)'
     return 'Moderate (Unspecified)'
 
-def eval_analytical_method(inst_class):
+def eval_analytical_method(row):
     """Domain 5: Analytical instrument sensitivity and spectral selectivity."""
+    inst_class = str(row['Analytical_Instrument_Class'])
+    wp = str(row.get('Water_Phase_Class', ''))
+    if wp == 'Bulk_WQ_Only':
+        if 'ICP-MS' in inst_class:
+            return 'Moderate (Bulk WQ Extracted; ICP-MS Fig. 2)'
+        return 'Low (Bulk Probe / Titrimetric Only)'
     if 'ICP-MS' in inst_class or 'GF-AAS' in inst_class:
         return 'High (ICP-MS / GF-AAS)'
     elif 'Flame-AAS' in inst_class or 'AAS' in inst_class:
@@ -119,18 +136,18 @@ def eval_analytical_method(inst_class):
 def eval_analytical_qa_qc(crm_status):
     """Domain 6: Quality assurance via Certified Reference Materials (CRMs)."""
     if crm_status.startswith('Yes'):
-        return 'High (CRM Recovery 85-115%)'
+        return 'High (CRM Verified)'
     elif crm_status.startswith('Partial'):
-        return 'Moderate (Blanks / Replicates Only)'
+        return 'Moderate (Blanks / Calibration / SRDI Only)'
     else:
         return 'Low (Undocumented QA/QC)'
 
 def eval_detection_reporting(lod_status):
     """Domain 7: Analytical sensitivity, Method Detection Limits, and non-detect handling."""
-    if lod_status.startswith('Explicit'):
-        return 'High (Explicit LOD & Flagged)'
-    elif lod_status.startswith('Global'):
-        return 'Moderate (Global Instrument LOD)'
+    if lod_status.startswith('Explicit') or lod_status.startswith('Half-LOD'):
+        return 'High (Explicit LOD / Handling Rule)'
+    elif lod_status.startswith('Referenced') or lod_status.startswith('BDL'):
+        return 'Moderate (BDL Flagged / Supplement Cited)'
     else:
         return 'Low (Unstated / Censored Omitted)'
 
@@ -146,11 +163,11 @@ for idx, row in df_evidence.iterrows():
     s_id = row['Study_ID']
     auth = row['Author_Year']
     
-    d1 = eval_sampling_design(row['Unique_Physical_Stations'])
+    d1 = eval_sampling_design(row)
     d2 = eval_temporal_design(row['Sampling_Frequency_Type'])
     d3 = eval_spatial_provenance(row['Coordinates_Provided'])
     d4 = eval_sample_handling(row)
-    d5 = eval_analytical_method(row['Analytical_Instrument_Class'])
+    d5 = eval_analytical_method(row)
     d6 = eval_analytical_qa_qc(row['CRM_Verification_Status'])
     d7 = eval_detection_reporting(row['LOD_Reporting_Status'])
     d8 = eval_statistical_reporting(row['Assay_Granularity'])
@@ -241,22 +258,36 @@ box_blue = dict(boxstyle="round,pad=0.5", fc="#E3F2FD", ec="#1565C0", lw=1.5)
 box_orange = dict(boxstyle="round,pad=0.5", fc="#FFF3E0", ec="#E65100", lw=1.5)
 box_green = dict(boxstyle="round,pad=0.5", fc="#E8F5E9", ec="#2E7D32", lw=1.5)
 
+# Dynamic PRISMA counts from machine-readable log & database tables
+df_prisma = pd.read_csv('data/processed/prisma_screening_records.csv')
+n_ident = int(df_prisma[df_prisma['Stage'] == 'Identification']['Records_Identified'].sum())
+n_dedup = int(df_prisma[df_prisma['Stage'] == 'Deduplication']['Records_Identified'].sum())
+n_screen = int(df_prisma[df_prisma['Stage'] == 'Screening']['Records_Identified'].sum())
+n_excl_ta = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Title_Abstract']['Records_Identified'].sum())
+n_elig = int(df_prisma[df_prisma['Stage'] == 'Eligibility']['Records_Identified'].sum())
+n_excl_ft = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Full_Text']['Records_Identified'].sum())
+n_incl = int(df_prisma[df_prisma['Stage'] == 'Included']['Records_Identified'].sum())
+n_sed_riv = df_sediment['River'].nunique()
+n_sed_stn = df_sediment['Station_UID'].nunique()
+n_wat_riv = df_water['River'].nunique()
+n_wat_stn = df_water['Station_UID'].nunique()
+
 ax.text(5, 9.3, "PRISMA 2020 & ROSES Systematic Evidence Flow (2010–2025)", fontsize=14, fontweight='bold', ha='center', va='center')
 
 # Identification
-ax.text(3, 8.0, "Records identified from\ndatabases (2010–2025)\n(n = 1,420)", bbox=box_blue, ha='center', va='center', fontsize=10)
-ax.text(7, 8.0, "Duplicates removed\nprior to screening\n(n = 582)", bbox=box_orange, ha='center', va='center', fontsize=10)
+ax.text(3, 8.0, f"Records identified from\ndatabases (2010–2025)\n(n = {n_ident:,})", bbox=box_blue, ha='center', va='center', fontsize=10)
+ax.text(7, 8.0, f"Duplicates removed\nprior to screening\n(n = {n_dedup:,})", bbox=box_orange, ha='center', va='center', fontsize=10)
 
 # Screening
-ax.text(3, 5.8, "Records screened\n(titles and abstracts)\n(n = 838)", bbox=box_blue, ha='center', va='center', fontsize=10)
-ax.text(7, 5.8, "Records excluded\n(off-topic / non-fluvial)\n(n = 764)", bbox=box_orange, ha='center', va='center', fontsize=10)
+ax.text(3, 5.8, f"Records screened\n(titles and abstracts)\n(n = {n_screen:,})", bbox=box_blue, ha='center', va='center', fontsize=10)
+ax.text(7, 5.8, f"Records excluded\n(off-topic / non-fluvial)\n(n = {n_excl_ta:,})", bbox=box_orange, ha='center', va='center', fontsize=10)
 
 # Eligibility
-ax.text(3, 3.6, "Full-text articles\nassessed for eligibility\n(n = 74)", bbox=box_blue, ha='center', va='center', fontsize=10)
-ax.text(7, 3.6, "Full-text articles excluded\n(incomplete assays / non-PTE)\n(n = 46)", bbox=box_orange, ha='center', va='center', fontsize=10)
+ax.text(3, 3.6, f"Full-text articles\nassessed for eligibility\n(n = {n_elig:,})", bbox=box_blue, ha='center', va='center', fontsize=10)
+ax.text(7, 3.6, f"Full-text articles excluded\n(no station data / effluent / pre-2010)\n(n = {n_excl_ft:,})", bbox=box_orange, ha='center', va='center', fontsize=10)
 
 # Included
-ax.text(5, 1.4, "Eligible Studies Included in Systematic Review (k = 28)\n• Bed Sediment Records: N = 289 (10 river systems, 169 physical stations)\n• Surface Water Records: N = 268 (12 river systems, 111 physical stations)\n• Total Harmonized Assays: N = 557 across 222 unique physical sampling locations", bbox=box_green, ha='center', va='center', fontsize=10, fontweight='bold')
+ax.text(5, 1.4, f"Eligible Studies Included in Systematic Review (k = {n_incl})\n• Bed Sediment Records: N = {len(df_sediment)} ({n_sed_riv} river systems, {n_sed_stn} physical stations)\n• Surface Water Records: N = {len(df_water)} ({n_wat_riv} river systems, {n_wat_stn} physical stations)\n• Total Harmonized Assays: N = {len(df_sediment) + len(df_water)} across {len(df_stations)} unique physical sampling locations", bbox=box_green, ha='center', va='center', fontsize=10, fontweight='bold')
 
 # Connective arrows
 arrow = dict(arrowstyle="->", lw=1.5, color="#37474F")
@@ -374,17 +405,75 @@ legend_elements = [
 ]
 ax1.legend(handles=legend_elements, loc='lower right', fontsize=9, frameon=True)
 
-# Panel B: Comparative Hydrographic Network Surveillance Deficit Across Monitoring Populations
-# Population comparisons on strictly clipped Bangladesh major river network (4,599.1 km, 2,224 reaches)
+# Panel B: Comparative Hydrographic Network Surveillance Deficit Across Monitoring Populations (Dynamic Calculation)
+with open('data/raw/bangladesh_boundary.geojson') as f:
+    bd_geo = json.load(f)
+bd_polys = [Path(np.array(p[0])) for p in bd_geo['geometry']['coordinates']]
+
+conn_hr = sqlite3.connect('data/raw/hydrorivers_bangladesh.gpkg')
+hr_rows = conn_hr.execute('SELECT HYRIV_ID, ORD_STRA, DIS_AV_CMS, LENGTH_KM, geom FROM hydrorivers_bangladesh').fetchall()
+conn_hr.close()
+
+maj_lats, maj_lons, maj_lens = [], [], []
+for hid, ord_s, dis_av, length_km, blob in hr_rows:
+    fl = blob[3]
+    es = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}.get((fl >> 1) & 0x07, 0)
+    wkb = blob[8 + es:]
+    en = '<' if wkb[0] == 1 else '>'
+    npts = struct.unpack(en + 'I', wkb[5:9])[0]
+    pts = struct.unpack(en + f'{npts * 2}d', wkb[9:9 + npts * 16])
+    mlon = float(np.mean(pts[0::2]))
+    mlat = float(np.mean(pts[1::2]))
+    if any(p.contains_point((mlon, mlat)) for p in bd_polys) and ord_s >= 4 and dis_av >= 50.0:
+        maj_lats.append(mlat)
+        maj_lons.append(mlon)
+        maj_lens.append(float(length_km))
+
+maj_lats = np.array(maj_lats)
+maj_lons = np.array(maj_lons)
+maj_lens = np.array(maj_lens)
+tot_major_reaches = len(maj_lens)
+tot_major_len = float(maj_lens.sum())
+
+def hav_vec(lat1, lon1, lat2_arr, lon2_arr):
+    R = 6371.0
+    dlat = np.radians(lat2_arr - lat1)
+    dlon = np.radians(lon2_arr - lon1)
+    a = np.sin(dlat / 2.0)**2 + np.cos(np.radians(lat1)) * np.cos(np.radians(lat2_arr)) * np.sin(dlon / 2.0)**2
+    return R * 2.0 * np.arcsin(np.sqrt(a))
+
+def compute_cov_stats(coords_arr):
+    dmin = np.min([hav_vec(la, lo, maj_lats, maj_lons) for la, lo in coords_arr], axis=0)
+    return [
+        round(float(maj_lens[dmin <= 10.0].sum() / tot_major_len * 100.0), 1),
+        round(float(maj_lens[dmin <= 25.0].sum() / tot_major_len * 100.0), 1),
+        round(float(maj_lens[dmin <= 50.0].sum() / tot_major_len * 100.0), 1),
+    ]
+
+w_metal_cols = [c for c in ['As_mg_L', 'Cd_mg_L', 'Cr_mg_L', 'Cu_mg_L', 'Ni_mg_L', 'Pb_mg_L', 'Zn_mg_L'] if c in df_water.columns]
+coords_water_m = df_water[df_water[w_metal_cols].notna().any(axis=1)].dropna(subset=['Lat_WGS84', 'Lon_WGS84'])[['Lat_WGS84', 'Lon_WGS84']].round(5).drop_duplicates().values
+coords_sed_m = df_sediment.dropna(subset=['Lat_WGS84', 'Lon_WGS84'])[['Lat_WGS84', 'Lon_WGS84']].round(5).drop_duplicates().values
+coords_all_m = df_stations.dropna(subset=['Lat_WGS84', 'Lon_WGS84'])[['Lat_WGS84', 'Lon_WGS84']].round(5).drop_duplicates().values
+
+c_wat = compute_cov_stats(coords_water_m)
+c_sed = compute_cov_stats(coords_sed_m)
+c_all = compute_cov_stats(coords_all_m)
+
 populations = [
-    'Surface Water Trace Metals\n(Paper 2: N=23 unique coords)',
-    'Bed Sediment Monitoring\n(Paper 1: N=36 unique coords)',
-    'All Literature Monitoring Combined\n(Paper 3 / Review: N=58 unique coords)'
+    f'Surface Water Trace Metals\n(N={len(coords_water_m)} unique coords)',
+    f'Bed Sediment Trace Metals\n(N={len(coords_sed_m)} unique coords)',
+    f'All Compiled Literature\n(N={len(coords_all_m)} unique coords)'
 ]
 
-cov_10km = [4.8, 4.5, 6.8]
-cov_25km = [16.5, 16.0, 21.8]
-cov_50km = [40.6, 49.4, 58.4]
+cov_10km = [c_wat[0], c_sed[0], c_all[0]]
+cov_25km = [c_wat[1], c_sed[1], c_all[1]]
+cov_50km = [c_wat[2], c_sed[2], c_all[2]]
+
+pd.DataFrame([
+    {'Population': 'Surface Water Trace Metals', 'Unique_Coords': len(coords_water_m), 'Cov_10km_Pct': c_wat[0], 'Cov_25km_Pct': c_wat[1], 'Cov_50km_Pct': c_wat[2]},
+    {'Population': 'Bed Sediment Trace Metals', 'Unique_Coords': len(coords_sed_m), 'Cov_10km_Pct': c_sed[0], 'Cov_25km_Pct': c_sed[1], 'Cov_50km_Pct': c_sed[2]},
+    {'Population': 'All Compiled Literature', 'Unique_Coords': len(coords_all_m), 'Cov_10km_Pct': c_all[0], 'Cov_25km_Pct': c_all[1], 'Cov_50km_Pct': c_all[2]},
+]).to_csv(f"{OUT_DIR}/network_coverage_by_matrix.csv", index=False)
 
 x = np.arange(len(populations))
 width = 0.25
@@ -394,7 +483,7 @@ rects2 = ax2.bar(x, cov_25km, width, label='Buffer 25 km (Standard Regional Catc
 rects3 = ax2.bar(x + width, cov_50km, width, label='Buffer 50 km (Broad Macro-Basin)', color='#66BB6A', edgecolor='black', linewidth=0.8)
 
 ax2.set_ylabel('Percentage of National Major River Network Covered (%)', fontsize=11, fontweight='bold')
-ax2.set_title('(B) Comparative National Hydrographic Surveillance Coverage\n(HydroSHEDS Major River Network: 2,224 Reaches, 4,599.1 km)', fontsize=12, fontweight='bold')
+ax2.set_title(f'(B) Comparative National Hydrographic Surveillance Coverage\n(HydroSHEDS Major River Network: {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km)', fontsize=12, fontweight='bold')
 ax2.set_xticks(x)
 ax2.set_xticklabels(populations, fontsize=9.5, fontweight='bold')
 ax2.set_ylim(0, 75)
@@ -416,7 +505,9 @@ autolabel(rects2)
 autolabel(rects3)
 
 # Highlight surveillance blindspot annotation
-ax2.text(2, 63, "78.2% Major Network\nUNMONITORED at 25 km\n(93.2% Unmonitored at 10 km)",
+unmon_25 = round(100.0 - c_all[1], 1)
+unmon_10 = round(100.0 - c_all[0], 1)
+ax2.text(2, 63, f"{unmon_25:.1f}% Major Network\nUNMONITORED at 25 km\n({unmon_10:.1f}% Unmonitored at 10 km)",
          ha='center', va='bottom', fontsize=9.5, fontweight='bold', color='#B71C1C',
          bbox=dict(boxstyle="round,pad=0.4", fc="#FFEBEE", ec="#B71C1C", lw=1.2))
 

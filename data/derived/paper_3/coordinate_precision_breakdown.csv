@@ -1,5 +1,5 @@
 Tier,Count,Percentage,Description
-Tier 1: Explicit Reported GPS Coordinates,71,32.0,Verified handheld GPS decimal/DMS coordinates from published source tables
-Tier 2: Accurately Digitized Station Landmark Centroid,14,6.3,Digitized from published station maps matching river confluences or district centroids
-Tier 3: Unresolved Descriptive Gazetteer Entry,137,61.7,Published station names without coordinates or maps (retained for narrative/database inventory)
+Tier 1: Explicit Reported GPS Coordinates,49,22.1,Verified handheld GPS decimal/DMS coordinates from published source tables
+Tier 2: Accurately Digitized Station Landmark Centroid,40,18.0,Digitized from published station maps matching river confluences or district centroids
+Tier 3: Unresolved Descriptive Gazetteer Entry,133,59.9,Published station names without coordinates or maps (retained for narrative/database inventory)
 Total Registered Physical Station Inventory,222,100.0,All unique physical sampling stations cataloged across 28 peer-reviewed investigations

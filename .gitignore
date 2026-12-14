@@ -13,4 +13,5 @@ __pycache__/
 *.blg
 *.bbl
 .DS_Store
+.venv/
 manuscripts/submissions/zenodo_deposit/

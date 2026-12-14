@@ -34,14 +34,14 @@ Heavy Metal Geospatial Database — Bangladesh Rivers (2010–2025)
 CONTENTS:
   heavy_metal.db                  Master SQLite relational database (8 tables, 2 views)
   *.parquet                       Columnar Parquet exports for all tables
-  water_data.csv                  Surface water assays (268 rows × 49 cols)
-  sediment_data.csv               Bed sediment assays (289 rows × 32 cols)
-  stations.csv                    Physical sampling stations (222 rows × 15 cols; 85 georeferenced, 137 descriptive)
-  studies.csv                     Study metadata & instrumentation (28 rows)
-  master_harmonized.csv           Denormalized master table (557 rows × 59 cols)
-  station_hydrorivers_matched.csv Metric UTM 45N topological reach join table (85 records)
-  study_extraction_evidence.csv   8-domain CEE extraction evidence table (28 studies)
-  prisma_screening_records.csv    PRISMA 2020 screening log (1,420 candidates -> 28 studies)
+  water_data.csv                  Surface water assays (268 rows x 51 cols; includes Water_Phase_Class)
+  sediment_data.csv               Bed sediment assays (289 rows x 33 cols)
+  stations.csv                    Physical sampling stations (222 rows x 15 cols; 89 georeferenced across 62 coords, 133 descriptive)
+  studies.csv                     Study metadata & instrumentation (28 rows x 8 cols)
+  master_harmonized.csv           Denormalized master table (557 rows x 60 cols)
+  station_hydrorivers_matched.csv Metric UTM 45N topological reach join table (89 records x 20 cols)
+  study_extraction_evidence.csv   8-domain CEE extraction evidence table (28 studies x 24 cols)
+  prisma_screening_records.csv    PRISMA 2020 screening log (1,420 candidates -> 28 studies; 16 funnel rows)
   hydrorivers_bangladesh.gpkg     HydroSHEDS HydroRIVERS clipped network
   bangladesh_boundary.geojson     National boundary polygon (WGS84)
 

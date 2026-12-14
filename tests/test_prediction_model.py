@@ -13,7 +13,6 @@ from scripts.prediction_model.metrics import (
     duan_smearing_factor,
     evaluate_predictions,
     lins_ccc,
-    simulate_correlated_water_risk_mc,
     split_conformal_interval_coverage,
 )
 
@@ -66,38 +65,49 @@ class TestPredictionModelHelpers(unittest.TestCase):
         self.assertLess(np.mean(di_in), thresh)
         self.assertGreater(np.mean(di_far), thresh)
 
-    def test_correlated_water_mc_risk_bounds(self):
-        n_reaches = 25
-        preds = {
-            "Pb": np.full(n_reaches, -1.5),  # ~0.0316 mg/L
-            "Cd": np.full(n_reaches, -2.5),
-            "Cr": np.full(n_reaches, -1.3),
-            "As": np.full(n_reaches, -1.8),
-        }
-        cov = np.eye(4) * 0.1
-        out = simulate_correlated_water_risk_mc(
-            preds, cov, ["Pb", "Cd", "Cr", "As"], n_iter=1000, seed=42
-        )
-        self.assertTrue(np.all(out["HI_Adult_P95"] >= out["HI_Adult_Median"]))
-        self.assertTrue(np.all((out["Prob_HI_gt_1"] >= 0.0) & (out["Prob_HI_gt_1"] <= 1.0)))
-        self.assertTrue(np.all((out["Prob_CR_gt_1e4"] >= 0.0) & (out["Prob_CR_gt_1e4"] <= 1.0)))
-
-    def test_extracted_hasi_and_track_b_artifacts(self):
+    def test_consolidated_paper5_outputs_and_no_corrupted_hasi_artifacts(self):
         import pathlib
-        out_dir = pathlib.Path(__file__).resolve().parent.parent / "data" / "derived" / "prediction_model"
-        t1 = pd.read_csv(out_dir / "hasi_table1_soil.csv")
-        t2 = pd.read_csv(out_dir / "hasi_table2_water.csv")
-        t3 = pd.read_csv(out_dir / "hasi_table3_crops.csv")
-        tb = pd.read_parquet(out_dir / "track_b_soil_crop_pairs.parquet")
-        wa = pd.read_parquet(out_dir / "water_augmented_modeling_table.parquet")
 
-        self.assertEqual(len(t1), 45)
-        self.assertEqual(len(t2), 43)
-        self.assertEqual(len(t3), 94)
-        self.assertEqual(len(tb), 94)
-        self.assertFalse(t3["Division"].isna().any())
-        self.assertEqual(len(wa), 196)
-        self.assertTrue(set(["Primary_Site_DB", "Hasi2025_River_Study"]).issubset(set(wa["Data_Origin"])))
+        out_dir = pathlib.Path(__file__).resolve().parent.parent / "data" / "derived" / "prediction_model"
+
+        # Corrupted Hasi / Track-B / Water-Augmented artifacts must remain removed
+        obsolete = [
+            "hasi_table1_soil.csv",
+            "hasi_table2_water.csv",
+            "hasi_table3_crops.csv",
+            "water_augmented_modeling_table.parquet",
+            "cv_benchmark_water_augmented.csv",
+            "national_reaches_water_augmented_aoa_mc.parquet",
+            "track_b_soil_crop_pairs.parquet",
+        ]
+        for fname in obsolete:
+            self.assertFalse((out_dir / fname).exists(), f"Obsolete artifact {fname} still present")
+
+        cv = pd.read_csv(out_dir / "cv_benchmark_all_models.csv")
+        self.assertEqual(set(cv["Matrix"].unique()), {"Sediment", "Water"})
+        self.assertIn("CatBoost_Optuna", set(cv["Model"].unique()))
+        self.assertEqual(len(cv), 492)
+
+        aoa = pd.read_csv(out_dir / "aoa_coverage_summary.csv")
+        self.assertEqual(set(aoa["Matrix"]), {"Sediment", "Water"})
+        sed_row = aoa[aoa["Matrix"] == "Sediment"].iloc[0]
+        wat_row = aoa[aoa["Matrix"] == "Water"].iloc[0]
+        self.assertAlmostEqual(float(sed_row["Within_AOA_Pct"]), 31.15, places=1)
+        self.assertAlmostEqual(float(wat_row["Within_AOA_Pct"]), 0.23, places=1)
+
+        mc_sum = pd.read_csv(out_dir / "sediment_mc_aoa_summary.csv")
+        self.assertEqual(set(mc_sum["Subset"]), {"Within_AOA_Sediment", "Unmasked_All_Reaches_Reference"})
+        in_aoa = mc_sum[mc_sum["Subset"] == "Within_AOA_Sediment"].iloc[0]
+        unmasked = mc_sum[mc_sum["Subset"] == "Unmasked_All_Reaches_Reference"].iloc[0]
+        self.assertEqual(int(in_aoa["N_Reaches"]), 17343)
+        self.assertEqual(int(unmasked["N_Reaches"]), 55668)
+        self.assertLess(float(in_aoa["RI_Mean_of_Reach_Medians"]), float(unmasked["RI_Mean_of_Reach_Medians"]))
+        self.assertGreaterEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 0.0)
+        self.assertLessEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 1.0)
+
+        water_mc = pd.read_parquet(out_dir / "national_reaches_water_aoa_mc.parquet")
+        self.assertTrue((water_mc["Water_MC_Risk_Suppressed"] == 1).all())
+        self.assertNotIn("HI_Adult_Median", water_mc.columns)
 
 
 if __name__ == "__main__":
