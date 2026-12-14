@@ -2,7 +2,7 @@
 
 **Workspace:** `literature/`  
 **Generated:** 2026-12-14  
-**Total Literature Observed:** **41 papers** — **28** primary analyzed PDFs ([literature/primary/](primary/)), **7** downloaded open-access / source comparative & methodological PDFs ([literature/comparative/](comparative/)), and **6** paywalled/gated comparative & methodological works verified via Crossref metadata.
+**Total Literature Observed:** **41 papers** — **28** primary analyzed PDFs ([literature/primary/](primary/)), **8** full-text-inspected comparative & methodological papers (**7** local OA PDFs in [literature/comparative/](comparative/) and [literature/methodology/](methodology/), plus **1** user-provided OA PDF read in full across all 8 pages: *Haddaway et al., 2018*), and **5** paywalled/gated works verified via Crossref metadata.
 
 > [!WARNING]
 > **Critical New Audit Finding Discovered During `P10` Full-PDF Inspection:** Direct inspection of [P10_Nur_E_Alam_et_al_2022_Karnaphuli.pdf](primary/P10_Nur_E_Alam_et_al_2022_Karnaphuli.pdf) (p. 8) shows that actual bed-sediment **Cd** in *Nur-E-Alam et al. (2022)* ranged from **0.77–1.17 mg/kg (mean 0.94 mg/kg)**, whereas `data/processed/sediment_data.csv` accidentally copied **Cr** (`33.91–65.47 mg/kg`, `N=15`) into `Cd_mg_kg_dw`. Because `P10` is ungeoreferenced (`GeoStns=0`), Paper 5 ML and Paper 2 water analyses are **unaffected**, but `P10` explains `Cd Max = 65.47 mg/kg` in Paper 4 Table 2 and pooled sediment Cd upper tail in Paper 3.
@@ -14,8 +14,8 @@
 | Category | Count | Location / Access Status | Usage Across Our Repository |
 |---|---|---|---|
 | **Primary Analyzed Corpus (`P01`–`P28`)** | 28 PDFs | Local in `literature/primary/` (`557` total assays: `289` sediment, `268` water; `222` physical `Station_UID`s across `12` rivers) | **17** water studies (`12` metal + `5` bulk WQ) in **Paper 2**; all **28** in **Paper 3** & **Paper 4**; **11** georeferenced sediment (`N=134`) + **8** georeferenced water metal contrast in **Paper 5** |
-| **Downloaded Related & Comparative PDFs** | 7 PDFs | Legally fetched via MDPI/arXiv/OSF/BMJ + `literatures/` into `literature/comparative/` (`Das_2025`, `Hasi_2025`, `Islam_2018`, `Meyer_Pebesma_2021`, `Page_2021`, `Pandit_2025`, `Proshad_2025`) | Benchmarking against competing syntheses (Papers 2–5); PRISMA 2020 & Meyer–Pebesma AOA methods (`Page_2021`, `Meyer_Pebesma_2021`); exclusion proof for corrupted `Hasi_2025` augmentation |
-| **Closed/Gated Comparative & Method Works** | 6 works | Audited via Crossref API (`Bilal_2023`, `Kumar_2024`, `Shammi_2024`, `Proshad_2024`, `Lehner_Grill_2013`, `Haddaway_2018`); no paywall bypass | Comparative positioning (Papers 2, 3, 5); HydroRIVERS v1.0 & ROSES frameworks (`Lehner_Grill_2013`, `Haddaway_2018`) |
+| **Full-Text Inspected Comparative & Method Works** | 8 papers | 7 local PDFs in `literature/comparative/` (`Das_2025`, `Hasi_2025`, `Islam_2018`, `Pandit_2025`, `Proshad_2025`) & `literature/methodology/` (`Meyer_Pebesma_2021`, `Page_2021`), plus all 8 pp of user-supplied `Haddaway_2018` | Benchmarking against competing syntheses (Papers 2–5); PRISMA 2020, ROSES, & Meyer–Pebesma AOA methods (`Page_2021`, `Haddaway_2018`, `Meyer_Pebesma_2021`); exclusion proof for corrupted `Hasi_2025` augmentation |
+| **Closed/Gated Comparative & Method Works** | 5 works | Audited via Crossref API (`Bilal_2023`, `Kumar_2024`, `Shammi_2024`, `Proshad_2024`, `Lehner_Grill_2013`); no paywall bypass | Comparative positioning (Papers 2, 3, 5); HydroRIVERS v1.0 backbone (`Lehner_Grill_2013`) |
 
 ---
 
@@ -383,9 +383,19 @@
 - **What We Are Solving:** Audited and fixed `Paper 3` & `Paper 4` screening records (`prisma_screening_records.csv`, `1,420 -> 838 -> 74 -> 28`) so PRISMA diagram boxes render dynamically from verified CSV counts with zero hardcoded lies.
 - **What We Used From It:** Reporting architecture for **Papers 2, 3, and 4**.
 
+### C08 — Haddaway et al. (2018) · ROSES Reporting Standards for Systematic Evidence Syntheses
+- **Publication & DOI:** *Environmental Evidence* `7:7` (`8 pp`, published 19 March 2018, CC-BY 4.0 OA) | `10.1186/s13750-018-0121-7` *(All 8 pages inspected directly from user-supplied PDF in session; SpringerLink direct HTTP fetch serves a JS `Client Challenge` gate, so place manual download at `literature/methodology/Haddaway_2018_Env_Evid_ROSES.pdf` if binary archival is desired)*
+- **Core Contributions:** Introduces **ROSES** (*RepOrting standards for Systematic Evidence Syntheses* — separate `pro forma` checklists for systematic reviews and systematic maps, flow-diagram template, and 1-page collated conduct metadata summary), resolving **12 documented PRISMA shortfalls** (Table 1) via **9 systematic structural upgrades** (Table 2).
+- **Methods:** Critical review (`NRH & BM`) of PRISMA 2009 checklists/protocols against CEE v4.2 guidelines and *Environmental Evidence* editorial rules; iterative 4-author design; external road-testing with 6 environmental evidence synthesis experts via semi-structured questionnaires and 30-min interviews (`Additional file 5`).
+- **RQ:** Why does healthcare-oriented PRISMA fail conservation and environmental syntheses, and how can a standardized checklist + collated metadata pro forma improve transparency across quantitative, qualitative, narrative, and systematic map studies?
+- **Research Outcomes:** Specifies four essential reforms (handling qualitative/narrative/mixed methods alongside quantitative tools like meta-regression; first-class systematic mapping support; CEE alignment; granular conduct metadata extraction separate from checklists), corrects conflation between internal bias and external validity (Problem 6), enforces critical-appraisal exclusions in flow diagrams (Problem 10), and accelerates editorial/peer-review quality screening via a 1-page conduct overview.
+- **Limitations:** Substantially longer than PRISMA ("a matter of several hours" to complete), intentionally omits detailed statistical synthesis rules (deferring future synthesis-specific add-ons), and serves as a reporting standard + primer rather than a standalone substitute for CEE methodology guidelines.
+- **What We Are Solving:** Addresses ROSES Problems 2, 3, 5, 6, 10, and 12 directly in `systematic_evidence_map` (`Paper 3`) by coupling repeatable multi-database PRISMA/ROSES screening trails (`prisma_screening_records.csv`), explicit external-validity testing (`21.8%` river network surveillance coverage deficit), and an 8-domain CEE appraisal matrix (`study_extraction_evidence.csv`) flagging single-curator audit scope honestly.
+- **What We Used From It:** Cited as `\citep{Haddaway2018ROSES}` in [`manuscripts/systematic_evidence_map/main.tex`](../manuscripts/systematic_evidence_map/main.tex) and used as the environmental synthesis framing alongside PRISMA 2020 and CEE v5.0.
+
 ---
 
-## Part III — Closed-Access / Unavailable Comparative & Methodological Works (`6` Works Audited via Crossref Metadata)
+## Part III — Closed-Access / Unavailable Comparative & Methodological Works (`5` Works Audited via Crossref Metadata)
 
 > [!NOTE]
 > Per strict compliance policy (no paywall/CAPTCHA bypass), closed-access publisher PDFs returned `NOT_OA` or failed official OA delivery checks and were **not** downloaded. Each entry below is documented strictly from verified Crossref metadata, abstracts, and open indexing records.
@@ -405,9 +415,6 @@
 5. **Lehner & Grill (2013)** — *Hydrological Processes* `27(15):2171–2186` | `10.1002/hyp.9740` *(Closed access article; HydroSHEDS v1.0 dataset openly distributed & already in `data/raw/hydrorivers_bangladesh.gpkg`)*
    - **Contribution / Methods / RQ / Outcomes:** Introduced global **HydroSHEDS / HydroRIVERS** vector stream topology with flow accumulation (`UPLAND_SKM`), mean annual discharge (`DIS_AV_CMS`), Strahler stream order (`ORD_STRA`), and network routing (`NEXT_DOWN`, `DIST_DN_KM`, `DIST_UP_KM`).
    - **Limitations / What We Solve / Usage:** 15-arc-second DEM river centerlines can deviate up to `~1–1.9 km` on dynamic 4-km-wide braided Bengal channels (`P08_Padma_S1`, `P20_Rupsa_S1`). **Directly used** in `normalize_database_and_spatial_identities.py`, `Paper 2` Dijkstra/MC null model, `Paper 3` `23.8%` coverage audit, `Paper 4` snapping tables (`460.5 m` mean), and `Paper 5` `55,668`-reach predictor matrix.
-6. **Haddaway et al. (2018)** — *Environmental Evidence* `7(1)` | `10.1186/s13750-018-0121-7` *(BMC PDF link returned HTML/403 bot challenge; EuropePMC timed out)*
-   - **Contribution / Methods / RQ / Outcomes:** **ROSES** (RepOrting standards for Systematic Evidence Syntheses) protocol tailored specifically for environmental/conservation critical appraisals beyond clinical PRISMA.
-   - **Limitations / What We Solve / Usage:** Provides methodological backbone for **Paper 3**'s 8-domain critical evidence appraisal (`study_extraction_evidence.csv`, CEE consensus criteria, `Single-curator` transparency).
 
 ---
 
