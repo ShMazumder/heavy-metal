@@ -245,8 +245,8 @@ Transform raw predictions ($\hat{C}_i$) into environmental decision indices usin
 - **Status:** **Compiled & Ready** (16 pages, Elsevier standard format).
 - **Core Narrative:** High-resolution river-network prediction of 6 heavy metals across 55,668 HydroRIVERS reach segments; proof that upstream topological indicators outperform Euclidean distance; proof of spatial collapse of Ordinary Kriging across disconnected basins; TreeSHAP physical feature attribution; national Hakanson $RI$ ecological risk mapping.
 - **Key Figures:**
-  - Fig 1: Multi-panel TreeSHAP feature importance and interaction plots ([fig1_shap.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/fig1_shap.png)).
-  - Fig 2: High-resolution national continuous river-reach ecological risk map ($RI$) ([fig2_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_1_stoten/fig2_risk_map.png)).
+  - Fig 1: Multi-panel TreeSHAP feature importance and interaction plots ([fig1_shap.png](../manuscripts/paper_1_stoten/fig1_shap.png)).
+  - Fig 2: High-resolution national continuous river-reach ecological risk map ($RI$) ([fig2_risk_map.png](../manuscripts/paper_1_stoten/fig2_risk_map.png)).
 - **Submission Package:** `manuscripts/paper_1_stoten/` (`main.tex`, `main.pdf`, `cover_letter_stoten.md`, `references.bib`).
 
 ### Paper 2: Surface Water Synthesis & Surveillance Deficits (Core Journal Paper)
@@ -255,11 +255,11 @@ Transform raw predictions ($\hat{C}_i$) into environmental decision indices usin
 - **Status:** **Compiled & Ready** (26 pages, Elsevier single-column review format; post-Round 6 peer-review synchronized).
 - **Core Narrative:** Critical synthesis of 162 water metal records ($N=112$ Core-4 panel); ECR 2023 Schedule 2 potable screening (85.6% Pb non-compliance) vs ECR 1997 raw intake; confirmation of 0.45 $\mu$m true dissolved medians (Pb: 0.0250 mg/L) and high-sensitivity GF-AAS/ICP-MS exceedances (79.2%); mathematical decoupling of HPI linear weights vs realized score shares; HKSJ random-effects meta-analysis of seasonal contrasts; Monte Carlo spatial surveillance gap analysis.
 - **Key Figures & Supplementary:**
-  - Graphical Abstract: 4-panel visual summary ([graphical_abstract.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/graphical_abstract.png)).
-  - Fig 1: Regulatory benchmark exceedance rates and multi-metal indices ([fig1_exceedance.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig1_exceedance.png)).
-  - Fig 2: Hydrological stage and seasonal contrast boxplots ([fig2_dilution.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig2_dilution.png)).
-  - Fig 3: National hydrographic network coverage and surveillance blind spots ([fig3_spatial_coverage_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_environmental_pollution/fig3_spatial_coverage_map.png)).
-  - Table S1: Master catalog of 28 audited primary studies with Crossref DOIs ([supplementary_table_s1_audited_studies.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/supplementary_table_s1_audited_studies.md)).
+  - Graphical Abstract: 4-panel visual summary ([graphical_abstract.png](../manuscripts/paper_2_environmental_pollution/graphical_abstract.png)).
+  - Fig 1: Regulatory benchmark exceedance rates and multi-metal indices ([fig1_exceedance.png](../manuscripts/paper_2_environmental_pollution/fig1_exceedance.png)).
+  - Fig 2: Hydrological stage and seasonal contrast boxplots ([fig2_dilution.png](../manuscripts/paper_2_environmental_pollution/fig2_dilution.png)).
+  - Fig 3: National hydrographic network coverage and surveillance blind spots ([fig3_spatial_coverage_map.png](../manuscripts/paper_2_environmental_pollution/fig3_spatial_coverage_map.png)).
+  - Table S1: Master catalog of 28 audited primary studies with Crossref DOIs ([supplementary_table_s1_audited_studies.md](../manuscripts/supplementary_table_s1_audited_studies.md)).
 - **Submission Package:** `manuscripts/paper_2_environmental_pollution/` (`main.tex`, `main.pdf`, `cover_letter_env_poll.md`, `results_macros.tex`, `references.bib`).
 
 ### Conference 1: Explainable AI & Topological Stream Routing

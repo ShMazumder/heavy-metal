@@ -3,8 +3,8 @@
 **Authors:** Research Taskforce  
 **Project Repository:** [https://github.com/ShMazumder/heavy-metal.git](https://github.com/ShMazumder/heavy-metal.git)  
 **Date of Completion:** November 13, 2026  
-**Primary Database:** SQLite 3 ([heavy_metal.db](file:///Users/rohansmac/Documents/projects/heavy-metal/data/heavy_metal.db))  
-**Geospatial Layer:** GeoPackage ([hydrorivers_bangladesh.gpkg](file:///Users/rohansmac/Documents/projects/heavy-metal/data/hydrorivers_bangladesh.gpkg))  
+**Primary Database:** SQLite 3 ([heavy_metal.db](../../data/heavy_metal.db))  
+**Geospatial Layer:** GeoPackage ([hydrorivers_bangladesh.gpkg](../../data/hydrorivers_bangladesh.gpkg))  
 
 ---
 
@@ -59,14 +59,14 @@ To solve this, the research was decoupled into two focused, high-impact manuscri
 
 ## 2. Relational Database Architecture & Harmonization Audit
 
-Raw data extracted from published literature suffered from severe structural and metadata inconsistencies. A 4-table relational architecture was engineered in SQLite 3 ([heavy_metal.db](file:///Users/rohansmac/Documents/projects/heavy-metal/data/heavy_metal.db)) and exported as clean CSVs:
+Raw data extracted from published literature suffered from severe structural and metadata inconsistencies. A 4-table relational architecture was engineered in SQLite 3 ([heavy_metal.db](../../data/heavy_metal.db)) and exported as clean CSVs:
 
 ### 2.1 Database Entities and Cardinality
 
-1. **`studies` (28 rows):** Primary publication metadata, digital object identifiers (DOIs), analytical instruments (ICP-MS, AAS, ICP-OES), digestion chemistries (aqua regia, $HNO_3+HClO_4$, HF), and study quality scores. ([studies.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/studies.csv))
-2. **`stations` (426 unique station-season combinations):** Spatial registry containing raw geographic strings, parsed WGS 84 decimal coordinates (`Lat_WGS84`, `Lon_WGS84`), coordinate precision classification, and river identities. ([stations.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/stations.csv))
-3. **`sediment_records` (289 rows):** Target modeling table for Paper 1. Contains standardized dry-weight concentrations (`_mg_kg_dw`) for 10 heavy metals and physicochemical sediment properties (pH, organic carbon [%OC], organic matter [%OM], total nitrogen [%N], sand/silt/clay fractions, textural class). ([sediment_data.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/sediment_data.csv))
-4. **`water_records` (268 rows):** Target modeling table for Paper 2. Contains dual-unit concentrations (`_mg_L` and `_ug_L`), composite pollution indices (HPI, HEI, MI), and water quality parameters (DO, BOD, COD, TDS, TSS, EC, salinity, hardness, nutrients). ([water_data.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/water_data.csv))
+1. **`studies` (28 rows):** Primary publication metadata, digital object identifiers (DOIs), analytical instruments (ICP-MS, AAS, ICP-OES), digestion chemistries (aqua regia, $HNO_3+HClO_4$, HF), and study quality scores. ([studies.csv](../../data/processed/studies.csv))
+2. **`stations` (426 unique station-season combinations):** Spatial registry containing raw geographic strings, parsed WGS 84 decimal coordinates (`Lat_WGS84`, `Lon_WGS84`), coordinate precision classification, and river identities. ([stations.csv](../../data/processed/stations.csv))
+3. **`sediment_records` (289 rows):** Target modeling table for Paper 1. Contains standardized dry-weight concentrations (`_mg_kg_dw`) for 10 heavy metals and physicochemical sediment properties (pH, organic carbon [%OC], organic matter [%OM], total nitrogen [%N], sand/silt/clay fractions, textural class). ([sediment_data.csv](../../data/sediment_data.csv))
+4. **`water_records` (268 rows):** Target modeling table for Paper 2. Contains dual-unit concentrations (`_mg_L` and `_ug_L`), composite pollution indices (HPI, HEI, MI), and water quality parameters (DO, BOD, COD, TDS, TSS, EC, salinity, hardness, nutrients). ([water_data.csv](../../data/water_data.csv))
 
 ### 2.2 Critical Data Fixes Executed
 - **Missing River Imputation (149 rows resolved):** 149 records in historical tables lacked river names due to empty cells following row 1 of each study. Systematic PDF cross-auditing verified that all 149 rows belonged to the study's parent river: P14 (Paira, 24 rows), P18 (Kirtankhola, 60 rows), P22 (Korotoa, 20 rows), P23 (Korotoa, 10 rows), and P28 (Korotoa, 40 rows), bringing river resolution to **557 / 557 (100%)**.
@@ -78,7 +78,7 @@ Raw data extracted from published literature suffered from severe structural and
 
 ## 3. Geospatial HydroSHEDS Network Topology & Station Snapping
 
-To replace unconstrained Euclidean space with physical hydrologic routing, the HydroSHEDS HydroRIVERS v1.0 Asia network was extracted, clipped to the Bangladesh domain ($87.5^\circ\text{E}\text{--}93.0^\circ\text{E}$, $20.0^\circ\text{N}\text{--}27.0^\circ\text{N}$), and compiled into an optimized GeoPackage layer: [hydrorivers_bangladesh.gpkg](file:///Users/rohansmac/Documents/projects/heavy-metal/data/hydrorivers_bangladesh.gpkg) (14.64 MB, **55,668 reach polylines**).
+To replace unconstrained Euclidean space with physical hydrologic routing, the HydroSHEDS HydroRIVERS v1.0 Asia network was extracted, clipped to the Bangladesh domain ($87.5^\circ\text{E}\text{--}93.0^\circ\text{E}$, $20.0^\circ\text{N}\text{--}27.0^\circ\text{N}$), and compiled into an optimized GeoPackage layer: [hydrorivers_bangladesh.gpkg](../../data/hydrorivers_bangladesh.gpkg) (14.64 MB, **55,668 reach polylines**).
 
 ```
                       [Spatial Point Coordinate]
@@ -102,8 +102,8 @@ To replace unconstrained Euclidean space with physical hydrologic routing, the H
 ```
 
 This topological matching generated two enriched modeling views in the database:
-- `v_sediment_ml_features` $\rightarrow$ exported to [sediment_features_hydro.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/sediment_features_hydro.csv)
-- `v_water_ml_features` $\rightarrow$ exported to [water_features_hydro.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/water_features_hydro.csv)
+- `v_sediment_ml_features` $\rightarrow$ exported to [sediment_features_hydro.csv](../../data/sediment_features_hydro.csv)
+- `v_water_ml_features` $\rightarrow$ exported to [water_features_hydro.csv](../../data/water_features_hydro.csv)
 
 ---
 
@@ -205,7 +205,7 @@ To isolate the exact predictive value of adding topological river-network featur
 
 *Conclusion:* Adding HydroSHEDS hydrological topology provides substantial, statistically verified performance improvements across all anthropogenic metals, with Cadmium gaining over 15.1% in predictive power ($R^2$ jumps from 0.405 to 0.557).
 
-Full ablation dataset: [feature_ablation_study.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_v_results/feature_ablation_study.csv)
+Full ablation dataset: [feature_ablation_study.csv](../../data/phase_v_results/feature_ablation_study.csv)
 
 ---
 
@@ -223,7 +223,7 @@ To explain the physical and geochemical mechanics driving model decisions, TreeS
 | **Nickel (Ni)** | **Catchment Area** | **6.31** | Latitude ($Y$) | 6.09 | pH | 5.91 | Large drainage accumulation; alkaline precipitation |
 | **Arsenic (As)** | **Longitude ($X$)** | **1.88** | pH | 1.76 | Catchment Area | 1.60 | Geogenic deltaic gradient; reductive dissolution of Fe-oxyhydroxides at high pH |
 
-*(See high-resolution multi-panel visualization: [shap_feature_importance_panel.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vi_shap/shap_feature_importance_panel.png))*
+*(See high-resolution multi-panel visualization: [shap_feature_importance_panel.png](../../data/phase_vi_shap/shap_feature_importance_panel.png))*
 
 ### Mechanistic Findings:
 - **Local Sub-catchment Drainage Area (`CATCH_SKM`):** Emerged as the #1 physical predictor for Pb, Cu, and Ni. Larger sub-catchments with low hydrodynamic energy facilitate fine silt and clay settling, retaining particulate-bound heavy metals in benthic mud.
@@ -236,8 +236,8 @@ To explain the physical and geochemical mechanics driving model decisions, TreeS
 
 Trained champion models were deployed across all **55,668 HydroRIVERS reach segments**, computing reach-specific continuous concentrations, single-metal Geoaccumulation Indices ($I_{geo}$), multi-metal Pollution Load Index ($PLI$), and Hakanson's Potential Ecological Risk Index ($RI$).
 
-Full dataset exported: [national_river_reach_predictions_risk.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vii_predictions_risk/national_river_reach_predictions_risk.csv)  
-Cartography figure: [national_ecological_risk_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vii_predictions_risk/national_ecological_risk_map.png)
+Full dataset exported: [national_river_reach_predictions_risk.csv](../../data/phase_vii_predictions_risk/national_river_reach_predictions_risk.csv)  
+Cartography figure: [national_ecological_risk_map.png](../../data/phase_vii_predictions_risk/national_ecological_risk_map.png)
 
 **Table 4:** National distribution of Potential Ecological Risk Index ($RI$) across 55,668 river reach segments.
 | Ecological Risk Tier | $RI$ Criteria | Segment Count | Network Share (%) | Mean $PLI$ | Primary Impacted River Systems |
@@ -272,13 +272,13 @@ To prevent false precision and report model confidence across all 55,668 unsampl
 | **Chromium (Cr)** | 67.29 | 29.11 mg/kg | 21.09 mg/kg | 0.438 | **61.58%** |
 | **Cadmium (Cd)** | 1.18 | 0.46 mg/kg | 0.28 mg/kg | 0.385 | **76.51%** |
 
-Full reach uncertainty dataset: [reach_prediction_uncertainty_summary.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vii_predictions_risk/reach_prediction_uncertainty_summary.csv) and [national_river_reach_predictions_with_uncertainty.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/phase_vii_predictions_risk/national_river_reach_predictions_with_uncertainty.csv)
+Full reach uncertainty dataset: [reach_prediction_uncertainty_summary.csv](../../data/phase_vii_predictions_risk/reach_prediction_uncertainty_summary.csv) and [national_river_reach_predictions_with_uncertainty.csv](../../data/phase_vii_predictions_risk/national_river_reach_predictions_with_uncertainty.csv)
 
 ---
 
 ## 8. Surface Water Quality Synthesis & Regulatory Benchmark Discordance (Paper 2)
 
-An audited literature compilation of 268 surface water records across 17 peer-reviewed studies (2010–2024) was rigorously evaluated. Exactly 162 records from 12 studies measured toxic heavy metals, while 106 records from 5 studies measured bulk physicochemical parameters (documented in [supplement_s0_study_reconciliation.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/supplement_s0_study_reconciliation.csv)). A comprehensive pre- vs. post-audit diff revealed 19 historical transcription and unit-scaling errors (1 transcription typo in P04, 18 unit-scaling errors in P27), fully documented in the audit log ([audit_log.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/audit_log.csv)).
+An audited literature compilation of 268 surface water records across 17 peer-reviewed studies (2010–2024) was rigorously evaluated. Exactly 162 records from 12 studies measured toxic heavy metals, while 106 records from 5 studies measured bulk physicochemical parameters (documented in [supplement_s0_study_reconciliation.csv](../../data/paper_2_water_results/supplement_s0_study_reconciliation.csv)). A comprehensive pre- vs. post-audit diff revealed 19 historical transcription and unit-scaling errors (1 transcription typo in P04, 18 unit-scaling errors in P27), fully documented in the audit log ([audit_log.csv](../../data/paper_2_water_results/audit_log.csv)).
 
 Water metal concentrations were screened against World Health Organization drinking-water quality guidelines (WHO, 4th ed., incorporating 2022 addenda), historical Bangladesh Environmental Conservation Rules (ECR 1997 Schedule 3), contemporary statutory standards (ECR 2023 Schedule 2; S.R.O. 53-Law/2023), and FAO irrigation criteria (Ayers & Westcot, 1985). Both unadjusted Wilson score confidence intervals and study-level cluster bootstrap 95% confidence intervals ($B=5,000$ resamples) were calculated to reflect clustering within primary studies.
 
@@ -299,7 +299,7 @@ $^*$*WHO guideline for Zinc (3.0 mg/L) is an aesthetic/acceptability threshold r
 - **Confirmed Dissolved Sensitivity (0.45 $\mu$m):** Restricting evaluation strictly to confirmed dissolved records ($k=10$ studies, $N=131$--$139$) retained high exceedances: **84.0%** for Pb, **55.4%** for Cr, **52.4%** for As, **47.2%** for Ni, and **37.6%** for Cd, refuting that benchmark exceedances stem from suspended sediment digestion artifacts.
 - **Non-Urban Sensitivity:** Restricting analysis to non-urban reaches (excluding Greater Dhaka: Buriganga, Turag, Shitalakhya) reduces national ECR 1997 exceedance for Lead from 34.9% to **18.3%** and for Arsenic from 18.0% to **8.9%**, demonstrating pronounced industrial concentration in the capital's waterways.
 
-*(See exceedance figure: [guidelines_exceedance_rates.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/guidelines_exceedance_rates.png))*
+*(See exceedance figure: [guidelines_exceedance_rates.png](../../data/paper_2_water_results/guidelines_exceedance_rates.png))*
 
 ### 8.1 Multi-Metal Water Pollution Indices (Standardized Fixed-Panel HPI & Mathematical Critique)
 To prevent mathematical inflation and spurious cross-site variance caused by variable metal panels, HPI was standardized on a fixed **Core-4 panel (As, Cd, Cr, Pb; $N=112$)** following Prasad & Bose (2001).
@@ -318,7 +318,7 @@ To prevent mathematical inflation and spurious cross-site variance caused by var
 | **Rupsa** | 7 | 2 | 48.36 | 52.51 | 9.65 | 0.0% | 1.97 | 0.49 | **Acceptable Baseline** |
 | **All Core-4 Records** | 112 | 7 | **395.21** | **156.99** | **280.55** | **58.9%** | **6.70** | **1.68** |
 
-Full river-wise water indices dataset: [water_indices_summary_by_river.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/water_indices_summary_by_river.csv) and sensitivity table: [hpi_panels_sensitivity.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/hpi_panels_sensitivity.csv)
+Full river-wise water indices dataset: [water_indices_summary_by_river.csv](../../data/paper_2_water_results/water_indices_summary_by_river.csv) and sensitivity table: [hpi_panels_sensitivity.csv](../../data/paper_2_water_results/hpi_panels_sensitivity.csv)
 
 ### 8.2 Seasonal Contrasts, Tripartite Arsenic Dynamics, and HKSJ Meta-Analysis
 Seasonal evaluation accounted for 73 dry-season assays (winter), 28 wet-season assays (monsoon), and 61 excluded records (41 pre-monsoon summer, 20 unclassified/annual).
@@ -338,7 +338,7 @@ Seasonal evaluation accounted for 73 dry-season assays (winter), 28 wet-season a
 | **Copper (Cu)** | 0.0866 | 0.0571 | 1.52× | $0.2009$ | $0.6027$ | 4 | 0.54× | [0.04–6.53] |
 | **Lead (Pb)** | 0.0253 | 0.0287 | 0.88× | 859.0 | $0.8538$ | $1.0000$ | No ($p = 0.854$) |
 
-*(See seasonal boxplot: [seasonal_dilution_boxplots.png](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/seasonal_dilution_boxplots.png))*
+*(See seasonal boxplot: [seasonal_dilution_boxplots.png](../../data/paper_2_water_results/seasonal_dilution_boxplots.png))*
 
 ---
 
@@ -371,7 +371,7 @@ To guide future surveillance deployments without redundant clustering along a si
 | **14** | `GAP_STN_14` | **25.146** | **89.694** | 8 | 514,278 | 20,833.0 | 46.2 | Brahmaputra Mainstem (Fulchhari–Dewanganj Reach, Gaibandha/Jamalpur) |
 | **15** | `GAP_STN_15` | **25.421** | **89.698** | 8 | 500,939 | 21,061.2 | 71.5 | Upper Brahmaputra Entry Reach (Chilmari, Kurigram) |
 
-*(Full priority list: [priority_future_monitoring_stations.csv](file:///Users/rohansmac/Documents/projects/heavy-metal/data/paper_2_water_results/priority_future_monitoring_stations.csv); Spatial coverage map: [fig3_spatial_coverage_map.png](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/paper_2_chemosphere/fig3_spatial_coverage_map.png))*
+*(Full priority list: [priority_future_monitoring_stations.csv](../../data/paper_2_water_results/priority_future_monitoring_stations.csv); Spatial coverage map: [fig3_spatial_coverage_map.png](../../manuscripts/paper_2_chemosphere/fig3_spatial_coverage_map.png))*
 
 ### Operational Policy Recommendations:
 1. **Prioritize Chandpur Station (`GAP_STN_01`):** The lower Meghna confluence at Chandpur integrates over 1.57 million $km^2$ of combined transboundary drainage from India, Nepal, Bhutan, and Bangladesh, yet represents the largest national surveillance blind spot (42.6 km straight-line from any historical station). An automated continuous water monitoring station must be deployed here.
@@ -384,7 +384,7 @@ To guide future surveillance deployments without redundant clustering along a si
 Complete academic manuscripts, cover letters, tables, models, and 300 DPI publication figures are synchronized in GitHub:
 
 ```
-/Users/rohansmac/Documents/projects/heavy-metal/
+heavy-metal/
 ├── data/
 │   ├── heavy_metal.db                                  # Relational master SQLite database
 │   ├── hydrorivers_bangladesh.gpkg                     # HydroSHEDS 55,668 reach network + risk layer

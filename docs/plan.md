@@ -3,7 +3,7 @@
 > [!NOTE] Document Architecture & Project Synchronization
 > This document represents the foundational research evaluation, methodological critique, and multi-phase roadmap developed at project inception (evaluating the preliminary raw dataset `Final Data Table.xlsx`).
 > - **Execution Status:** 100% of the phases proposed below have been fully executed, validated, audited, and compiled into 4 manuscript packages.
-> - **Synchronized Deliverables:** For the active submission packages and audited ground truth results, see [manuscripts/submission_and_venue_guide.md](file:///Users/rohansmac/Documents/projects/heavy-metal/manuscripts/submission_and_venue_guide.md) and the completed execution summary in [Section 24](#execution-summary-completed-phases--publication-deliverables).
+> - **Synchronized Deliverables:** For the active submission packages and audited ground truth results, see [manuscripts/submission_and_venue_guide.md](../manuscripts/shared/submission_and_venue_guide.md) and the completed execution summary in [Section 24](#execution-summary-completed-phases--publication-deliverables).
 
 **Proposed research title:**
 
