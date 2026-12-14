@@ -26,13 +26,16 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
     def test_expected_table_cardinalities(self):
         self.assertEqual(len(self.studies), 28)
-        self.assertEqual(len(self.stations), 222)
-        self.assertEqual(len(self.matched), 89)
-        self.assertEqual(len(self.water), 268)
-        self.assertEqual(len(self.sediment), 289)
-        self.assertEqual(len(self.master), 557)
+        self.assertEqual(len(self.stations), 211)
+        self.assertEqual(len(self.matched), 88)
+        self.assertEqual(len(self.water), 253)
+        self.assertEqual(len(self.sediment), 250)
+        self.assertEqual(len(self.master), 503)
         self.assertEqual(len(self.evidence), 28)
         self.assertEqual(len(self.prisma), 16)
+        quarantined = pd.read_csv(PROCESSED / "campaign_duplicates_excluded.csv")
+        self.assertEqual(len(quarantined), 12)
+        self.assertEqual(set(quarantined["Paper_No"].unique()), {"P21", "P25"})
 
     def test_parquet_exports_exist(self):
         expected = [
@@ -44,6 +47,7 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
             "master_harmonized.parquet",
             "study_extraction_evidence.parquet",
             "prisma_screening_records.parquet",
+            "campaign_duplicates_excluded.parquet",
         ]
         for fname in expected:
             self.assertTrue((PROCESSED / fname).is_file(), f"Missing {fname}")
@@ -59,7 +63,7 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
     def test_georeferenced_station_bounds_and_snapping(self):
         georef = self.stations.dropna(subset=["Lat_WGS84", "Lon_WGS84"])
-        self.assertEqual(len(georef), 89)
+        self.assertEqual(len(georef), 88)
         self.assertEqual(
             len(georef[["Lat_WGS84", "Lon_WGS84"]].drop_duplicates()), 62
         )
@@ -99,6 +103,48 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
             ).all()
         )
 
+    def test_primary_pdf_errata_and_dedup_invariants(self):
+        # P10 Cd cannot equal P10 Cr and must lie in the corrected ~0.77-1.17 mg/kg range
+        p10 = self.sediment[self.sediment["Study_ID"] == "P10"]
+        self.assertEqual(len(p10), 15)
+        self.assertTrue((p10["Cd_mg_kg_dw"] <= 1.5).all())
+        self.assertFalse((p10["Cd_mg_kg_dw"] == p10["Cr_mg_kg_dw"]).all())
+
+        # P17 Cu and Zn are DTPA-extractable only, isolated from total acid digests
+        p17 = self.sediment[self.sediment["Study_ID"] == "P17"]
+        self.assertEqual(len(p17), 15)
+        self.assertTrue(p17["Cu_DTPA_mg_kg_dw"].notna().all())
+        self.assertTrue(p17["Zn_DTPA_mg_kg_dw"].notna().all())
+        self.assertTrue(p17["Cu_mg_kg_dw"].isna().all())
+        self.assertTrue(p17["Zn_mg_kg_dw"].isna().all())
+
+        # P06 August (Rainy) and December (Winter) Pb must be positive; Summer <LOD censored
+        p06 = self.water[self.water["Study_ID"] == "P06"]
+        self.assertEqual(len(p06), 6)
+        p06_aug_dec = p06[p06["Season"].isin(["Rainy", "Winter"])]
+        self.assertEqual(len(p06_aug_dec), 4)
+        self.assertTrue((p06_aug_dec["Pb_mg_L"] > 0).all())
+        p06_apr = p06[p06["Season"] == "Summer"]
+        self.assertTrue((p06_apr["Pb_Censored"] == 1).all())
+
+        # Explicit censoring flags must be active in both matrices
+        self.assertGreater(int(self.water["Censored_Flag"].sum()), 0)
+        self.assertGreater(int(self.sediment["Censored_Flag"].sum()), 0)
+
+        # Quarantined duplicate campaigns must be excluded from active matrices
+        self.assertEqual(set(self.water["Study_ID"].unique()) & {"P21", "P25"}, set())
+        self.assertEqual(set(self.sediment["Study_ID"].unique()) & {"P21", "P25"}, set())
+        q_flag = self.studies.set_index("Study_ID")["Primary_Campaign_Included"]
+        self.assertFalse(bool(q_flag.loc["P21"]))
+        self.assertFalse(bool(q_flag.loc["P25"]))
+
+        # Zero composite-key clones inside active matrices or master table
+        mat_keys = ["Station_UID", "Season", "Sampling_Year"]
+        self.assertEqual(int(self.water.duplicated(subset=mat_keys).sum()), 0)
+        self.assertEqual(int(self.sediment.duplicated(subset=mat_keys).sum()), 0)
+        master_keys = ["Station_UID", "Sample_Type", "Season", "Sampling_Year"]
+        self.assertEqual(int(self.master.duplicated(subset=master_keys).sum()), 0)
+
     def test_sqlite_database_tables_and_views(self):
         con = sqlite3.connect(PROCESSED / "heavy_metal.db")
         try:
@@ -109,15 +155,16 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
             )
             expected_counts = {
                 "studies": 28,
-                "stations": 222,
-                "station_hydrorivers": 89,
-                "water_records": 268,
-                "sediment_records": 289,
-                "master_harmonized": 557,
+                "stations": 211,
+                "station_hydrorivers": 88,
+                "water_records": 253,
+                "sediment_records": 250,
+                "master_harmonized": 503,
                 "study_extraction_evidence": 28,
                 "prisma_screening_records": 16,
-                "v_water_topological": 268,
-                "v_sediment_topological": 289,
+                "campaign_duplicates_excluded": 12,
+                "v_water_topological": 253,
+                "v_sediment_topological": 250,
             }
             for name, expected in expected_counts.items():
                 self.assertIn(name, objs)
@@ -188,7 +235,8 @@ class TestManuscriptConsistency(unittest.TestCase):
             self.assertNotIn("Zero numerical discrepancies", tex_text)
             self.assertNotIn("Science of The Total Environment", tex_text)
             self.assertNotIn("Chemosphere", tex_text)
-            self.assertNotIn("Hasi2025", tex_text)
+            self.assertNotIn("hasi2025", tex_text.lower())
+            self.assertNotIn("hasi2025", bib_text.lower())
             self.assertNotIn("Water_Augmented", tex_text)
             if folder != "geospatial_data_descriptor":
                 self.assertNotIn("EPSG:3857", tex_text)
@@ -204,6 +252,7 @@ class TestManuscriptConsistency(unittest.TestCase):
 
         p3_tex = (MANUSCRIPTS / "systematic_evidence_map" / "main.tex").read_text(encoding="utf-8")
         self.assertNotIn("N=426", p3_tex)
+        self.assertNotIn("OR = 33.95", p3_tex)
         self.assertNotIn("48.4\\%", p3_tex)
         self.assertNotIn("fig3_spatial.png", p3_tex)
         self.assertIn("fig3_evidence_map.png", p3_tex)
@@ -212,7 +261,17 @@ class TestManuscriptConsistency(unittest.TestCase):
         p4_tex = (MANUSCRIPTS / "geospatial_data_descriptor" / "main.tex").read_text(encoding="utf-8")
         self.assertIn("water_records w", p4_tex)
         self.assertIn("station_hydrorivers m", p4_tex)
-        self.assertIn("N=97", p4_tex)
+        self.assertIn("N=82", p4_tex)
+        # Enforce Data in Brief banned-prose-word policy outside code/SQL/citation/LaTeX-macro tokens
+        p4_prose = re.sub(r"\\texttt\{[^}]*\}", " ", p4_tex)
+        p4_prose = re.sub(r"\\url\{[^}]*\}", " ", p4_prose)
+        p4_prose = re.sub(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{[^}]*\}", " ", p4_prose)
+        p4_prose = re.sub(r"\b[A-Za-z]+(?:\\_[A-Za-z0-9]+)+\b", " ", p4_prose)
+        p4_prose = re.sub(r"JOIN\s+studies\b", " ", p4_prose)
+        self.assertIsNone(
+            re.search(r"\b(stud(?:y|ies)|results?|conclusions?|research)\b", p4_prose, flags=re.IGNORECASE),
+            "Banned Data in Brief prose word detected in geospatial_data_descriptor/main.tex",
+        )
 
 
 if __name__ == "__main__":

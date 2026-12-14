@@ -30,6 +30,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.path import Path
 import matplotlib.patches as patches
+from shapely.geometry import Point, shape
+from shapely.prepared import prep
 
 # Deterministic seed
 np.random.seed(42)
@@ -217,19 +219,37 @@ print(coord_tiers[['Tier', 'Count', 'Percentage']])
 # -----------------------------------------------------------------------------
 print("\n--- Computing Spectrometry Stratification & Detection Limits ---")
 
-HIGH_SENS_KEYS = ['ICP-MS', 'GF-AAS', 'HG-AAS', 'ZEEnit', 'Agilent', 'Spectro']
-high_sens_studies = df_studies[df_studies['Detection_Method'].str.contains('|'.join(HIGH_SENS_KEYS), na=False)]['Study_ID'].tolist()
-flame_aas_studies = [s for s in df_studies['Study_ID'].tolist() if s not in high_sens_studies]
+def classify_element_spec(study_id, inst_class, element):
+    if study_id == 'P11':
+        if element in {'Cr', 'Cd'}:
+            return 'HighSens'
+        if element in {'Cu', 'Zn'}:
+            return 'FlameAAS'
+        return 'Unspecified'
+    s = str(inst_class)
+    if any(k in s for k in ('ICP-MS', 'GF-AAS', 'HG-AAS')):
+        return 'HighSens'
+    if 'Flame-AAS' in s or 'FAAS' in s or 'AAS' in s:
+        return 'FlameAAS'
+    return 'Other'
 
-w_high = df_water[df_water['Study_ID'].isin(high_sens_studies)]
-w_flame = df_water[df_water['Study_ID'].isin(flame_aas_studies)]
+w_spec_merged = pd.merge(
+    df_water,
+    df_evidence[['Study_ID', 'Analytical_Instrument_Class']],
+    on='Study_ID',
+    how='left',
+)
 
 spec_summary = []
 for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
     col = f"{el}_mg_L"
-    if col in df_water.columns:
-        h_vals = w_high[col].dropna()
-        f_vals = w_flame[col].dropna()
+    if col in w_spec_merged.columns:
+        tiers = w_spec_merged.apply(
+            lambda r: classify_element_spec(r['Study_ID'], r['Analytical_Instrument_Class'], el),
+            axis=1,
+        )
+        h_vals = w_spec_merged.loc[tiers == 'HighSens', col].dropna()
+        f_vals = w_spec_merged.loc[tiers == 'FlameAAS', col].dropna()
         spec_summary.append({
             'Element': el,
             'High_Sens_N': len(h_vals),
@@ -408,7 +428,7 @@ ax1.legend(handles=legend_elements, loc='lower right', fontsize=9, frameon=True)
 # Panel B: Comparative Hydrographic Network Surveillance Deficit Across Monitoring Populations (Dynamic Calculation)
 with open('data/raw/bangladesh_boundary.geojson') as f:
     bd_geo = json.load(f)
-bd_polys = [Path(np.array(p[0])) for p in bd_geo['geometry']['coordinates']]
+bd_prep_ev = prep(shape(bd_geo['geometry']))
 
 conn_hr = sqlite3.connect('data/raw/hydrorivers_bangladesh.gpkg')
 hr_rows = conn_hr.execute('SELECT HYRIV_ID, ORD_STRA, DIS_AV_CMS, LENGTH_KM, geom FROM hydrorivers_bangladesh').fetchall()
@@ -424,7 +444,7 @@ for hid, ord_s, dis_av, length_km, blob in hr_rows:
     pts = struct.unpack(en + f'{npts * 2}d', wkb[9:9 + npts * 16])
     mlon = float(np.mean(pts[0::2]))
     mlat = float(np.mean(pts[1::2]))
-    if any(p.contains_point((mlon, mlat)) for p in bd_polys) and ord_s >= 4 and dis_av >= 50.0:
+    if bd_prep_ev.contains(Point(mlon, mlat)) and ord_s >= 4 and dis_av >= 50.0:
         maj_lats.append(mlat)
         maj_lons.append(mlon)
         maj_lens.append(float(length_km))

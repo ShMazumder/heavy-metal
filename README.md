@@ -1,6 +1,6 @@
 # Heavy Metal Contamination and Fluvial Risk in Bangladesh River Systems
 
-A multi-publication research repository consolidating, modeling, and synthesizing heavy metal contamination across river corridors of Bangladesh from 28 audited peer-reviewed investigations (2010–2025; 557 analytical assays across 222 physical stations and 55,668 HydroRIVERS reaches).
+A multi-publication research repository consolidating, modeling, and synthesizing heavy metal contamination across river corridors of Bangladesh from 28 audited peer-reviewed investigations (2010–2025; yielding 26 unique primary campaigns and 503 deduplicated primary analytical assays across 211 physical stations and 55,668 HydroRIVERS reaches after quarantining 2 duplicate campaigns and 42 within-study clones).
 
 See [Architecture & Naming Conventions](docs/architecture.md), the [Repository Audit & Publication Roadmap](docs/audits/brutal_repository_audit_and_roadmap.md), and the [Comparative Literature Report](literature/COMPREHENSIVE_PAPERS_REPORT.md).
 
@@ -12,10 +12,10 @@ Every study uses a single canonical `snake_case` slug shared across `src/studies
 
 | Study Slug | Target Venue | Focus | PDF | Build Command |
 |---|---|---|---:|---|
-| [`systematic_evidence_map`](manuscripts/systematic_evidence_map/main.pdf) *(Phase 1 Lead)* | *Environmental Research* | Critical systematic review & evidence map: 5 RQs, 8-domain CEE quality appraisal, analytical comparability, and surveillance deficits ($N=557$) | 24 pp | `cd manuscripts/systematic_evidence_map && ./build.sh` |
-| [`surface_water_synthesis`](manuscripts/surface_water_synthesis/main.pdf) *(Phase 2)* | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI $1/S_i^2$ weighting critique, and hydrographic surveillance gaps ($N=162$ metal assays, $N=268$ total) | 26 pp | `cd manuscripts/surface_water_synthesis && ./build.sh` |
-| [`geospatial_data_descriptor`](manuscripts/geospatial_data_descriptor/main.pdf) *(Phase 2)* | *Data in Brief* | Curated and UTM Zone 45N snapped relational geospatial database (222 physical sites; 89 georeferenced stations / 58 unique coords) | 8 pp | `cd manuscripts/geospatial_data_descriptor && ./build.sh` |
-| [`sediment_spatial_ml`](manuscripts/sediment_spatial_ml/main.pdf) *(Phase 3)* | *Journal of Hazardous Materials* | Industrial-proximity river-network ML (`EPSG:32645`), grouped/LORO/LOSO/forward-time CV, Meyer–Pebesma AOA masking, and 10k-iteration correlated MC bed-sediment risk | 15 pp | `cd manuscripts/sediment_spatial_ml && ./build.sh` |
+| [`systematic_evidence_map`](manuscripts/systematic_evidence_map/main.pdf) *(Phase 1 Lead)* | *Environmental Research* | Critical systematic review & evidence map: 5 RQs, 8-domain CEE quality appraisal, analytical comparability, and surveillance deficits (28 screened / 26 unique campaigns, $N=503$) | 24 pp | `cd manuscripts/systematic_evidence_map && ./build.sh` |
+| [`surface_water_synthesis`](manuscripts/surface_water_synthesis/main.pdf) *(Phase 2)* | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI $1/S_i^2$ weighting critique, censoring sensitivity, and hydrographic surveillance gaps ($N=147$ metal assays, $N=253$ total) | 26 pp | `cd manuscripts/surface_water_synthesis && ./build.sh` |
+| [`geospatial_data_descriptor`](manuscripts/geospatial_data_descriptor/main.pdf) *(Phase 2)* | *Data in Brief* | Curated and UTM Zone 45N snapped relational geospatial database (211 physical sites; 88 georeferenced stations / 62 unique coords; DTPA isolation & censoring) | 9 pp | `cd manuscripts/geospatial_data_descriptor && ./build.sh` |
+| [`sediment_spatial_ml`](manuscripts/sediment_spatial_ml/main.pdf) *(Phase 3)* | *Journal of Hazardous Materials* | Industrial-proximity river-network ML (`EPSG:32645`), grouped/LORO/LOSO/forward-time CV (`410` combos), canonical Meyer–Pebesma AOA (`26.55%`), and 10k-iteration correlated MC bed-sediment risk | 16 pp | `cd manuscripts/sediment_spatial_ml && ./build.sh` |
 
 Archived prototype/redundant drafts (`paper_1_stoten`, `paper_6_soil_crop_bioaccumulation`, `conference_1_igarss`, `conference_2_water`) are preserved under [`archive/manuscripts/`](archive/manuscripts/). See [submission_and_venue_guide.md](manuscripts/shared/submission_and_venue_guide.md) for APC models, submission sequence, and pre-flight author metadata checks.
 
@@ -47,8 +47,8 @@ heavy-metal/
 │   └── package_zenodo_deposit.sh             # Build zenodo_heavy_metal_database_v1.0.0.zip
 │
 ├── data/
-│   ├── raw/                                  # Final_Data_Table.xlsx, hydrorivers_bangladesh.gpkg, boundary GeoJSON
-│   ├── processed/                            # heavy_metal.db (8 tables, 2 views), CSVs & Apache Parquet exports
+│   ├── data/raw/                                  # Final_Data_Table.xlsx, station/study CSVs, errata JSON, HydroRIVERS, boundary GeoJSON
+│   ├── processed/                            # heavy_metal.db (9 tables, 2 views), CSVs & Apache Parquet exports
 │   └── results/                              # Reproducible per-study outputs
 │       ├── surface_water_synthesis/
 │       ├── systematic_evidence_map/

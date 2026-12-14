@@ -65,6 +65,35 @@ class TestPredictionModelHelpers(unittest.TestCase):
         self.assertLess(np.mean(di_in), thresh)
         self.assertGreater(np.mean(di_far), thresh)
 
+    def test_aoa_fold_exclusion_and_linear_weighting(self):
+        # Verify canonical Meyer & Pebesma (2021): fold exclusion prevents clone zero-DI collapse
+        X_tr = np.array([
+            [0.0, 0.0],
+            [0.0, 0.0],  # duplicate coordinate inside fold 0
+            [2.0, 0.0],
+            [2.0, 0.0],  # duplicate coordinate inside fold 1
+            [4.0, 2.0],
+            [4.0, 2.0],  # duplicate coordinate inside fold 2
+        ])
+        folds = np.array([0, 0, 1, 1, 2, 2])
+        w = np.array([1.0, 0.0])  # only feature 0 active -> normalized weight [2.0, 0.0]
+
+        _, thr_with_folds = compute_aoa_dissimilarity(X_tr, np.array([[0.0, 99.0]]), feature_weights=w, cv_folds=folds)
+        di_shifted_f1, _ = compute_aoa_dissimilarity(X_tr, np.array([[0.0, 50.0]]), feature_weights=w, cv_folds=folds)
+        di_shifted_f0, _ = compute_aoa_dissimilarity(X_tr, np.array([[2.0, 0.0]]), feature_weights=w, cv_folds=folds)
+        # Zero importance on feature 1 means shifting feature 1 does not alter DI
+        self.assertAlmostEqual(float(di_shifted_f1[0]), 0.0, places=9)
+        # With fold exclusion, training threshold must be strictly > 0 despite identical duplicates per fold
+        self.assertGreater(thr_with_folds, 0.0)
+        self.assertAlmostEqual(float(di_shifted_f0[0]), 0.0, places=9)
+
+        # Verify linear (sqrt(sum(w_j^2 * ...))? No: compute_aoa_dissimilarity scales Xt * w)
+        X_pair = np.array([[0.0, 0.0], [1.0, 1.0], [0.0, 1.0], [1.0, 0.0]])
+        di_quad, _ = compute_aoa_dissimilarity(X_pair, np.array([[3.0, 0.0]]), feature_weights=np.array([0.8, 0.2]))
+        # Normalized weights w = [1.6, 0.4]; emphasizing active axis increases weighted DI
+        di_unif, _ = compute_aoa_dissimilarity(X_pair, np.array([[3.0, 0.0]]), feature_weights=np.array([0.5, 0.5]))
+        self.assertGreater(float(di_quad[0]), float(di_unif[0]))
+
     def test_consolidated_paper5_outputs_and_no_corrupted_hasi_artifacts(self):
         import pathlib
 
@@ -86,21 +115,23 @@ class TestPredictionModelHelpers(unittest.TestCase):
         cv = pd.read_csv(out_dir / "cv_benchmark_all_models.csv")
         self.assertEqual(set(cv["Matrix"].unique()), {"Sediment", "Water"})
         self.assertIn("CatBoost_Optuna", set(cv["Model"].unique()))
-        self.assertEqual(len(cv), 492)
+        self.assertEqual(len(cv), 410)
 
         aoa = pd.read_csv(out_dir / "aoa_coverage_summary.csv")
         self.assertEqual(set(aoa["Matrix"]), {"Sediment", "Water"})
         sed_row = aoa[aoa["Matrix"] == "Sediment"].iloc[0]
         wat_row = aoa[aoa["Matrix"] == "Water"].iloc[0]
-        self.assertAlmostEqual(float(sed_row["Within_AOA_Pct"]), 31.15, places=1)
-        self.assertAlmostEqual(float(wat_row["Within_AOA_Pct"]), 0.23, places=1)
+        self.assertAlmostEqual(float(sed_row["Within_AOA_Pct"]), 26.55, places=1)
+        self.assertAlmostEqual(float(wat_row["Within_AOA_Pct"]), 46.35, places=1)
 
         mc_sum = pd.read_csv(out_dir / "sediment_mc_aoa_summary.csv")
         self.assertEqual(set(mc_sum["Subset"]), {"Within_AOA_Sediment", "Unmasked_All_Reaches_Reference"})
         in_aoa = mc_sum[mc_sum["Subset"] == "Within_AOA_Sediment"].iloc[0]
         unmasked = mc_sum[mc_sum["Subset"] == "Unmasked_All_Reaches_Reference"].iloc[0]
-        self.assertEqual(int(in_aoa["N_Reaches"]), 17343)
+        self.assertEqual(int(in_aoa["N_Reaches"]), 14781)
         self.assertEqual(int(unmasked["N_Reaches"]), 55668)
+        self.assertGreaterEqual(int(in_aoa["Positive_LORO_Metals"]), 1)
+        self.assertGreater(float(in_aoa["Max_LORO_R2"]), 0.0)
         self.assertLess(float(in_aoa["RI_Mean_of_Reach_Medians"]), float(unmasked["RI_Mean_of_Reach_Medians"]))
         self.assertGreaterEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 0.0)
         self.assertLessEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 1.0)

@@ -45,7 +45,7 @@ SEASON_MAP = {
     "Late Autumn": "Post_Monsoon",
 }
 
-HIGH_SENS_KEYWORDS = ("ICP-MS", "GF-AAS", "HG-AAS", "GFAAS", "ZEEnit", "Agilent", "Spectro")
+HIGH_SENS_CLASSES = ("ICP-MS", "GF-AAS", "HG-AAS")
 
 TIER1_TOPO_FEATURES = [
     "utm_x_km",
@@ -121,13 +121,17 @@ def enrich_spatial_and_hydro_features(df: pd.DataFrame, lat_col: str, lon_col: s
 
 def add_season_and_audit_columns(df: pd.DataFrame, studies_df: pd.DataFrame) -> pd.DataFrame:
     """Add clean season one-hot indicators and non-predictor audit flags."""
-    out = df.merge(studies_df[["Study_ID", "Detection_Method", "Author_Year"]], on="Study_ID", how="left")
+    out = df.merge(
+        studies_df[["Study_ID", "Detection_Method", "Author_Year", "Analytical_Instrument_Class"]],
+        on="Study_ID",
+        how="left",
+    )
     out["Season_Clean"] = out["Season"].map(SEASON_MAP).fillna("Unclassified")
     out["season_winter_dry"] = (out["Season_Clean"] == "Winter_Dry").astype(float)
     out["season_premonsoon_summer"] = (out["Season_Clean"] == "Pre_Monsoon_Summer").astype(float)
     out["season_monsoon_wet"] = (out["Season_Clean"] == "Monsoon_Wet").astype(float)
     out["Is_High_Sensitivity"] = (
-        out["Detection_Method"].fillna("").apply(lambda s: int(any(k in str(s) for k in HIGH_SENS_KEYWORDS)))
+        out["Analytical_Instrument_Class"].fillna("").apply(lambda s: int(any(k in str(s) for k in HIGH_SENS_CLASSES)))
     )
     out["Is_Tier1_GPS"] = (out["Coord_Precision"] == "EXACT_POINT_DD").astype(int)
     out["Coord_Group"] = (
@@ -159,7 +163,11 @@ def build_all_tables() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     ]
 
     con_db = sqlite3.connect(DB_PATH)
-    studies_df = pd.read_sql_query("SELECT Study_ID, Detection_Method, Author_Year FROM studies", con_db)
+    studies_df = pd.read_sql_query(
+        "SELECT s.Study_ID, s.Detection_Method, s.Author_Year, e.Analytical_Instrument_Class "
+        "FROM studies s LEFT JOIN study_extraction_evidence e ON s.Study_ID = e.Study_ID",
+        con_db,
+    )
     sed_raw = pd.read_sql_query("SELECT * FROM v_sediment_topological", con_db)
     wat_raw = pd.read_sql_query("SELECT * FROM v_water_topological", con_db)
     con_db.close()

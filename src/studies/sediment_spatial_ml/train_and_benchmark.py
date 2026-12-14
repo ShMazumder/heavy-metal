@@ -397,8 +397,13 @@ def evaluate_matrix(
         reach_out[f"pred_{el}_log10"] = np.round(pred_reach_log, 4)
         reach_out[f"pred_{el}_native"] = np.round(pred_reach_native, 4)
 
-        # Area of Applicability weighted by TreeSHAP feature importance
-        di_vals, di_thresh = compute_aoa_dissimilarity(X_all, X_reaches, feature_weights=mean_abs_shap)
+        # Canonical Meyer-Pebesma (2021) Area of Applicability with CV-fold exclusion
+        coord_fold_ids = np.zeros(len(sub), dtype=int)
+        for fold_idx, (_, va_idx) in enumerate(coord_splits):
+            coord_fold_ids[va_idx] = fold_idx
+        di_vals, di_thresh = compute_aoa_dissimilarity(
+            X_all, X_reaches, feature_weights=mean_abs_shap, cv_folds=coord_fold_ids
+        )
         reach_out[f"DI_{el}"] = np.round(di_vals, 3)
         reach_out[f"In_AOA_{el}"] = (di_vals <= di_thresh).astype(int)
 
@@ -424,53 +429,88 @@ def evaluate_matrix(
             # skip probabilistic water risk forecasting where OOF R2 <= 0
             reach_out["Water_MC_Risk_Suppressed"] = 1
         elif matrix_label == "Sediment":
-            # Correlated 10,000-iteration Hakanson RI Monte Carlo simulation across reaches,
-            # evaluated rigorously inside Meyer-Pebesma AOA guardrails
-            rng = np.random.default_rng(SEED)
-            n_iter = 10000
-            cov_psd = project_nearest_psd(cov_mat, min_eig=1e-6)
-            draws = rng.multivariate_normal(np.zeros(len(primary_metals)), cov_psd, size=n_iter).astype(np.float32)
-            tr_vec = np.array([HAKANSON_TR[m] for m in primary_metals], dtype=np.float32)
-            ucc_vec = np.array([SEDIMENT_UCC_BASELINES[m] for m in primary_metals], dtype=np.float32)
-            mean_mat = np.column_stack([pred_log_means[m] for m in primary_metals]).astype(np.float32)
+            # Guard 10k-MC Hakanson RI extrapolation by checking LORO transferability across RI metals
+            bench_sed_df = pd.DataFrame(bench_rows)
+            loro_sub = bench_sed_df[
+                (bench_sed_df["CV_Regime"] == "LORO") & (bench_sed_df["Metal"].isin(primary_metals))
+            ]
+            loro_best_r2 = float(loro_sub["R2_log"].max()) if not loro_sub.empty else -999.0
+            n_loro_pos_metals = int(
+                (loro_sub.groupby("Metal")["R2_log"].max() > 0.0).sum()
+            ) if not loro_sub.empty else 0
 
-            ri_med = np.zeros(len(reach_out))
-            ri_p95 = np.zeros(len(reach_out))
-            prob_very_high = np.zeros(len(reach_out))
-            chunk = 512
-            for s in range(0, len(reach_out), chunk):
-                e = min(s + chunk, len(reach_out))
-                c_sim = np.power(np.float32(10.0), np.clip(mean_mat[s:e, None, :] + draws[None, :, :], -4.0, 5.0))
-                ri_sim = np.sum((c_sim / ucc_vec[None, None, :]) * tr_vec[None, None, :], axis=2)
-                ri_med[s:e] = np.median(ri_sim, axis=1)
-                ri_p95[s:e] = np.percentile(ri_sim, 95, axis=1)
-                prob_very_high[s:e] = np.mean(ri_sim >= 600.0, axis=1)
+            in_aoa = reach_out[reach_out["In_AOA_All"] == 1] if "In_AOA_All" in reach_out.columns else reach_out.iloc[0:0]
+            if n_loro_pos_metals == 0:
+                print(
+                    f"  [GUARD] Suppressing national 10k-MC Hakanson RI extrapolation: "
+                    f"0/{len(primary_metals)} metals achieved positive LORO R2 (max LORO R2={loro_best_r2:.3f})."
+                )
+                reach_out["Sediment_MC_Risk_Suppressed"] = 1
+                mc_summary = pd.DataFrame([{
+                    "Subset": "Suppressed_NonGeneralizable_LORO",
+                    "N_Reaches": int(len(in_aoa)),
+                    "Share_Pct": round(float(len(in_aoa) / len(reach_out) * 100.0), 2),
+                    "MC_Iterations": 0,
+                    "Max_LORO_R2": round(loro_best_r2, 4),
+                    "Positive_LORO_Metals": n_loro_pos_metals,
+                    "RI_Mean_of_Reach_Medians": np.nan,
+                    "RI_Median_of_Reach_Medians": np.nan,
+                    "RI_P95_Mean": np.nan,
+                    "Mean_Prob_RI_ge_600": np.nan,
+                }])
+                mc_summary.to_csv(os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv"), index=False)
+            else:
+                # Correlated 10,000-iteration Hakanson RI Monte Carlo simulation strictly within validated AOA
+                reach_out["Sediment_MC_Risk_Suppressed"] = 0
+                rng = np.random.default_rng(SEED)
+                n_iter = 10000
+                cov_psd = project_nearest_psd(cov_mat, min_eig=1e-6)
+                draws = rng.multivariate_normal(np.zeros(len(primary_metals)), cov_psd, size=n_iter).astype(np.float32)
+                tr_vec = np.array([HAKANSON_TR[m] for m in primary_metals], dtype=np.float32)
+                ucc_vec = np.array([SEDIMENT_UCC_BASELINES[m] for m in primary_metals], dtype=np.float32)
+                mean_mat = np.column_stack([pred_log_means[m] for m in primary_metals]).astype(np.float32)
 
-            reach_out["Hakanson_RI_MC_Median"] = np.round(ri_med, 2)
-            reach_out["Hakanson_RI_MC_P95"] = np.round(ri_p95, 2)
-            reach_out["Prob_Very_High_Risk_RI600"] = np.round(prob_very_high, 4)
+                ri_med = np.zeros(len(reach_out))
+                ri_p95 = np.zeros(len(reach_out))
+                prob_very_high = np.zeros(len(reach_out))
+                chunk = 512
+                for s in range(0, len(reach_out), chunk):
+                    e = min(s + chunk, len(reach_out))
+                    c_sim = np.power(np.float32(10.0), np.clip(mean_mat[s:e, None, :] + draws[None, :, :], -4.0, 5.0))
+                    ri_sim = np.sum((c_sim / ucc_vec[None, None, :]) * tr_vec[None, None, :], axis=2)
+                    ri_med[s:e] = np.median(ri_sim, axis=1)
+                    ri_p95[s:e] = np.percentile(ri_sim, 95, axis=1)
+                    prob_very_high[s:e] = np.mean(ri_sim >= 600.0, axis=1)
 
-            in_aoa = reach_out[reach_out["In_AOA_All"] == 1]
-            mc_summary = pd.DataFrame([{
-                "Subset": "Within_AOA_Sediment",
-                "N_Reaches": int(len(in_aoa)),
-                "Share_Pct": round(float(len(in_aoa) / len(reach_out) * 100.0), 2),
-                "MC_Iterations": n_iter,
-                "RI_Mean_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].mean()), 2),
-                "RI_Median_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].median()), 2),
-                "RI_P95_Mean": round(float(in_aoa["Hakanson_RI_MC_P95"].mean()), 2),
-                "Mean_Prob_RI_ge_600": round(float(in_aoa["Prob_Very_High_Risk_RI600"].mean()), 4),
-            }, {
-                "Subset": "Unmasked_All_Reaches_Reference",
-                "N_Reaches": int(len(reach_out)),
-                "Share_Pct": 100.0,
-                "MC_Iterations": n_iter,
-                "RI_Mean_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].mean()), 2),
-                "RI_Median_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].median()), 2),
-                "RI_P95_Mean": round(float(reach_out["Hakanson_RI_MC_P95"].mean()), 2),
-                "Mean_Prob_RI_ge_600": round(float(reach_out["Prob_Very_High_Risk_RI600"].mean()), 4),
-            }])
-            mc_summary.to_csv(os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv"), index=False)
+                reach_out["Hakanson_RI_MC_Median"] = np.round(ri_med, 2)
+                reach_out["Hakanson_RI_MC_P95"] = np.round(ri_p95, 2)
+                reach_out["Prob_Very_High_Risk_RI600"] = np.round(prob_very_high, 4)
+
+                in_aoa = reach_out[reach_out["In_AOA_All"] == 1] if "In_AOA_All" in reach_out.columns else reach_out.iloc[0:0]
+                mc_summary = pd.DataFrame([{
+                    "Subset": "Within_AOA_Sediment",
+                    "N_Reaches": int(len(in_aoa)),
+                    "Share_Pct": round(float(len(in_aoa) / len(reach_out) * 100.0), 2),
+                    "MC_Iterations": n_iter,
+                    "Max_LORO_R2": round(loro_best_r2, 4),
+                    "Positive_LORO_Metals": n_loro_pos_metals,
+                    "RI_Mean_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].mean()), 2) if len(in_aoa) else np.nan,
+                    "RI_Median_of_Reach_Medians": round(float(in_aoa["Hakanson_RI_MC_Median"].median()), 2) if len(in_aoa) else np.nan,
+                    "RI_P95_Mean": round(float(in_aoa["Hakanson_RI_MC_P95"].mean()), 2) if len(in_aoa) else np.nan,
+                    "Mean_Prob_RI_ge_600": round(float(in_aoa["Prob_Very_High_Risk_RI600"].mean()), 4) if len(in_aoa) else np.nan,
+                }, {
+                    "Subset": "Unmasked_All_Reaches_Reference",
+                    "N_Reaches": int(len(reach_out)),
+                    "Share_Pct": 100.0,
+                    "MC_Iterations": n_iter,
+                    "Max_LORO_R2": round(loro_best_r2, 4),
+                    "Positive_LORO_Metals": n_loro_pos_metals,
+                    "RI_Mean_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].mean()), 2),
+                    "RI_Median_of_Reach_Medians": round(float(reach_out["Hakanson_RI_MC_Median"].median()), 2),
+                    "RI_P95_Mean": round(float(reach_out["Hakanson_RI_MC_P95"].mean()), 2),
+                    "Mean_Prob_RI_ge_600": round(float(reach_out["Prob_Very_High_Risk_RI600"].mean()), 4),
+                }])
+                mc_summary.to_csv(os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv"), index=False)
 
     return pd.DataFrame(bench_rows), pd.DataFrame(shap_rows), reach_out
 
@@ -530,15 +570,19 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
             fig.savefig(os.path.join(FIG_DIR_P5, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
             plt.close(fig)
 
-    # Fig 3: AOA Applicability Mask Map across 55,668 Bangladesh Reaches
+    # Fig 3: Canonical Meyer-Pebesma AOA Applicability Coverage Map across 55,668 Bangladesh Reaches
     if reach_sed is not None and "In_AOA_All" in reach_sed.columns:
         fig, ax = plt.subplots(figsize=(7.5, 8.5), dpi=300)
         out_aoa = reach_sed[reach_sed["In_AOA_All"] == 0]
         in_aoa = reach_sed[reach_sed["In_AOA_All"] == 1]
-        ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.2, label=f"Extrapolation / Outside AOA ({len(out_aoa):,} reaches)")
-        sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches)")
-        plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via 10k-MC")
-        ax.set_title("National Bed-Sediment Risk Screening with Meyer-Pebesma AOA Mask\n(Unmonitored Extrapolation Reaches Masked in Gray)", fontweight="bold")
+        ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.2, label=f"Outside AOA / Extrapolation ({len(out_aoa):,} reaches)")
+        if "Prob_Very_High_Risk_RI600" in reach_sed.columns and reach_sed.get("Sediment_MC_Risk_Suppressed", pd.Series([0])).iloc[0] == 0:
+            sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches)")
+            plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via 10k-MC")
+            ax.set_title("National Bed-Sediment Risk Screening with Canonical Meyer-Pebesma AOA\n(Unmonitored Extrapolation Reaches Masked in Gray)", fontweight="bold")
+        else:
+            ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c="#1565C0", s=2.5, label=f"Within Canonical AOA ({len(in_aoa):,} reaches)")
+            ax.set_title("National Area of Applicability (Canonical Meyer-Pebesma 2021)\n(Probabilistic National Extrapolation Suppressed: LORO R2 <= 0)", fontweight="bold")
         ax.set_xlabel("Longitude (°E)")
         ax.set_ylabel("Latitude (°N)")
         ax.set_aspect("equal")

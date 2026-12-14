@@ -1,0 +1,134 @@
+{
+  "_meta": {
+    "description": "Primary-PDF-verified errata, deduplication, extraction-phase, and censoring overrides applied deterministically during ETL from data/raw/Final_Data_Table.xlsx.",
+    "verified_against": "literature/primary/P01..P28 PDFs"
+  },
+  "sample_type_fills": {
+    "P17": "Sediment",
+    "P23": "Water"
+  },
+  "p10_cd_fix": {
+    "study_id": "P10",
+    "sample_type": "Sediment",
+    "source": "P10 (Nur-E-Alam et al., 2022, Table 2, p. 6; replaces Cr column duplicated into Cd in Final_Data_Table.xlsx)",
+    "cd_mg_kg_dw_by_station": {
+      "S1": 1.05,
+      "S2": 0.92,
+      "S3": 0.95,
+      "S4": 0.81,
+      "S5": 0.77,
+      "S6": 0.94,
+      "S7": 1.02,
+      "S8": 1.17,
+      "S9": 0.99,
+      "S10": 0.93,
+      "S11": 1.06,
+      "S12": 0.77,
+      "S13": 0.93,
+      "S14": 0.96,
+      "S15": 0.77
+    }
+  },
+  "p17_dtpa_reclassification": {
+    "study_id": "P17",
+    "sample_type": "Sediment",
+    "source": "P17 (Acharjee et al., 2022, Table 3, p. 9; Cu and Zn are DTPA-extractable bioavailable fractions, not acid-digested total sediment metals)",
+    "move_to_dtpa_columns": ["Cu", "Zn"]
+  },
+  "p06_table2_fix": {
+    "study_id": "P06",
+    "sample_type": "Water",
+    "source": "P06 (Baki et al., 2019, Table 2, p. 5; converted from ug/L to mg/L; restores Pb detections in Aug/Dec, fixes March Zn=16.51/16.55 ug/L, and marks <LOD/ND censoring explicitly)",
+    "rows": [
+      {
+        "River": "Buriganga", "Station_No": "S1", "Season": "Summer",
+        "values_mg_L": {"Zn": 0.01651},
+        "missing_metals": ["Cr"],
+        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "As": 0.003},
+        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "As": "<0.003"}
+      },
+      {
+        "River": "Turag", "Station_No": "S2", "Season": "Summer",
+        "values_mg_L": {"Zn": 0.01655},
+        "missing_metals": ["Cr"],
+        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "As": 0.003},
+        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "As": "<0.003"}
+      },
+      {
+        "River": "Buriganga", "Station_No": "S1", "Season": "Rainy",
+        "values_mg_L": {"Pb": 0.02100, "Zn": 0.01477},
+        "missing_metals": [],
+        "censored_lod_mg_L": {"Cd": 0.003, "Cu": 0.005, "Cr": 0.013, "Ni": 0.005, "As": 0.003},
+        "censored_labels": {"Cd": "<0.003", "Cu": "<0.005", "Cr": "<0.013", "Ni": "<0.005", "As": "<0.003"}
+      },
+      {
+        "River": "Turag", "Station_No": "S2", "Season": "Rainy",
+        "values_mg_L": {"Pb": 0.01900, "Zn": 0.01005, "As": 0.00825},
+        "missing_metals": [],
+        "censored_lod_mg_L": {"Cd": 0.003, "Cu": 0.005, "Cr": 0.013, "Ni": 0.005},
+        "censored_labels": {"Cd": "<0.003", "Cu": "<0.005", "Cr": "<0.013", "Ni": "<0.005"}
+      },
+      {
+        "River": "Buriganga", "Station_No": "S1", "Season": "Winter",
+        "values_mg_L": {"Pb": 0.01500, "Cr": 0.00980, "Ni": 0.00055, "Zn": 0.01114, "As": 0.00450},
+        "missing_metals": [],
+        "censored_lod_mg_L": {"Cd": 0.003, "Cu": 0.005},
+        "censored_labels": {"Cd": "<0.003", "Cu": "<0.005"}
+      },
+      {
+        "River": "Turag", "Station_No": "S2", "Season": "Winter",
+        "values_mg_L": {"Pb": 0.01800, "Cr": 0.00980, "Ni": 0.01085, "Zn": 0.00836},
+        "missing_metals": [],
+        "censored_lod_mg_L": {"Cd": 0.003, "Cu": 0.005, "As": 0.003},
+        "censored_labels": {"Cd": "<0.003", "Cu": "<0.005", "As": "<0.003"}
+      }
+    ]
+  },
+  "within_study_deduplication": {
+    "P14": {
+      "sample_type": "Sediment",
+      "action": "collapse_identical_station_clones",
+      "keep_season": "Winter",
+      "relabel_season": "Annual/Mean",
+      "reason": "P14 reported station-level multi-season means replicated verbatim across Winter, Summer, and Rainy (24 -> 8 rows)."
+    },
+    "P18": {
+      "sample_types": ["Water", "Sediment"],
+      "action": "drop_year_season_clone",
+      "drop_year": 2019,
+      "drop_season": "Winter",
+      "reason": "P18 2019 Winter values (10 Water, 10 Sediment) are verbatim duplicates of 2018 Winter values (60 -> 40 rows)."
+    },
+    "P20": {
+      "sample_type": "Water",
+      "action": "collapse_exact_season_clones",
+      "keep_seasons": ["Winter", "Rainy"],
+      "reason": "P20 replicated its two seasonal means (Winter/Dry and Rainy/Wet) across 5 rows (Late Autumn+Winter+Winter and Summer+Rainy; 5 -> 2 rows)."
+    },
+    "P24": {
+      "sample_type": "Sediment",
+      "action": "collapse_identical_study_clones",
+      "keep_season": "Winter",
+      "relabel_season": "Annual/Mean",
+      "reason": "P24 reported a single multi-season sediment mean replicated across 4 rows (4 -> 1 row)."
+    }
+  },
+  "cross_study_campaign_duplicates": [
+    {
+      "study_id": "P21",
+      "sample_type": "Water",
+      "canonical_study_id": "P20",
+      "reason": "Identical Rupsa River seasonal mean vector to P20; P20 retained because it carries verified REACH_BOUNDING_BOX coordinates and microwave acid-digestion provenance."
+    },
+    {
+      "study_id": "P25",
+      "sample_type": "Sediment",
+      "canonical_study_id": "P28",
+      "reason": "Identical 10-station Korotoa sediment matrix to P28 (2013 Winter, Table 4)."
+    }
+  ],
+  "zero_as_left_censored": {
+    "reason": "Numeric 0.0 entries in Final_Data_Table.xlsx represent left-censored non-detects in the primary papers (P08 Karnaphuli Summer Cd=0; P11 Kalurghat S3 As=0).",
+    "apply_to_metals": ["As", "Cr", "Cd", "Pb", "Cu", "Zn", "Ni", "Fe", "Mn", "Co"]
+  }
+}

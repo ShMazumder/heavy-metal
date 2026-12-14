@@ -29,6 +29,10 @@ import matplotlib.patches as mpatches
 from matplotlib.collections import LineCollection
 from matplotlib.path import Path
 from scipy.stats import mannwhitneyu, wilcoxon, spearmanr, norm, t as student_t
+from shapely.geometry import Point, shape
+from shapely.prepared import prep
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
 import networkx as nx
 
 # Seed for reproducibility
@@ -328,32 +332,108 @@ for el in elements:
     sub_cd = df_confirmed_dissolved.dropna(subset=[col])
     confirmed_dissolved_medians[el] = float(sub_cd[col].median()) if len(sub_cd) > 0 else np.nan
 
-# Stratification by analytical spectrometry instrumentation
-# High sensitivity: GF-AAS / HG-AAS / ICP-MS (DL < 0.001 mg/L)
-# Flame-AAS: FAAS / AAS (DL 0.005–0.050 mg/L)
-df_meta = pd.read_csv('data/results/surface_water_synthesis/supplement_s1_studies.csv')
-merged_inst = pd.merge(df_water, df_meta[['Study_ID', 'Analytical_Method', 'Fraction']], on='Study_ID')
-is_high_sens = merged_inst['Analytical_Method'].str.contains('ICP-MS|GF-AAS|HG-AAS', case=False, na=False)
-df_high_sens = merged_inst[is_high_sens]
-df_flame_aas = merged_inst[(~is_high_sens) & merged_inst['Analytical_Method'].str.contains('AAS|FAAS', case=False, na=False)]
+# Dynamically generate Supplement S0 (study reconciliation) & S1 (active water studies)
+df_studies_reg = pd.read_csv('data/processed/studies.csv')
+df_ev_reg = pd.read_csv('data/processed/study_extraction_evidence.csv')
+df_reg_merged = pd.merge(df_studies_reg, df_ev_reg, on=['Study_ID', 'Author_Year', 'DOI', 'River_List', 'Sample_Types'], suffixes=('', '_ev'))
+
+s0_rows = []
+s1_rows = []
+water_study_ids = set(df_water['Study_ID'].unique())
+for _, sr in df_reg_merged.sort_values('Study_ID').iterrows():
+    sid = sr['Study_ID']
+    n_tot_w = int((df_water['Study_ID'] == sid).sum())
+    n_met_w = int(df_water.loc[df_water['Study_ID'] == sid, 'Has_Metals'].sum())
+    dup_of = str(sr['Campaign_Duplicate_Of']) if pd.notna(sr['Campaign_Duplicate_Of']) else ''
+    if dup_of and dup_of != 'nan':
+        status = f"Excluded (Duplicate campaign of {dup_of})"
+        cat = 'Cross-study duplicate campaign'
+        just = f"Excluded from active synthesis: identical field matrix to canonical primary study {dup_of} (quarantined in campaign_duplicates_excluded.csv)."
+    elif sid in water_study_ids and n_met_w > 0:
+        status = 'Included (Heavy Metals)'
+        cat = 'Heavy metal surface water investigation'
+        just = f"Published quantitative trace-metal concentrations ({n_met_w} clean records across {sr['River_List']})."
+    elif sid in water_study_ids:
+        status = 'Included (Bulk Physicochemical)'
+        cat = 'Bulk physicochemical investigation'
+        just = f"Reported bulk water quality parameters without trace metals ({n_tot_w} records across {sr['River_List']})."
+    else:
+        status = 'Excluded (Sediment-Only)'
+        cat = 'Sediment-only investigation'
+        just = 'Analyzed bed sediments exclusively; incorporated into the companion sediment database (sediment_data.csv).'
+    s0_rows.append({
+        'Study_ID': sid,
+        'Citation': sr['Author_Year'],
+        'Journal': sr['Journal_Name'],
+        'DOI': sr['DOI'],
+        'Target_Matrix': sr['Sample_Types'],
+        'Rivers': sr['River_List'],
+        'Water_Synthesis_Status': status,
+        'Investigation_Category': cat,
+        'Total_Water_Records': n_tot_w,
+        'Heavy_Metal_Records': n_met_w,
+        'Inclusion_Exclusion_Justification': just,
+    })
+    if sid in water_study_ids:
+        s1_rows.append({
+            'Study_ID': sid,
+            'Citation': sr['Author_Year'],
+            'Journal': sr['Journal_Name'],
+            'DOI': sr['DOI'],
+            'River': sr['River_List'],
+            'Sampling_Design': sr['Sampling_Spatial_Design'],
+            'Season_Temporal': sr['Seasons_Sampled'],
+            'Total_Records': n_tot_w,
+            'Heavy_Metal_Records': n_met_w,
+            'Fraction': sr['Water_Phase_Class'],
+            'Sample_Handling': sr['Sample_Handling_Documented'],
+            'Analytical_Method': f"{sr['Analytical_Instrument_Class']} ({sr['Instrument_Model']})",
+            'Analytical_Instrument_Class': sr['Analytical_Instrument_Class'],
+            'LOD_Reported': sr['LOD_Reporting_Status'],
+            'QA_QC_CRM': sr['CRM_Verification_Status'],
+            'Coordinates_Provenance': sr['Coordinates_Provided'],
+        })
+
+pd.DataFrame(s0_rows).to_csv('data/results/surface_water_synthesis/supplement_s0_study_reconciliation.csv', index=False)
+df_meta = pd.DataFrame(s1_rows)
+df_meta.to_csv('data/results/surface_water_synthesis/supplement_s1_studies.csv', index=False)
+
+# Stratification by analytical spectrometry instrumentation (technique-level)
+# P11 explicitly states GFAAS for Cr & Cd and FAAS for Zn & Cu (unassigned As/Pb/Ni excluded from binary contrast)
+def classify_element_instrument(study_id, inst_class, element):
+    s = str(inst_class)
+    if study_id == 'P11':
+        if element in {'Cr', 'Cd'}:
+            return 'HighSens'
+        if element in {'Cu', 'Zn'}:
+            return 'FlameAAS'
+        return 'Unspecified'
+    if any(k in s for k in ('ICP-MS', 'GF-AAS', 'HG-AAS')):
+        return 'HighSens'
+    if 'Flame-AAS' in s or 'FAAS' in s or 'AAS' in s:
+        return 'FlameAAS'
+    return 'Other'
+
+merged_inst = pd.merge(df_water, df_meta[['Study_ID', 'Analytical_Instrument_Class', 'Fraction']], on='Study_ID')
 
 instrument_strat_records = []
 for el in elements:
     col = f"{el}_mg_L"
-    sub_hs = df_high_sens.dropna(subset=[col])
+    el_tier = merged_inst.apply(lambda r: classify_element_instrument(r['Study_ID'], r['Analytical_Instrument_Class'], el), axis=1)
+    sub_hs = merged_inst[el_tier == 'HighSens'].dropna(subset=[col])
     n_hs = len(sub_hs)
     k_hs = sub_hs['Study_ID'].nunique()
     exc_hs = int((sub_hs[col] > benchmarks[el]['who']).sum()) if n_hs > 0 else 0
     pct_hs = (exc_hs / n_hs * 100.0) if n_hs > 0 else np.nan
     med_hs = float(sub_hs[col].median()) if n_hs > 0 else np.nan
-    
-    sub_fa = df_flame_aas.dropna(subset=[col])
+
+    sub_fa = merged_inst[el_tier == 'FlameAAS'].dropna(subset=[col])
     n_fa = len(sub_fa)
     k_fa = sub_fa['Study_ID'].nunique()
     exc_fa = int((sub_fa[col] > benchmarks[el]['who']).sum()) if n_fa > 0 else 0
     pct_fa = (exc_fa / n_fa * 100.0) if n_fa > 0 else np.nan
     med_fa = float(sub_fa[col].median()) if n_fa > 0 else np.nan
-    
+
     instrument_strat_records.append({
         'Element': el, 'Name': benchmarks[el]['name'],
         'HighSens_N': n_hs, 'HighSens_K': k_hs, 'HighSens_Exceed_Count': exc_hs,
@@ -366,7 +446,76 @@ for el in elements:
 
 df_inst = pd.DataFrame(instrument_strat_records)
 df_inst.to_csv('data/results/surface_water_synthesis/instrument_stratification_summary.csv', index=False)
-print("Saved instrument_stratification_summary.csv")
+print("Saved dynamic supplement_s0, supplement_s1, and technique-level instrument_stratification_summary.csv")
+
+# Censored BDL / <LOD / 0.0 sensitivity matrix ([0, LOD], LOD/2, LOD/sqrt(2), Upper_Bound)
+cens_rows = []
+for el in elements:
+    col = f"{el}_mg_L"
+    c_col = f"{el}_Censored"
+    l_col = f"{el}_LOD_mg_L"
+    thresh = benchmarks[el]['who']
+    has_obs = df_water[col].notna()
+    is_cens = (df_water[c_col] == 1) if c_col in df_water.columns else pd.Series(False, index=df_water.index)
+    pool = df_water[has_obs | is_cens].copy()
+    n_det = int(has_obs.sum())
+    n_cens = int(is_cens.sum())
+    n_tot_el = len(pool)
+    if n_tot_el == 0:
+        continue
+    # Proxy upper bound where primary paper omitted numerical LOD: minimum of WHO benchmark or smallest positive observed concentration in dataset
+    obs_min = float(pool.loc[has_obs, col].min()) if n_det > 0 else thresh
+    proxy_ub = min(thresh, obs_min)
+    lod_explicit = pool[l_col] if l_col in pool.columns else pd.Series(np.nan, index=pool.index)
+    ub_series = lod_explicit.fillna(proxy_ub)
+    for scheme, factor in [('LowerBound_Zero', 0.0), ('Half_LOD', 0.5), ('InvSqrt2_LOD', 1.0 / np.sqrt(2.0)), ('UpperBound_LOD', 1.0)]:
+        vals = pool[col].copy()
+        vals.loc[is_cens.loc[pool.index]] = ub_series.loc[is_cens.loc[pool.index]] * factor
+        n_exc = int((vals > thresh).sum())
+        cens_rows.append({
+            'Element': el,
+            'Scheme': scheme,
+            'N_Detected': n_det,
+            'N_Censored': n_cens,
+            'N_Total': n_tot_el,
+            'WHO_Exceed_Count': n_exc,
+            'WHO_Exceed_Pct': round(n_exc / n_tot_el * 100.0, 1),
+            'Median_mg_L': round(float(vals.median()), 5),
+            'Explicit_LOD_Censored_N': int((is_cens & df_water[l_col].notna()).sum()) if l_col in df_water.columns else 0,
+        })
+df_cens_sens = pd.DataFrame(cens_rows)
+df_cens_sens.to_csv('data/results/surface_water_synthesis/censored_sensitivity_summary.csv', index=False)
+
+# Study-clustered regression of Water_Phase_Class & Instrument_Class on log10 concentration
+phase_reg_rows = []
+for el in elements:
+    col = f"{el}_mg_L"
+    sub_reg = merged_inst[merged_inst[col].notna() & (merged_inst[col] > 0)].copy()
+    sub_reg['Inst_Tier'] = sub_reg.apply(lambda r: classify_element_instrument(r['Study_ID'], r['Analytical_Instrument_Class'], el), axis=1)
+    sub_reg = sub_reg[sub_reg['Fraction'].isin(['Pre_Acid_045um_Dissolved', 'Post_Digest_Total', 'Unfiltered_or_Coarse'])].copy()
+    if len(sub_reg) < 10 or sub_reg['Study_ID'].nunique() < 3 or sub_reg['Fraction'].nunique() < 2:
+        continue
+    sub_reg['log10_c'] = np.log10(sub_reg[col])
+    # Fit GEE with Study_ID clustering (exchangeable/independence robust SE)
+    try:
+        mod = smf.gee("log10_c ~ C(Fraction, Treatment('Pre_Acid_045um_Dissolved'))", groups="Study_ID", data=sub_reg, cov_type="robust")
+        res = mod.fit()
+        for pname, beta in res.params.items():
+            if 'Treatment' in pname:
+                phase_reg_rows.append({
+                    'Element': el,
+                    'Predictor': pname.split("T.")[-1].rstrip("]"),
+                    'Reference_Level': 'Pre_Acid_045um_Dissolved',
+                    'N': len(sub_reg),
+                    'K_Studies': int(sub_reg['Study_ID'].nunique()),
+                    'Log10_Beta': round(float(beta), 4),
+                    'Fold_Ratio': round(float(10.0 ** beta), 2),
+                    'Robust_SE': round(float(res.bse[pname]), 4),
+                    'P_Value': round(float(res.pvalues[pname]), 4),
+                })
+    except Exception:
+        pass
+pd.DataFrame(phase_reg_rows).to_csv('data/results/surface_water_synthesis/extraction_phase_study_clustered_effects.csv', index=False)
 
 # -----------------------------------------------------------------------------
 # 4. FIXED-PANEL HPI & SAME-SUBSET EVALUATION (M2, M3, M4)
@@ -434,8 +583,18 @@ w_c4_raw = {c.replace('_mg_L', ''): 1.0 / benchmarks[c.replace('_mg_L', '')]['wh
 sum_w_c4 = sum(w_c4_raw.values())
 w_c4_pct = {k: (v / sum_w_c4) * 100.0 for k, v in w_c4_raw.items()}
 cd_pb_weight_share = w_c4_pct['Cd'] + w_c4_pct['Pb']
+# Compute actual median realized HPI score share per Core-4 element
+W_c4 = {c: 1.0 / benchmarks[c.replace('_mg_L', '')]['who'] for c in c4_cols}
+sum_W_c4 = sum(W_c4.values())
+w_norm_c4 = {c: W_c4[c] / sum_W_c4 for c in c4_cols}
+contrib_c4 = pd.DataFrame({
+    c.replace('_mg_L', ''): w_norm_c4[c] * (df_c4[c] / benchmarks[c.replace('_mg_L', '')]['who']) * 100.0
+    for c in c4_cols
+})
+contrib_pct = contrib_c4.div(contrib_c4.sum(axis=1), axis=0) * 100.0
+cd_pb_realized_share_pct = float((contrib_pct['Cd'] + contrib_pct['Pb']).median())
 print(f"Prasad & Bose Core-4 Weights: Cd={w_c4_pct['Cd']:.1f}%, Pb={w_c4_pct['Pb']:.1f}%, As={w_c4_pct['As']:.1f}%, Cr={w_c4_pct['Cr']:.1f}%")
-print(f"Cadmium + Lead combined share: {cd_pb_weight_share:.1f}% of total Core-4 index weight")
+print(f"Cadmium + Lead combined weight share: {cd_pb_weight_share:.1f}%; median realized HPI contribution: {cd_pb_realized_share_pct:.1f}%")
 
 # SAME-SUBSET PANEL EVALUATION (Resolving Sample Confounding)
 hpi_c4_on_35 = compute_hpi_vector(df_water.loc[idx_35], c4_cols)
@@ -447,9 +606,9 @@ hpi_c5_on_62 = compute_hpi_vector(df_water.loc[idx_62], c5_cols)
 
 df_panel_sens = pd.DataFrame([
     {
-        'Evaluation_Subset': 'Common N=35 Subset',
+        'Evaluation_Subset': f'Common N={len(idx_35)} Subset',
         'Panel_Name': 'Core-4 (As, Cd, Cr, Pb)',
-        'N_Records': 35,
+        'N_Records': len(idx_35),
         'Median_HPI': round(float(hpi_c4_on_35.median()), 2),
         'Q1_HPI': round(float(hpi_c4_on_35.quantile(0.25)), 2),
         'Q3_HPI': round(float(hpi_c4_on_35.quantile(0.75)), 2),
@@ -458,9 +617,9 @@ df_panel_sens = pd.DataFrame([
         'Pct_Above_100': round(float((hpi_c4_on_35 > 100).mean() * 100.0), 1)
     },
     {
-        'Evaluation_Subset': 'Common N=35 Subset',
+        'Evaluation_Subset': f'Common N={len(idx_35)} Subset',
         'Panel_Name': 'Core-5 (+Ni)',
-        'N_Records': 35,
+        'N_Records': len(idx_35),
         'Median_HPI': round(float(hpi_c5_on_35.median()), 2),
         'Q1_HPI': round(float(hpi_c5_on_35.quantile(0.25)), 2),
         'Q3_HPI': round(float(hpi_c5_on_35.quantile(0.75)), 2),
@@ -469,9 +628,9 @@ df_panel_sens = pd.DataFrame([
         'Pct_Above_100': round(float((hpi_c5_on_35 > 100).mean() * 100.0), 1)
     },
     {
-        'Evaluation_Subset': 'Common N=35 Subset',
+        'Evaluation_Subset': f'Common N={len(idx_35)} Subset',
         'Panel_Name': 'All-7 (+Cu, Zn)',
-        'N_Records': 35,
+        'N_Records': len(idx_35),
         'Median_HPI': round(float(hpi_c7_on_35.median()), 2),
         'Q1_HPI': round(float(hpi_c7_on_35.quantile(0.25)), 2),
         'Q3_HPI': round(float(hpi_c7_on_35.quantile(0.75)), 2),
@@ -480,9 +639,9 @@ df_panel_sens = pd.DataFrame([
         'Pct_Above_100': round(float((hpi_c7_on_35 > 100).mean() * 100.0), 1)
     },
     {
-        'Evaluation_Subset': 'Common N=62 Subset',
+        'Evaluation_Subset': f'Common N={len(idx_62)} Subset',
         'Panel_Name': 'Core-4 (As, Cd, Cr, Pb)',
-        'N_Records': 62,
+        'N_Records': len(idx_62),
         'Median_HPI': round(float(hpi_c4_on_62.median()), 2),
         'Q1_HPI': round(float(hpi_c4_on_62.quantile(0.25)), 2),
         'Q3_HPI': round(float(hpi_c4_on_62.quantile(0.75)), 2),
@@ -491,9 +650,9 @@ df_panel_sens = pd.DataFrame([
         'Pct_Above_100': round(float((hpi_c4_on_62 > 100).mean() * 100.0), 1)
     },
     {
-        'Evaluation_Subset': 'Common N=62 Subset',
+        'Evaluation_Subset': f'Common N={len(idx_62)} Subset',
         'Panel_Name': 'Core-5 (+Ni)',
-        'N_Records': 62,
+        'N_Records': len(idx_62),
         'Median_HPI': round(float(hpi_c5_on_62.median()), 2),
         'Q1_HPI': round(float(hpi_c5_on_62.quantile(0.25)), 2),
         'Q3_HPI': round(float(hpi_c5_on_62.quantile(0.75)), 2),
@@ -504,7 +663,7 @@ df_panel_sens = pd.DataFrame([
     {
         'Evaluation_Subset': 'All Available Records',
         'Panel_Name': 'Core-4 (As, Cd, Cr, Pb)',
-        'N_Records': 112,
+        'N_Records': len(df_c4),
         'Median_HPI': round(hpi_med, 2),
         'Q1_HPI': round(hpi_q25, 2),
         'Q3_HPI': round(hpi_q75, 2),
@@ -672,9 +831,11 @@ print("Saved seasonal_contrast_analysis.csv and seasonal_within_study_contrasts.
 # 6. SPATIAL STREAM NETWORK & SPATIAL NULL MODEL (M1, M7)
 # -----------------------------------------------------------------------------
 print("\n--- 6. HydroSHEDS HydroRIVERS Polygon Clipping & Spatial Null Model ---")
-# Load true Bangladesh boundary polygon
+# Load true Bangladesh boundary polygon (Shapely prepared MultiPolygon)
 with open('data/raw/bangladesh_boundary.geojson') as f:
     bd_geojson = json.load(f)
+bd_geom = shape(bd_geojson['geometry'])
+bd_prep = prep(bd_geom)
 bd_polys = [Path(np.array(poly[0])) for poly in bd_geojson['geometry']['coordinates']]
 
 def haversine_np(lat1, lon1, lat2, lon2):
@@ -724,8 +885,8 @@ for row in all_rows:
     mid_lat = float(np.mean(ys))
     mid_lon = float(np.mean(xs))
     
-    # Strictly inside Bangladesh boundary
-    if any(p.contains_point((mid_lon, mid_lat)) for p in bd_polys):
+    # Strictly inside Bangladesh boundary (Shapely MultiPolygon containment)
+    if bd_prep.contains(Point(mid_lon, mid_lat)):
         ord_stra = row[2]
         dis_av = row[3]
         upland = row[4]
@@ -956,11 +1117,53 @@ ax.add_collection(lc_lt10)
 # Plot sampling stations (24 unique coords)
 ax.scatter(station_coords[:,1], station_coords[:,0], c='#2b83ba', edgecolor='black', s=55, linewidth=1.0, zorder=6, label=f'Published Water Quality Sites (N={n_station_points})')
 
-# Plot 15 candidate monitoring stations from priority_future_monitoring_stations.csv
-df_priority = pd.read_csv('data/results/surface_water_synthesis/priority_future_monitoring_stations.csv')
-ax.scatter(df_priority['Recommended_Longitude'], df_priority['Recommended_Latitude'], 
-           c='#e41a1c', marker='*', s=140, edgecolor='black', linewidth=1.0, zorder=7, 
-           label='15 Prioritized Candidate Surveillance Reaches (Table 5)')
+# Dynamically prioritize top 15 unsampled major reaches (>25 km from any site, spaced >=22 km apart)
+def infer_reach_corridor_label(lat, lon, ord_stra):
+    if lat < 23.6 and lon >= 90.0:
+        return "Lower Meghna / Estuarine Padma–Meghna Reach"
+    if lat < 24.1 and lon >= 89.45:
+        return "Padma Mainstem Reach"
+    if lat < 24.6 and lon < 89.45:
+        return "Ganges–Padma Northwest Reach"
+    if lat >= 24.0 and lon >= 89.45 and lon < 90.1:
+        return "Jamuna–Brahmaputra Mainstem Reach"
+    if lon >= 90.5 and lat >= 24.0:
+        return "Upper Meghna / Surma–Kushiyara System"
+    return f"Major Unsampled River Corridor (Strahler {ord_stra})"
+
+cand_pool = df_bd_major[df_bd_major['Min_Dist_Hav_km'] >= 25.0].sort_values(
+    by=['ORD_STRA', 'DIS_AV_CMS', 'UPLAND_SKM'], ascending=[False, False, False]
+)
+selected_priority = []
+for _, cand in cand_pool.iterrows():
+    if any(
+        haversine_np(cand['Mid_Lat'], cand['Mid_Lon'], sel['Recommended_Latitude'], sel['Recommended_Longitude']) < 22.0
+        for sel in selected_priority
+    ):
+        continue
+    rank_idx = len(selected_priority) + 1
+    selected_priority.append({
+        'Priority_Rank': rank_idx,
+        'Candidate_Station_ID': f"GAP_STN_{rank_idx:02d}",
+        'Recommended_Latitude': round(float(cand['Mid_Lat']), 6),
+        'Recommended_Longitude': round(float(cand['Mid_Lon']), 6),
+        'Strahler_Stream_Order': int(cand['ORD_STRA']),
+        'Upstream_Catchment_km2': round(float(cand['UPLAND_SKM']), 1),
+        'Modeled_Discharge_m3_s': round(float(cand['DIS_AV_CMS']), 1),
+        'Distance_to_Nearest_Study_km': round(float(cand['Min_Dist_Hav_km']), 1),
+        'Target_River_Reach': infer_reach_corridor_label(cand['Mid_Lat'], cand['Mid_Lon'], int(cand['ORD_STRA'])),
+        'HYRIV_ID': int(cand['HYRIV_ID']),
+    })
+    if len(selected_priority) >= 15:
+        break
+
+df_priority = pd.DataFrame(selected_priority)
+df_priority.to_csv('data/results/surface_water_synthesis/priority_future_monitoring_stations.csv', index=False)
+
+# Plot dynamically selected candidate monitoring stations
+ax.scatter(df_priority['Recommended_Longitude'], df_priority['Recommended_Latitude'],
+           c='#e41a1c', marker='*', s=140, edgecolor='black', linewidth=1.0, zorder=7,
+           label=f'{len(df_priority)} Prioritized Candidate Surveillance Reaches (Table 5)')
 
 ax.set_xlim(88.0, 92.7)
 ax.set_ylim(20.5, 26.7)
@@ -1008,17 +1211,19 @@ ax_a.legend(fontsize=8.5, frameon=True, loc='upper right')
 # Panel B: HPI Weighting Artifact (1/Si^2 quadratic scaling)
 ax_b = axes_ga[0, 1]
 metals_core = ['Cd', 'Pb', 'As', 'Cr']
-shares = [60.2, 18.1, 18.1, 3.6]
+shares = [round(w_c4_pct[m], 1) for m in metals_core]
 colors_pie = ['#e41a1c', '#377eb8', '#ff7f00', '#4daf4a']
-ax_b.pie(shares, labels=[f"{m}\n({s}%)" for m, s in zip(metals_core, shares)],
-         colors=colors_pie, autopct='%1.1f%%', startangle=140, 
+ax_b.pie(shares, labels=[f"{m}\n({s:.1f}%)" for m, s in zip(metals_core, shares)],
+         colors=colors_pie, autopct='%1.1f%%', startangle=140,
          textprops={'fontsize': 10, 'fontweight': 'bold'},
          wedgeprops={'edgecolor': 'black', 'linewidth': 1})
-ax_b.set_title('(B) Linear Weights vs Realized Contributions in HPI\n(Core-4 Weights: Cd+Pb = 78.3%; Median Score Share: 77.1%)', fontsize=11, fontweight='bold')
+ax_b.set_title(f'(B) Linear Weights vs Realized Contributions in HPI\n(Core-4 Weights: Cd+Pb = {cd_pb_weight_share:.1f}%; Median Score Share: {cd_pb_realized_share_pct:.1f}%)', fontsize=11, fontweight='bold')
 
 # Panel C: Tripartite Seasonal Dynamics (Arsenic Peak)
 ax_c = axes_ga[1, 0]
-as_seasons = ['Monsoon Wet\n(Jun–Oct, N=23)', 'Winter Dry\n(Nov–Feb, N=57)', 'Pre-Monsoon Peak\n(Mar–May, N=41)']
+as_wet_n = int(df_seasonal[df_seasonal['Element']=='As']['N_Wet'].values[0])
+as_dry_n = int(df_seasonal[df_seasonal['Element']=='As']['N_Dry'].values[0])
+as_seasons = [f'Monsoon Wet\n(Jun–Oct, N={as_wet_n})', f'Winter Dry\n(Nov–Feb, N={as_dry_n})', f'Pre-Monsoon Peak\n(Mar–May, N={as_pre_n})']
 as_medians = [float(df_seasonal[df_seasonal['Element']=='As']['Wet_Median'].values[0]),
               float(df_seasonal[df_seasonal['Element']=='As']['Dry_Median'].values[0]),
               as_pre_med]
@@ -1154,6 +1359,11 @@ res_dict = {
     'HpiAsWeightSharePct': f"{w_c4_pct['As']:.1f}",
     'HpiCrWeightSharePct': f"{w_c4_pct['Cr']:.1f}",
     'HpiCdPbWeightSharePct': f"{cd_pb_weight_share:.1f}",
+    'HpiCdPbRealizedSharePct': f"{cd_pb_realized_share_pct:.1f}",
+    'HpiCommonThreeFiveN': str(len(idx_35)),
+    'HpiCommonSixTwoN': str(len(idx_62)),
+    'WaterCensoredRows': str(int(df_water['Censored_Flag'].sum())) if 'Censored_Flag' in df_water.columns else '0',
+    'PriorityStationsCount': str(len(df_priority)),
     
     # Standardized Fixed-Panel HPI
     'HpiCoreFourN': str(len(df_c4)),

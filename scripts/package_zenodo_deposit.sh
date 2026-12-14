@@ -2,6 +2,7 @@
 # Package data files for Zenodo upload
 set -e
 OUTDIR="manuscripts/submissions/zenodo_deposit"
+rm -rf "$OUTDIR" manuscripts/submissions/zenodo_heavy_metal_database_v1.0.0.zip
 mkdir -p "$OUTDIR"
 
 echo "Packaging Zenodo deposit..."
@@ -16,7 +17,13 @@ cp data/processed/master_harmonized.csv "$OUTDIR/"
 cp data/processed/station_hydrorivers_matched.csv "$OUTDIR/"
 cp data/processed/study_extraction_evidence.csv "$OUTDIR/"
 cp data/processed/prisma_screening_records.csv "$OUTDIR/"
-cp data/processed/*.parquet             "$OUTDIR/"
+cp data/processed/campaign_duplicates_excluded.csv "$OUTDIR/"
+cp data/processed/within_study_clones_excluded.csv "$OUTDIR/"
+cp data/processed/studies.parquet data/processed/stations.parquet data/processed/station_hydrorivers_matched.parquet \
+   data/processed/water_data.parquet data/processed/sediment_data.parquet data/processed/master_harmonized.parquet \
+   data/processed/study_extraction_evidence.parquet data/processed/prisma_screening_records.parquet \
+   data/processed/campaign_duplicates_excluded.parquet \
+   "$OUTDIR/"
 
 # GIS layers
 cp data/raw/hydrorivers_bangladesh.gpkg "$OUTDIR/"
@@ -32,18 +39,20 @@ Heavy Metal Geospatial Database — Bangladesh Rivers (2010–2025)
 ==============================================================================
 
 CONTENTS:
-  heavy_metal.db                  Master SQLite relational database (8 tables, 2 views)
-  *.parquet                       Columnar Parquet exports for all tables
-  water_data.csv                  Surface water assays (268 rows x 51 cols; includes Water_Phase_Class)
-  sediment_data.csv               Bed sediment assays (289 rows x 33 cols)
-  stations.csv                    Physical sampling stations (222 rows x 15 cols; 89 georeferenced across 62 coords, 133 descriptive)
-  studies.csv                     Study metadata & instrumentation (28 rows x 8 cols)
-  master_harmonized.csv           Denormalized master table (557 rows x 60 cols)
-  station_hydrorivers_matched.csv Metric UTM 45N topological reach join table (89 records x 20 cols)
-  study_extraction_evidence.csv   8-domain CEE extraction evidence table (28 studies x 24 cols)
-  prisma_screening_records.csv    PRISMA 2020 screening log (1,420 candidates -> 28 studies; 16 funnel rows)
-  hydrorivers_bangladesh.gpkg     HydroSHEDS HydroRIVERS clipped network
-  bangladesh_boundary.geojson     National boundary polygon (WGS84)
+  heavy_metal.db                   Master SQLite relational database (9 tables, 2 views)
+  *.parquet                        Columnar Parquet exports for active tables
+  water_data.csv                   Surface water assays (253 rows x 72 cols; includes Water_Phase_Class & censoring)
+  sediment_data.csv                Bed sediment assays (250 rows x 56 cols; includes DTPA Cu/Zn isolation & censoring)
+  stations.csv                     Physical sampling stations (211 rows x 15 cols; 88 georeferenced across 62 coords, 123 descriptive)
+  studies.csv                      Study metadata & instrumentation (28 rows x 12 cols; includes Primary_Campaign_Included flags)
+  master_harmonized.csv            Denormalized master table (503 rows x 83 cols)
+  station_hydrorivers_matched.csv  Metric UTM 45N topological reach join table (88 records x 20 cols)
+  study_extraction_evidence.csv    8-domain CEE extraction evidence table (28 studies x 28 cols)
+  prisma_screening_records.csv     PRISMA 2020 screening log (1,420 candidates -> 28 studies; 16 funnel rows)
+  campaign_duplicates_excluded.csv Quarantined cross-study duplicate campaigns P21 & P25 (12 rows x 85 cols)
+  within_study_clones_excluded.csv Removed within-study replicate/mean clone rows in P14, P18, P20, P24 (42 rows x 84 cols)
+  hydrorivers_bangladesh.gpkg      HydroSHEDS HydroRIVERS clipped network
+  bangladesh_boundary.geojson      National boundary polygon (WGS84)
 
 COORDINATE SYSTEM: EPSG:4326 (WGS84) / Metric Snapping in EPSG:32645 (UTM Zone 45N)
 LICENSE: CC-BY 4.0

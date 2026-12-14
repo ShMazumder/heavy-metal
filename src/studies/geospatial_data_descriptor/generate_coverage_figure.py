@@ -61,7 +61,7 @@ def main() -> None:
             )
 
     ax1.set_title(
-        f"A. Georeferenced Stations ({len(pts)}/222 stns across {pts[['Lat_WGS84','Lon_WGS84']].drop_duplicates().shape[0]} coords)\n"
+        f"A. Georeferenced Stations ({len(pts)}/{len(stations)} stns across {pts[['Lat_WGS84','Lon_WGS84']].drop_duplicates().shape[0]} coords)\n"
         f"UTM 45N Snap Offset: mean {matched['snap_dist_utm45n_m'].mean():.1f} m, median {matched['snap_dist_utm45n_m'].median():.1f} m",
         fontsize=10.5,
         fontweight="bold",

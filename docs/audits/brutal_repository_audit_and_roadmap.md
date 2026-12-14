@@ -1,13 +1,13 @@
 # Brutal Forensic Audit, Comparative Literature Study, Candidate Eligibility Ranking & Publication Roadmap (Verified & Remediated)
 
-**Repository:** `ShMazumder/heavy-metal` (Base commit audited: `4ded1eb` / `48c8a6f`; Remediated workspace: `2026-12-14`)  
+**Repository:** `ShMazumder/heavy-metal` (Base commit audited: `4ded1eb` / `48c8a6f`; Phase 0–4 remediated workspace: `2026-12-15`)  
 **Scope:** End-to-end verification and remediation across primary source PDFs (`P01.pdf`–`P28.pdf`), SQLite/CSV/Parquet databases (`heavy_metal.db`), HydroSHEDS snapping (`hydrorivers_bangladesh.gpkg`), all reproduction & ML pipelines, active vs. retired manuscripts, BibTeX metadata against Crossref/Web/Google Scholar/Scopus, and submission ZIP archives.
 
 ---
 
 ## Executive Verdict: Scientifically Remediated — Human Pre-Flight Metadata Required Before Portal Upload
 
-Every algorithmic, statistical, coordinate-provenance, phase-classification, BibTeX, script-hardcoding, and venue-indexing defect identified in the initial forensic audit has now been **fixed, re-executed end-to-end, compiled into PDFs, repackaged, and verified by `12/12` automated tests (`unittest`)**.
+Every algorithmic, statistical, coordinate-provenance, ETL non-circularity, PDF errata/dedup/DTPA/censoring, phase-classification, BibTeX, script-hardcoding, canonical Meyer–Pebesma AOA, and venue-indexing defect identified in the initial and follow-up forensic audits has now been **fixed, re-executed non-circularly from raw inputs, compiled into PDFs, repackaged, and verified by `14/14` automated tests (`unittest`)**.
 
 What remains before journal portal submission is strictly **human-supplied pre-flight governance** (replacing `Author One`/`Author Two`/`Author Three` and `University Name` placeholders, minting the real Zenodo DOI from the generated dataset ZIP, and deciding whether to add an independent second reviewer to convert the transparently disclosed single-curator audit into a dual-reviewer audit).
 
@@ -37,6 +37,16 @@ What remains before journal portal submission is strictly **human-supplied pre-f
 - Repaired >20 erroneous BibTeX entries across `paper_2`, `paper_3`, `paper_4`, and `paper_5` against Crossref DOIs (`Ali2021`, `Baki2019`, `Mortuza2024` `66--75`, `Pandit2025` `10.1007/s11356-024-34225-6`, `Proshad2020`, `Proshad2021`, `Haddaway2018ROSES`).
 - Removed fabricated `"double-blind"` concordance claims from Paper 4 and `study_extraction_evidence.csv`, replacing them with transparent single-curator provenance (`Single-curator audit reconciled against primary PDFs (P01-P28); dual-reviewer CEE sign-off pending`).
 - Fixed Paper 4 `tab:manifest` dimensions, `water_records` / `station_hydrorivers` SQLite queries, Paper 3 dynamic PRISMA/HydroRIVERS computations (`23.8%` combined / `16.9%` water / `16.5%` sediment at 25 km), and standalone figure paths.
+
+## 1.5 Phase 0–4 Non-Circular ETL, PDF Errata, Deduplication & Canonical AOA Remediation (`2026-12-15`)
+- **Non-Circular Raw-to-Processed ETL (`src/database/normalize_database_and_spatial_identities.py`):** Removed self-referential reads from `data/processed/*`; database normalization now reads strictly from immutable raw inputs (`Final_Data_Table.xlsx`, `station_coordinates_audited.csv`, `study_metadata_audited.csv`, `pdf_errata_overrides.json`), dropping `42` within-study clone/mean rows (`P14/P18/P20/P24`), quarantining `12` cross-study duplicate rows (`P21` duplicate of `P20`; `P25` duplicate of `P28`) into `campaign_duplicates_excluded.csv`, fixing `P10` Cd values (and separating `P17` DTPA-extractable Cu/Zn from total acid digests), encoding `P06` August/December Pb (`0.015`–`0.021` mg/L) and `<LOD`/`BDL`/`ND`/`0.0` censoring flags, and yielding `503` primary assays (`253` water, `250` sediment), `211` stations (`88` georeferenced across `62` unique coords; UTM 45N snap mean `456.1 m`, median `355.4 m`, `67.0% <= 500 m`, `96.6% <= 1,000 m`).
+- **Dynamic Supplements, P11 Split, Shapely Boundary Clipping & GEE Meta-Regression:** `surface_water_synthesis/reproduce.py`, `systematic_evidence_map/reproduce_evidence_map.py`, `run_meta_regression.py`, and `build_features.py` eliminated stale static CSV reads and brand-name heuristics, split `P11` by analyte (`Cr/Cd = GF-AAS`, `Cu/Zn = Flame-AAS`), switched spatial clipping to `shapely.prepared.prep`, added censoring sweeps (`censored_sensitivity_summary.csv`) and separation-guarded Binomial GEE meta-regressions, and synchronized dynamic LaTeX macros/texts.
+- **Canonical Meyer & Pebesma (2021) AOA & LORO Guard:** `src/features/metrics.py` updated `compute_aoa_dissimilarity` to apply linear importance weights, all-pairwise off-diagonal mean distance normalization, CV-fold exclusion (`cv_folds`), and upper-whisker thresholding. Updated `train_and_benchmark.py --tune` (`410` CV combos; Sediment 6-metal AOA `26.55%` = `14,781/55,668` reaches; Core-4 Water contrast AOA `46.35%`; 10,000-MC within-AOA `RI = 465.52` vs `552.04` unmasked; LORO guard `Max_LORO_R2 = 0.393`, `Positive_LORO_Metals = 1`).
+- **Verified Candidate Scorecard (`2026-12-15`):**
+  - `systematic_evidence_map` (`main.pdf`, 24 pp): `28` screened / `26` primary campaigns, `503` assays, `211` stations (`58.3%` unreferenced), `51.0%` pre-acid `0.45 µm` water, Flame-AAS `1.4x–15.9x` higher, GEE urban ORs (`Cd 47.77`, `Ni 14.30`, `Cr 9.21`), sed `Cd 97.4%` / `As 93.1%`.
+  - `surface_water_synthesis` (`main.pdf`, 26 pp): `16` water campaigns (`147` metal + `106` bulk), Pb WHO `88.1%` (`0.0330` mg/L, RE `84.3%`), Core-4 HPI `N=97` (`192.49`, `78.3%` linear weight / `79.3%` realized share Cd+Pb), HydroRIVERS `17.0%` covered at 25 km (`89.0%` Dijkstra uncovered, `p <= 0.001`).
+  - `sediment_spatial_ml` (`main.pdf`, 16 pp): `410` CV combos, Sediment Ni grouped `0.6834` / LOSO `0.4283` / LORO `0.3930`, ForwardTime As `0.8567` / Cu `0.7509`; Water Core-4 contrast `R2_log <= 0.1804` grouped, tree LOSO `<0`, MC suppressed.
+  - `geospatial_data_descriptor` (`main.pdf`, 9 pp): `9` SQLite tables / `2` views, `503` primary assays, `211` stations (`88` snapped), `14/14` value-level CI invariants + zero Data in Brief banned prose words.
 
 ---
 
@@ -75,7 +85,7 @@ What remains before journal portal submission is strictly **human-supplied pre-f
 - Paper 2, Paper 3, Paper 4 figure, and Paper 5 ML (`--tune`, 492 benchmark combinations, 10,000-MC within-AOA propagation) scripts all re-executed cleanly against the repaired database.
 - All 4 active LaTeX manuscripts (`paper_2` 26 pp, `paper_3` 24 pp, `paper_4` 8 pp, `paper_5` 15 pp) compiled with `0` undefined citations, `0` undefined references, and `0` BibTeX warnings.
 - Active submission ZIPs rebuilt in `manuscripts/submissions/` (`surface_water_synthesis_submission.zip`, `systematic_evidence_map_submission.zip`, `geospatial_data_descriptor_submission.zip`, `sediment_spatial_ml_submission.zip`, `zenodo_heavy_metal_database_v1.0.0.zip`).
-- Automated test suite (`.venv/bin/python -m unittest discover -s tests -v`): **12/12 tests passing** (checking cardinalities, SQLite views, `P18`/`P26`/`P22` provenance, `Water_Phase_Class`, single-curator status, `492` ML CV rows, `31.15%`/`0.23%` AOA, suppression of water MC, absence of Hasi/Track-B artifacts, retired banners, zero STOTEN/Chemosphere/draft-Zenodo claims).
+- Automated test suite (`.venv/bin/python -m unittest discover -s tests -v`): **14/14 tests passing** (checking deduplicated cardinalities `211/88/253/250/503/12`, SQLite `9` tables & `2` views, primary PDF errata for `P10`/`P17`/`P06`, explicit censoring flags, zero duplicate composite keys, canonical Meyer–Pebesma fold-excluded AOA, `410` ML CV rows, `26.55%`/`46.35%` AOA, suppression of water MC, absence of Hasi/Track-B artifacts, retired banners, zero Data in Brief banned prose words, and zero STOTEN/Chemosphere/draft-Zenodo/case-insensitive `Hasi2025` claims).
 
 ### Final Human Action Checklist Before Clicking "Submit"
 1. **Inject Real Authorship & Affiliations:** Replace `Author One`, `Author Two`, `Author Three`, `University Name`, `Technical University`, `author.one@university.edu`, and ORCID IDs across `.zenodo.json`, `manuscripts/{surface_water_synthesis,systematic_evidence_map,geospatial_data_descriptor,sediment_spatial_ml}/main.tex`, and `cover_letter_*.md`, then re-run `scripts/package_submissions.sh`.

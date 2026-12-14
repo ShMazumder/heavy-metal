@@ -58,7 +58,7 @@
 \linenumbers
 
 \begin{abstract}
-Potentially toxic heavy metals in riverine corridors of the Ganges-Brahmaputra-Meghna delta threaten aquatic ecology and drinking water security for over 170 million people. Although numerous environmental investigations have been published across Bangladesh over the past 15 years, data remain fragmented in static PDF tables, lack standardized geospatial referencing, and conflate acute dissolved aqueous concentrations with benthic sediment sinks. Here, we present a harmonized, provenance-documented, and hydrologically snapped geospatial database of heavy metal concentrations in river waters and bed sediments across Bangladesh compiled from 28 peer-reviewed publications (2010--2025). The database contains 557 verified analytical assays---289 bed sediment records across 17 investigations and 268 surface water records (comprising 162 trace element assays across 12 investigations and 106 bulk physicochemical records across 5 investigations) across 12 major river basins---covering seven key trace elements (As, Cd, Cr, Cu, Ni, Pb, Zn). The dataset indexes 222 distinct physical sampling stations (disambiguated by a composite \texttt{Station\_UID} primary key; 89 georeferenced stations with published coordinates across 62 unique coordinate locations, and 133 descriptive local gazetteer stations). All 89 georeferenced sampling stations were projected to metric UTM Zone 45N (EPSG:32645) and snapped to topological river reach polylines from HydroSHEDS HydroRIVERS (mean offset: 460.5~m, median: 364.9~m, max: 1,854.4~m; 66.3\% within 500~m, 96.6\% within 1,000~m). The database is distributed in open formats (SQLite with foreign keys and validation views, CSV, Apache Parquet, GeoPackage) to facilitate regional machine learning, spatial modeling, and water safety planning.
+Potentially toxic heavy metals in riverine corridors of the Ganges-Brahmaputra-Meghna delta threaten aquatic ecology and drinking water security for over 170 million people. Although numerous environmental investigations have been published across Bangladesh over the past 15 years, data remain fragmented in static PDF tables, lack standardized geospatial referencing, and conflate dissolved aqueous fractions with total digests, acid-digested sediment totals with DTPA-extractable fractions, and censored values with numerical zeros. Here, we present a harmonized, primary-PDF-audited, and hydrologically snapped geospatial database of heavy metal concentrations in river waters and bed sediments across Bangladesh compiled from 28 peer-reviewed articles (2010--2025; yielding 26 unique non-duplicate field campaigns after quarantining 2 cross-article duplicate datasets). After removing 42 within-article cloned rows and 12 cross-article duplicate rows, the active relational database contains 503 verified analytical assays---250 bed sediment records across 16 campaigns and 253 surface water records (147 trace element assays across 11 campaigns and 106 bulk physicochemical records across 5 campaigns) across 12 major river basins---covering seven key trace elements (As, Cd, Cr, Cu, Ni, Pb, Zn). The dataset indexes 211 distinct physical sampling stations (disambiguated by a composite \texttt{Station\_UID} primary key; 88 georeferenced stations across 62 unique coordinate locations, and 123 descriptive local gazetteer stations). All 88 georeferenced sampling stations were projected to metric UTM Zone 45N (EPSG:32645) and snapped to topological river reach polylines from HydroSHEDS HydroRIVERS (mean offset: 456.1~m, median: 355.4~m, max: 1,854.4~m; 67.0\% within 500~m, 96.6\% within 1,000~m). The database is distributed in open formats (SQLite with foreign keys and validation views, CSV, Apache Parquet, GeoPackage) to facilitate reproducible spatial modeling, regional water safety planning, and companion regulatory synthesis.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Heavy metals; Fluvial water quality; River sediments; Bengal Delta; HydroSHEDS; Open geospatial database
@@ -66,15 +66,15 @@ Potentially toxic heavy metals in riverine corridors of the Ganges-Brahmaputra-M
 \section*{Background \& Summary}
 River networks of developing deltaic nations face acute environmental pressures from rapid industrial expansion, urbanization, and agrochemical runoff. In Bangladesh, situated in the Bengal Delta at the confluence of the Ganges, Brahmaputra, and Meghna rivers, untreated effluents from leather tanneries, textile dyeing mills, metal finishing plants, and municipal discharges are routed directly into natural river corridors \citep{Islam2015,Bhuiyan2015}. Heavy metals and metalloids (e.g., Lead, Chromium, Cadmium, Arsenic, Nickel, Copper, Zinc) represent a premier environmental hazard due to their environmental persistence, potential for trophic bioaccumulation, and chronic human toxicity \citep{Jarup2003,Tchounwou2012}.
 
-Despite substantial academic research on heavy metal pollution in Bangladeshi rivers published between 2010 and 2025, existing datasets suffer from severe fragmentation and usability barriers:
+Despite substantial empirical monitoring on heavy metal pollution in Bangladeshi rivers published between 2010 and 2025, existing datasets suffer from severe fragmentation and usability barriers:
 \begin{enumerate}
     \item \textbf{Isolated Static Formats:} Concentration measurements are locked within unstructured tables in supplementary PDFs, preventing automated ingestion, meta-analysis, or large-scale machine learning.
-    \item \textbf{Inconsistent Georeferencing \& Cross-Basin Collisions:} Published sampling locations often lack verified coordinates or reuse identical local station identifiers across distinct rivers (e.g., station identifiers P08\_S1 through S5 recycled across five separate rivers in one study). Unchecked string joins cause artificial data conflation across geographically disparate basins.
-    \item \textbf{Absence of Fluvial Topological Routing:} Environmental mapping studies typically interpolate river water and sediment metals using two-dimensional planar Euclidean methods (such as Ordinary Kriging or Inverse Distance Weighting). However, rivers are directed dendritic networks governed by upstream flow accumulation, catchment topography, and stream order \citep{Lehner2013}. Planar interpolation creates severe boundary artifacts across dry landmasses and between hydrologically disconnected basins.
-    \item \textbf{Fraction Confounding:} Existing literature frequently fails to distinguish between dissolved aqueous fractions ($<0.45\ \mu\text{m}$ filtered) and total recoverable digestions, or conflates acute water measurements with decadal sediment repositories.
+    \item \textbf{Inconsistent Georeferencing \& Cross-Basin Collisions:} Published sampling locations often lack verified coordinates or reuse identical local station identifiers across distinct rivers (e.g., station identifiers P08\_S1 through S5 recycled across five separate rivers in one article). Unchecked string joins cause artificial data conflation across geographically disparate basins.
+    \item \textbf{Absence of Fluvial Topological Routing:} Conventional environmental mapping investigations typically interpolate river water and sediment metals using two-dimensional planar Euclidean methods (such as Ordinary Kriging or Inverse Distance Weighting). However, rivers are directed dendritic networks governed by upstream flow accumulation, catchment topography, and stream order \citep{Lehner2013}. Planar interpolation creates severe boundary artifacts across dry landmasses and between hydrologically disconnected basins.
+    \item \textbf{Fraction Confounding, Duplicate Campaigns, and Censoring:} Existing literature frequently fails to distinguish between dissolved aqueous fractions ($<0.45\ \mu\text{m}$ filtered) and total recoverable digestions, mixes DTPA-extractable fractions with total acid-digested sediment concentrations, replicates identical campaign matrices across papers, or coerces below-detection-limit (\texttt{BDL}) strings to silent missing values or unflagged zeros.
 \end{enumerate}
 
-To overcome these structural limitations, we created a standardized, quality-controlled, and topologically snapped relational database consolidating published heavy metal measurements in Bangladesh rivers from 2010 through 2025. The resulting database synthesizes 557 analytical records across 28 peer-reviewed studies and 12 river systems into an 8-table relational SQLite architecture (\texttt{heavy\_metal.db}) and open CSV/Parquet formats. Every coordinate-resolved physical station ($n=89$ georeferenced stations within the 222-station register, spanning 62 unique coordinate locations) has been georeferenced and snapped in metric UTM coordinates to the nearest reach segment of the global HydroSHEDS HydroRIVERS hydrographic network, pairing chemical concentrations with upstream catchment area, Strahler stream order, annual discharge, and distance to the river mouth. This dataset provides an essential, ready-to-use digital foundation for researchers, environmental regulators, and spatial hydrologists.
+To overcome these structural limitations, we created a standardized, quality-controlled, and topologically snapped relational database consolidating published heavy metal measurements in Bangladesh rivers from 2010 through 2025. The curated database synthesizes 503 deduplicated primary analytical records across 26 unique non-duplicate campaigns (from 28 audited peer-reviewed articles) and 12 river systems into a 9-table relational SQLite architecture (\texttt{heavy\_metal.db}) and open CSV/Parquet formats. Every coordinate-resolved physical station ($n=88$ georeferenced stations within the 211-station register, spanning 62 unique coordinate locations) has been georeferenced and snapped in metric UTM coordinates to the nearest reach segment of the global HydroSHEDS HydroRIVERS hydrographic network, pairing chemical concentrations with upstream catchment area, Strahler stream order, annual discharge, and distance to the river mouth. This dataset (prepared for co-submission alongside a companion surface-water compliance and spatial-gap synthesis) provides a transparent digital foundation for environmental regulators and spatial hydrologists.
 
 \begin{figure}[htbp]
 \centering
@@ -86,7 +86,7 @@ To overcome these structural limitations, we created a standardized, quality-con
 \section*{Methods}
 
 \subsection*{Literature Compilation and Screening Workflow}
-Data compilation was performed following systematic review protocols across four primary bibliographic sources: Web of Science Core Collection, Scopus, PubMed/MEDLINE, and Google Scholar/institutional repositories for publications between January 2010 and March 2025. Candidate studies were screened against five strict eligibility gates:
+Data compilation followed systematic screening across four primary bibliographic sources: Web of Science Core Collection, Scopus, PubMed/MEDLINE, and Google Scholar/institutional repositories for publications between January 2010 and March 2025. Candidate articles were evaluated against five strict eligibility gates:
 \begin{enumerate}
     \item Field sampling conducted within natural flowing river corridors in Bangladesh.
     \item Explicit numerical reporting of elemental concentrations for at least one target heavy metal (Pb, Cr, Cd, As, Ni, Cu, Zn) with identifiable sample sizes.
@@ -95,37 +95,38 @@ Data compilation was performed following systematic review protocols across four
     \item Publication in peer-reviewed scientific journals.
 \end{enumerate}
 
-Screening of 1,420 initial records identified 28 eligible studies \citep{Page2021}, comprising 11 bed sediment-exclusive investigations, 6 surface water heavy metal-exclusive investigations, 6 dual-medium (sediment and surface water heavy metal) investigations, and 5 bulk physicochemical water quality investigations (yielding 17 total sediment investigations, 12 surface water heavy metal investigations, and 5 bulk physicochemical water quality investigations). The complete screening trail (1,420 candidates $\to$ 838 non-duplicate abstracts $\to$ 74 full-text articles $\to$ 28 included studies) is distributed as \texttt{prisma\_screening\_records.csv}.
+Reconstructed screening counts of 1,420 initial records identified 28 eligible articles \citep{Page2021}, of which primary-PDF verification confirmed 26 unique non-duplicate field campaigns (quarantining 2 cross-article duplicate datasets: P21 $\to$ P20 and P25 $\to$ P28 in \texttt{campaign\_duplicates\_excluded.csv}). The active primary dataset comprises 11 bed sediment-exclusive campaigns, 5 surface water heavy metal-exclusive campaigns, 5 dual-medium (sediment and surface water heavy metal) campaigns, and 5 bulk physicochemical water quality campaigns (yielding 16 unique sediment campaigns, 11 unique surface water heavy metal campaigns, and 5 bulk water quality campaigns). The reconstructed screening trail (1,420 candidates $\to$ 838 non-duplicate abstracts $\to$ 74 full-text articles $\to$ 28 audited articles / 26 unique primary campaigns) is distributed as \texttt{prisma\_screening\_records.csv} explicitly flagged as a retrospective audit estimate.
 
 \subsection*{Relational Schema Design \& Data Harmonization}
-The database was structured into an 8-table normalized relational schema implemented in SQLite (\texttt{heavy\_metal.db}) with foreign key integrity and distributed as flat CSV and Apache Parquet tables:
+To guarantee referential integrity, remove within-article cloned rows (42 cloned rows removed across P14, P18, P20, and P24), and prevent station identifier collisions, data are structured across nine interrelated tables inside \texttt{heavy\_metal.db} (plus CSV/Parquet mirrors):
 \begin{enumerate}
-    \item \textbf{\texttt{studies}:} Contains study-level metadata, including \texttt{Study\_ID}, Digital Object Identifier (\texttt{DOI}), publication year, journal name, analytical instrument, digestion protocol, quality-assurance flags, and overall study quality score.
-    \item \textbf{\texttt{stations}:} Primary register of 222 distinct physical sampling locations. To eliminate cross-river identifier collisions, each physical location is indexed by a canonical composite primary key \texttt{Station\_UID} (\texttt{Paper\_No\_River\_Station\_No}), while preserving the original published \texttt{Station\_ID} for backward compatibility. Contains standardized river name, administrative division, district, validated WGS84 decimal degrees (\texttt{Lat\_WGS84}, \texttt{Lon\_WGS84}), and coordinate classification (89 georeferenced stations across 62 unique coordinate pairs, 133 descriptive gazetteer stations).
-    \item \textbf{\texttt{water\_data}:} Contains 268 surface water observation records, linked by \texttt{Station\_UID} and \texttt{Study\_ID}, spanning in-situ physicochemical parameters, dissolved/total metal concentrations, and a 3-tier \texttt{Water\_Phase\_Class} harmonization taxonomy.
-    \item \textbf{\texttt{sediment\_data}:} Contains 289 bed sediment observation records, linked by \texttt{Station\_UID} and \texttt{Study\_ID}, spanning grain size fractions, organic carbon, and trace metal concentrations.
-    \item \textbf{\texttt{master\_harmonized}:} Denormalized synthesis of all 557 analytical records linking water and sediment assays with spatial coordinates and station identifiers.
-    \item \textbf{\texttt{station\_hydrorivers\_matched}:} Topological reach join table linking all 89 georeferenced stations via \texttt{Station\_UID} to HydroSHEDS reach identifiers (\texttt{HYRIV\_ID}) with Euclidean snapping distances computed in metric projection.
-    \item \textbf{\texttt{study\_extraction\_evidence}:} Comprehensive 8-domain CEE critical appraisal matrix for all 28 included studies, documenting distinct physical station counts, unique coordinate locations, analytical instruments, and curator provenance status.
-    \item \textbf{\texttt{prisma\_screening\_records}:} Machine-readable PRISMA 2020 screening log summarizing all 1,420 screened records across 16 funnel stages and exclusion categories.
+    \item \textbf{\texttt{studies}:} Contains article-level metadata, including \texttt{Study\_ID}, Digital Object Identifier (\texttt{DOI}), publication year, journal name, analytical instrument, digestion protocol, \texttt{Campaign\_Duplicate\_Of}, and \texttt{Primary\_Campaign\_Included} flags.
+    \item \textbf{\texttt{stations}:} Primary register of 211 distinct physical sampling locations. To eliminate cross-river identifier collisions, each physical location is indexed by a canonical composite primary key \texttt{Station\_UID} (\texttt{Paper\_No\_River\_Station\_No}), while preserving the original published \texttt{Station\_ID} for backward compatibility. Contains standardized river name, administrative division, validated WGS84 decimal degrees (\texttt{Lat\_WGS84}, \texttt{Lon\_WGS84}), and coordinate classification (88 georeferenced stations across 62 unique coordinate pairs, 123 descriptive gazetteer stations).
+    \item \textbf{\texttt{water\_data}:} Contains 253 deduplicated primary surface water observation records, linked by \texttt{Station\_UID} and \texttt{Study\_ID}, spanning in-situ physicochemical parameters, dissolved/total metal concentrations, explicit censoring columns (\texttt{Censored\_Flag}, \texttt{<el>\_Censored}, \texttt{<el>\_LOD\_mg\_L}), and a 3-tier \texttt{Water\_Phase\_Class} taxonomy.
+    \item \textbf{\texttt{sediment\_data}:} Contains 250 deduplicated primary bed sediment observation records, linked by \texttt{Station\_UID} and \texttt{Study\_ID}, spanning grain size fractions, organic carbon, acid-digested trace metal concentrations, explicit censoring columns, and separated DTPA-extractable columns (\texttt{Cu\_DTPA\_mg\_kg\_dw}, \texttt{Zn\_DTPA\_mg\_kg\_dw} for P17).
+    \item \textbf{\texttt{master\_harmonized}:} Denormalized synthesis of all 503 deduplicated primary analytical records linking water and sediment assays with spatial coordinates and station identifiers.
+    \item \textbf{\texttt{station\_hydrorivers\_matched}:} Topological reach join table linking all 88 georeferenced stations via \texttt{Station\_UID} to HydroSHEDS reach identifiers (\texttt{HYRIV\_ID}) with Euclidean snapping distances computed in metric projection.
+    \item \textbf{\texttt{study\_extraction\_evidence}:} Comprehensive 8-domain CEE critical appraisal matrix for all 28 audited articles, documenting distinct physical station counts, unique coordinate locations, analytical instruments, and curator provenance status.
+    \item \textbf{\texttt{prisma\_screening\_records}:} Machine-readable screening log summarizing the reconstructed funnel across 16 stages with explicit \texttt{Provenance\_Type} attribution.
+    \item \textbf{\texttt{campaign\_duplicates\_excluded}:} Quarantine register holding the 12 cross-article duplicate rows (2 water rows from P21 matched to P20; 10 sediment rows from P25 matched to P28) for complete auditability without inflating primary analyses.
 \end{enumerate}
 
 \subsection*{Coordinate Verification \& Topological HydroRIVERS Snapping}
 Published coordinates were audited, cleansed of typographical errors, and standardized to WGS84 decimal degrees (EPSG:4326). Coordinate ranges were resolved against primary text maps to identify discrete physical station locations.
 
-All coordinate-resolved sampling stations ($N=89$ distinct physical stations with verified coordinates across 62 unique coordinate pairs; 133 descriptive entries lacked numeric coordinates in source literature) were projected to metric UTM Zone 45N (EPSG:32645)---eliminating the +9.2\% planar distance inflation associated with spherical Web Mercator (EPSG:3857) at latitude 23.5$^\circ$N---and snapped to the nearest HydroSHEDS HydroRIVERS v1.0 reach centerline polyline \citep{Lehner2013} using Euclidean nearest-neighbor search. Snapping distance offsets were computed:
+All coordinate-resolved sampling stations ($N=88$ distinct physical stations with verified coordinates across 62 unique coordinate pairs; 123 descriptive entries lacked numeric coordinates in source literature) were projected to metric UTM Zone 45N (EPSG:32645)---eliminating the +9.2\% planar distance inflation associated with spherical Web Mercator (EPSG:3857) at latitude 23.5$^\circ$N---and snapped to the nearest HydroSHEDS HydroRIVERS v1.0 reach centerline polyline \citep{Lehner2013} using Euclidean nearest-neighbor search. Snapping distance offsets were computed:
 \begin{itemize}
-    \item 66.3\% of stations ($n=59$) snapped within 500 meters of the reach centerline polyline;
-    \item 96.6\% of stations ($n=86$) snapped within 1,000 meters;
-    \item Only 3 stations (3.4\%) exceeded 1,000 meters: station \texttt{P20\_Rupsa\_S1} in the wide tidal Rupsa River estuary (1,854.4~meters), station \texttt{P08\_Padma\_S1} along the wide braided Padma River mainstem (1,406.9~meters), and station \texttt{P27\_Padma\_S1} on the Padma mainstem (1,026.6~meters), consistent with deltaic estuarine channel widths, tidal braiding, and historical river meandering in the Bengal floodplain \citep{Goodbred1999} (mean offset: 460.5~meters, median: 364.9~meters, max: 1,854.4~meters).
+    \item 67.0\% of stations ($n=59$) snapped within 500 meters of the reach centerline polyline;
+    \item 96.6\% of stations ($n=85$) snapped within 1,000 meters;
+    \item Only 3 stations (3.4\%) exceeded 1,000 meters: station \texttt{P20\_Rupsa\_S1} in the wide tidal Rupsa River estuary (1,854.4~meters), station \texttt{P08\_Padma\_S1} along the wide braided Padma River mainstem (1,406.9~meters), and station \texttt{P27\_Padma\_S1} on the Padma mainstem (1,026.6~meters), consistent with deltaic estuarine channel widths, tidal braiding, and historical river meandering in the Bengal floodplain \citep{Goodbred1999} (mean offset: 456.1~meters, median: 355.4~meters, max: 1,854.4~meters).
 \end{itemize}
 
-\subsection*{Unit Harmonization and Censoring Protocols}
-Measurement units were audited against primary publications:
+\subsection*{Unit Harmonization, Primary-PDF Errata, and Censoring Protocols}
+Measurement units and raw spreadsheets were audited directly against all 28 source PDFs via declarative overrides (\texttt{data/raw/pdf\_errata\_overrides.json}):
 \begin{itemize}
-    \item \textbf{Sediment Assays ($N=289$):} Harmonized strictly to milligrams per kilogram dry weight ($\text{mg/kg dw}$).
-    \item \textbf{Surface Water Assays ($N=268$):} Harmonized to milligrams per liter ($\text{mg/L}$) and micrograms per liter ($\mu\text{g/L}$).
-    \item \textbf{Censored Observations ($<\text{LOD}$):} Reported non-detects were flagged explicitly (\texttt{Censored\_Flag = 1}), preserving the original reported detection limit without arbitrary substitution.
+    \item \textbf{Sediment Assays ($N=250$):} Harmonized strictly to milligrams per kilogram dry weight ($\text{mg/kg dw}$). Two source-table errors were corrected: P10 \texttt{Cd\_mg\_kg\_dw} was restored to true PDF Table~2 values (0.77--1.17~mg/kg dw; replacing mistakenly copied Cr values up to 65.47~mg/kg dw), and P17 DTPA-extractable Cu and Zn values were moved to \texttt{Cu\_DTPA\_mg\_kg\_dw} and \texttt{Zn\_DTPA\_mg\_kg\_dw} rather than polluting total digest columns.
+    \item \textbf{Surface Water Assays ($N=253$):} Harmonized to milligrams per liter ($\text{mg/L}$) and micrograms per liter ($\mu\text{g/L}$). P06 Table~2 concentrations were restored directly from $\mu\text{g/L}$ tables (recovering August/December Pb detections of 0.015--0.021~mg/L, exact March Zn of 0.01651--0.01655~mg/L, and exact $<$LOD bounds).
+    \item \textbf{Censored Observations ($<\text{LOD}$ / \texttt{BDL} / Non-Detect Zeros):} All 23 censored water rows and 2 censored sediment rows are explicitly encoded via \texttt{Censored\_Flag = 1}, per-metal indicator columns (\texttt{<el>\_Censored}), and numeric detection limit columns (\texttt{<el>\_LOD\_mg\_L}, \texttt{<el>\_LOD\_mg\_kg\_dw}), with censored concentrations set to \texttt{NaN} rather than arbitrary unflagged zeros or silent coercions.
 \end{itemize}
 
 \section*{Data Records}
@@ -144,15 +145,16 @@ The primary files and structured relational tables are summarized in Table~\ref{
 \toprule
 File Path & Format & Records & Description \\
 \midrule
-\texttt{data/processed/heavy\_metal.db} & SQLite & 8 tables, 2 views & Master relational database with foreign key constraints and topological views \\
-\texttt{data/processed/water\_data.csv} & CSV / Parquet & 268 rows, 51 cols & Surface water assays with physicochemical, metal, and \texttt{Water\_Phase\_Class} fields (184 georeferenced) \\
-\texttt{data/processed/sediment\_data.csv} & CSV / Parquet & 289 rows, 33 cols & Bed sediment assays with grain size and trace metals (134 georeferenced) \\
-\texttt{data/processed/stations.csv} & CSV / Parquet & 222 rows, 15 cols & Normalized physical station register (89 georeferenced stations across 62 unique locations; 133 descriptive entries) with \texttt{Station\_UID} \\
-\texttt{data/processed/studies.csv} & CSV / Parquet & 28 rows, 8 cols & Study metadata, instrumentation, DOIs, and QA/QC rubric \\
-\texttt{data/processed/master\_harmonized.csv} & CSV / Parquet & 557 rows, 60 cols & Denormalized master assay table linking water and sediment with \texttt{Station\_UID} \\
-\texttt{data/processed/station\_hydrorivers\_matched.csv} & CSV / Parquet & 89 rows, 20 cols & Metric UTM 45N topological reach join table with \texttt{HYRIV\_ID} and snapping distances \\
-\texttt{data/processed/study\_extraction\_evidence.csv} & CSV / Parquet & 28 rows, 24 cols & CEE 8-domain evidence extraction matrix with physical station counts, unique coords, and QA/QC fields \\
-\texttt{data/processed/prisma\_screening\_records.csv} & CSV / Parquet & 16 rows, 5 cols & Machine-readable PRISMA 2020 screening log summarizing 1,420 screened records \\
+\texttt{data/processed/heavy\_metal.db} & SQLite & 9 tables, 2 views & Master relational database with foreign key constraints and topological views \\
+\texttt{data/processed/water\_data.csv} & CSV / Parquet & 253 rows, 72 cols & Surface water assays with physicochemical, metal, censoring, and \texttt{Water\_Phase\_Class} fields (171 georeferenced) \\
+\texttt{data/processed/sediment\_data.csv} & CSV / Parquet & 250 rows, 56 cols & Bed sediment assays with grain size, trace metals, DTPA fractions, and censoring columns (107 georeferenced) \\
+\texttt{data/processed/stations.csv} & CSV / Parquet & 211 rows, 15 cols & Normalized physical station register (88 georeferenced stations across 62 unique locations; 123 descriptive entries) with \texttt{Station\_UID} \\
+\texttt{data/processed/studies.csv} & CSV / Parquet & 28 rows, 12 cols & Source article metadata, instrumentation, DOIs, deduplicated record counts, and duplicate-campaign flags \\
+\texttt{data/processed/master\_harmonized.csv} & CSV / Parquet & 503 rows, 84 cols & Denormalized primary assay table linking water and sediment with \texttt{Station\_UID} and censoring flags \\
+\texttt{data/processed/station\_hydrorivers\_matched.csv} & CSV / Parquet & 88 rows, 20 cols & Metric UTM 45N topological reach join table with \texttt{HYRIV\_ID} and snapping distances \\
+\texttt{data/processed/study\_extraction\_evidence.csv} & CSV / Parquet & 28 rows, 27 cols & CEE 8-domain evidence extraction matrix with physical station counts, unique coords, and QA/QC fields \\
+\texttt{data/processed/prisma\_screening\_records.csv} & CSV / Parquet & 16 rows, 6 cols & Machine-readable screening log with explicit \texttt{Provenance\_Type} attribution \\
+\texttt{data/processed/campaign\_duplicates\_excluded.csv} & CSV / Parquet & 12 rows, 86 cols & Quarantined cross-article duplicate rows (P21 $\to$ P20; P25 $\to$ P28) \\
 \texttt{data/raw/hydrorivers\_bangladesh.gpkg} & GeoPackage & 55,668 reaches & Clipped national HydroRIVERS v1.0 stream network (containing 2,224 major reaches with Strahler $\ge 4$, $Q \ge 50\text{ m}^3/\text{s}$) \\
 \bottomrule
 \end{tabular}%
@@ -172,20 +174,20 @@ Table~\ref{tab:summary} provides summary statistics across all target trace meta
 \toprule
 Element & Medium & Unit & $N$ & Median & Mean & IQR & Min & Max \\
 \midrule
-\textbf{Lead (Pb)} & Water & mg/L & 146 & 0.0286 & 0.0818 & 0.0849 & 0.0044 & 0.7000 \\
-& Sediment & mg/kg dw & 289 & 30.62 & 104.05 & 42.68 & 0.34 & 3312.00 \\
-\textbf{Chromium (Cr)} & Water & mg/L & 160 & 0.0710 & 0.3131 & 0.0724 & 0.0047 & 7.5500 \\
-& Sediment & mg/kg dw & 274 & 46.27 & 156.05 & 62.88 & 4.74 & 1884.00 \\
-\textbf{Cadmium (Cd)} & Water & mg/L & 132 & 0.0028 & 0.0130 & 0.0100 & 0.0000 & 0.1230 \\
-& Sediment & mg/kg dw & 269 & 1.77 & 5.57 & 3.83 & 0.01 & 65.47 \\
-\textbf{Arsenic (As)} & Water & mg/L & 122 & 0.0152 & 0.0351 & 0.0278 & 0.0000 & 0.3520 \\
-& Sediment & mg/kg dw & 228 & 10.16 & 13.57 & 13.25 & 0.01 & 67.00 \\
-\textbf{Nickel (Ni)} & Water & mg/L & 104 & 0.0888 & 0.3467 & 0.1803 & 0.0006 & 2.8880 \\
-& Sediment & mg/kg dw & 235 & 40.62 & 67.61 & 57.15 & 2.16 & 539.00 \\
-\textbf{Copper (Cu)} & Water & mg/L & 105 & 0.0888 & 0.2649 & 0.1720 & 0.0050 & 2.1790 \\
-& Sediment & mg/kg dw & 235 & 49.00 & 73.44 & 62.78 & 0.25 & 712.00 \\
-\textbf{Zinc (Zn)} & Water & mg/L & 79 & 0.4000 & 0.5767 & 0.8244 & 0.0079 & 3.2000 \\
-& Sediment & mg/kg dw & 88 & 28.31 & 43.06 & 52.67 & 0.02 & 298.04 \\
+\textbf{Lead (Pb)} & Water & mg/L & 135 & 0.0330 & 0.0871 & 0.0944 & 0.0044 & 0.7000 \\
+& Sediment & mg/kg dw & 250 & 30.73 & 114.88 & 44.49 & 0.34 & 3312.00 \\
+\textbf{Chromium (Cr)} & Water & mg/L & 143 & 0.0785 & 0.3475 & 0.0737 & 0.0047 & 7.5500 \\
+& Sediment & mg/kg dw & 235 & 47.08 & 171.80 & 71.02 & 4.74 & 1884.00 \\
+\textbf{Cadmium (Cd)} & Water & mg/L & 110 & 0.0042 & 0.0153 & 0.0136 & 0.0000 & 0.1230 \\
+& Sediment & mg/kg dw & 230 & 1.60 & 3.61 & 3.47 & 0.01 & 52.50 \\
+\textbf{Arsenic (As)} & Water & mg/L & 101 & 0.0210 & 0.0414 & 0.0360 & 0.0010 & 0.3520 \\
+& Sediment & mg/kg dw & 189 & 11.56 & 13.60 & 13.43 & 0.01 & 67.00 \\
+\textbf{Nickel (Ni)} & Water & mg/L & 95 & 0.1000 & 0.3791 & 0.2770 & 0.0006 & 2.8880 \\
+& Sediment & mg/kg dw & 209 & 39.40 & 68.45 & 61.54 & 2.16 & 539.00 \\
+\textbf{Copper (Cu)} & Water & mg/L & 94 & 0.0945 & 0.2952 & 0.3848 & 0.0051 & 2.1790 \\
+& Sediment & mg/kg dw & 194 & 51.59 & 82.26 & 72.25 & 0.62 & 712.00 \\
+\textbf{Zinc (Zn)} & Water & mg/L & 79 & 0.4000 & 0.5770 & 0.8244 & 0.0079 & 3.2000 \\
+& Sediment & mg/kg dw & 73 & 35.29 & 51.90 & 41.97 & 0.52 & 298.04 \\
 \bottomrule
 \end{tabular}%
 }
@@ -197,23 +199,23 @@ Element & Medium & Unit & $N$ & Median & Mean & IQR & Min & Max \\
 Primary numerical extraction, unit conversion, and coordinate resolution across all 28 articles were performed by a single curator (\texttt{Lead Curator}) directly against primary PDF source tables and cross-logged in \texttt{study\_extraction\_evidence.csv} (\texttt{Verification\_Status} = ``Single-curator audit reconciled against primary PDFs (P01-P28); dual-reviewer CEE sign-off pending'') and \texttt{data/results/surface\_water\_synthesis/audit\_log.csv}. Because an independent double-blind second-reviewer audit has not yet been completed, all downstream invariants---including composite \texttt{Station\_UID} uniqueness, WGS84 bounding-box checks, metric UTM Zone 45N HydroRIVERS snapping distance limits, instrument classification alignment across all tables, and CSV-to-SQLite row parity---are continuously enforced by an automated Python verification test suite (\texttt{tests/test\_repository\_integrity.py}).
 
 \subsection*{Instrumental Sensitivity Stratification \& Sample Phase Validation}
-Historical syntheses often conflate Flame Atomic Absorption Spectrometry (Flame-AAS) detection limits ($\text{DL} = 0.005$--$0.050$~mg/L) with genuine environmental concentrations, and confound dissolved aqueous fractions with total acid-digested or unfiltered samples. We formally validated analytical accuracy across the 162 surface water metal assays by stratifying observations between high-sensitivity spectrometry (GF-AAS, HG-AAS, and ICP-MS with sub-$\mu\text{g/L}$ detection limits; $N=97$ for Pb, Cr, Cd, As across 6 studies, $N=47$ for Ni) and Flame-AAS ($N=49$ Pb, $N=63$ Cr, $N=35$ Cd, $N=25$ As, $N=57$ Ni, including mixed Flame/GF-AAS assays where reported in P11). Across high-sensitivity assays, dissolved Lead exhibited a median of \textbf{0.0200~mg/L}, with \textbf{83.5\%} of records exceeding the WHO 0.010~mg/L potable threshold (Table~\ref{tab:instrument}). Further, every water record is explicitly tagged with a three-tier \texttt{Water\_Phase\_Class} (\texttt{Pre\_Acid\_045um\_Dissolved}, \texttt{Post\_Digest\_Total}, or \texttt{Unfiltered\_or\_Coarse}) so users can isolate strictly filtered dissolved fractions without phase confounding.
+Historical compilations often conflate Flame Atomic Absorption Spectrometry (Flame-AAS) detection limits ($\text{DL} = 0.005$--$0.050$~mg/L) with genuine environmental concentrations, and confound dissolved aqueous fractions with total acid-digested or unfiltered samples. We stratified detected surface-water trace-metal assays ($N=147$ trace element rows across 11 unique campaigns) between high-sensitivity spectrometry (GF-AAS, HG-AAS, and ICP-MS with sub-$\mu\text{g/L}$ detection limits; $N=82$ for Pb, Cd, As, $N=88$ for Cr including element-specific GF-AAS in P11, $N=42$ for Ni) and Flame-AAS ($N=53$ Pb, $N=55$ Cr, $N=28$ Cd, $N=17$ As, $N=53$ Ni; Table~\ref{tab:instrument}). Across high-sensitivity assays, dissolved Lead exhibited a median of \textbf{0.0222~mg/L}, with \textbf{86.6\%} of detected records exceeding the WHO 0.010~mg/L potable threshold, and all five metals showed statistically significant detection-tier divergence ($p \le 0.0029$). Further, every water record is explicitly tagged with a three-tier \texttt{Water\_Phase\_Class} (\texttt{Pre\_Acid\_045um\_Dissolved}, \texttt{Post\_Digest\_Total}, or \texttt{Unfiltered\_or\_Coarse}) so users can isolate strictly filtered dissolved fractions without phase confounding.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Validation of trace metal concentrations across analytical spectrometry tiers in surface water assays ($N=162$ trace element rows).}
+\caption{Stratification of detected trace metal concentrations across analytical spectrometry tiers in primary surface water assays ($N=147$ trace element rows).}
 \label{tab:instrument}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 Element & High-Sens Median & High-Sens WHO Exceed (\%) & Flame-AAS Median & Flame-AAS WHO Exceed (\%) & Mann-Whitney $U$ & $p$-value \\
 \midrule
-\textbf{Lead (Pb)} & 0.0200 mg/L ($N=97$) & 83.5\% & 0.1500 mg/L ($N=49$) & 89.8\% & 666.0 & $<0.001$ ($1.37\times 10^{-12}$) \\
-\textbf{Chromium (Cr)} & 0.0532 mg/L ($N=97$) & 53.6\% & 0.0910 mg/L ($N=63$) & 71.4\% & 2044.5 & $<0.001$ ($4.17\times 10^{-4}$) \\
-\textbf{Cadmium (Cd)} & 0.0014 mg/L ($N=97$) & 36.1\% & 0.0110 mg/L ($N=35$) & 68.6\% & 682.0 & $<0.001$ ($1.66\times 10^{-7}$) \\
-\textbf{Arsenic (As)} & 0.0150 mg/L ($N=97$) & 55.7\% & 0.0900 mg/L ($N=25$) & 52.0\% & 1028.0 & $0.243$ \\
-\textbf{Nickel (Ni)} & 0.0430 mg/L ($N=47$) & 31.9\% & 0.1500 mg/L ($N=57$) & 73.7\% & 659.5 & $<0.001$ ($9.05\times 10^{-6}$) \\
+\textbf{Lead (Pb)} & 0.0222 mg/L ($N=82$) & 86.6\% & 0.1400 mg/L ($N=53$) & 90.6\% & 772.0 & $<0.001$ ($2.78\times 10^{-10}$) \\
+\textbf{Chromium (Cr)} & 0.0701 mg/L ($N=88$) & 65.9\% & 0.1000 mg/L ($N=55$) & 70.9\% & 1702.0 & $0.0029$ \\
+\textbf{Cadmium (Cd)} & 0.0016 mg/L ($N=82$) & 42.7\% & 0.0250 mg/L ($N=28$) & 85.7\% & 349.0 & $<0.001$ ($4.25\times 10^{-8}$) \\
+\textbf{Arsenic (As)} & 0.0194 mg/L ($N=82$) & 65.9\% & 0.1300 mg/L ($N=17$) & 76.5\% & 252.0 & $<0.001$ ($3.72\times 10^{-5}$) \\
+\textbf{Nickel (Ni)} & 0.0486 mg/L ($N=42$) & 35.7\% & 0.2000 mg/L ($N=53$) & 79.2\% & 471.5 & $<0.001$ ($1.56\times 10^{-6}$) \\
 \bottomrule
 \end{tabular}%
 }

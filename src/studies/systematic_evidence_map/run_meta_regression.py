@@ -17,8 +17,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
-from sklearn.linear_model import LogisticRegression
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr, norm
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
 
 # Deterministic random seed
 np.random.seed(42)
@@ -37,6 +38,7 @@ print("=" * 75)
 df_water = pd.read_csv('data/processed/water_data.csv')
 df_sediment = pd.read_csv('data/processed/sediment_data.csv')
 df_studies = pd.read_csv('data/processed/studies.csv')
+df_ev = pd.read_csv('data/processed/study_extraction_evidence.csv')
 
 # Benchmarks
 WATER_BENCHMARKS = {
@@ -83,6 +85,15 @@ n_elig = int(df_prisma[df_prisma['Stage'] == 'Eligibility']['Records_Identified'
 n_excl_ft = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Full_Text']['Records_Identified'].sum())
 n_incl = int(df_prisma[df_prisma['Stage'] == 'Included']['Records_Identified'].sum())
 
+n_sed_only_studies = int((df_ev['Sample_Types'].str.strip() == 'Sediment').sum())
+n_wat_metal_mask = df_water[['As_mg_L', 'Cr_mg_L', 'Cd_mg_L', 'Pb_mg_L', 'Cu_mg_L', 'Zn_mg_L', 'Ni_mg_L']].notna().any(axis=1)
+n_wat_metal_assays = int(n_wat_metal_mask.sum())
+k_wat_metal_studies = int(df_water.loc[n_wat_metal_mask, 'Study_ID'].nunique())
+n_wat_bulk_assays = int((~n_wat_metal_mask).sum())
+k_wat_bulk_studies = int(df_water.loc[~n_wat_metal_mask, 'Study_ID'].nunique())
+k_unique_campaigns = int(df_ev['Primary_Campaign_Included'].sum()) if 'Primary_Campaign_Included' in df_ev.columns else int(len(df_ev))
+n_core4_panel = int(df_water[['As_mg_L', 'Cd_mg_L', 'Cr_mg_L', 'Pb_mg_L']].notna().all(axis=1).sum())
+
 prisma_counts = {
     'Identified_Records_Databases': n_ident,
     'Duplicates_Removed': n_dedup,
@@ -91,12 +102,16 @@ prisma_counts = {
     'FullText_Articles_Retrieved': n_elig,
     'Excluded_Methodological_Deficits': n_excl_ft,
     'Included_Studies_Total': n_incl,
-    'Included_Sediment_Only_Studies': 11,
-    'Included_Bulk_Physchem_Studies': 5,
-    'Included_Surface_Water_Metals_Studies': 12,
+    'Included_Unique_Primary_Campaigns': k_unique_campaigns,
+    'Included_Sediment_Only_Studies': n_sed_only_studies,
+    'Included_Bulk_Physchem_Studies': k_wat_bulk_studies,
+    'Included_Surface_Water_Metals_Studies': k_wat_metal_studies,
     'Total_Sediment_Assays': len(df_sediment),
     'Total_Water_Assays': len(df_water),
-    'Total_Combined_Records': len(df_sediment) + len(df_water)
+    'Total_Water_Metal_Assays': n_wat_metal_assays,
+    'Total_Water_Bulk_Assays': n_wat_bulk_assays,
+    'Total_Combined_Records': len(df_sediment) + len(df_water),
+    'Screening_Provenance_Note': 'Identification-to-eligibility counts are retrospective audit estimates; included corpus reflects direct primary-PDF audit with 2 cross-study duplicates quarantined.'
 }
 with open(f"{OUT_DIR}/prisma_flow_counts.json", 'w') as f:
     json.dump(prisma_counts, f, indent=2)
@@ -138,19 +153,28 @@ df_sed_summary.to_csv(f"{OUT_DIR}/sediment_enrichment_summary.csv", index=False)
 print("Saved sediment_enrichment_summary.csv")
 
 # -----------------------------------------------------------------------------
-# 4. META-REGRESSION: EXCEEDANCE ~ INSTRUMENT + URBAN + SEASON
+# 4. META-REGRESSION: SEPARATION-GUARDED UNIVARIABLE CLUSTER-ROBUST LOGIT
 # -----------------------------------------------------------------------------
-print("\n--- Running Multivariable Pooled Logistic Regression across Surface Water Metals ---")
-# Merge water records with study detection methods
-merged = pd.merge(df_water, df_studies[['Study_ID', 'Detection_Method']], on='Study_ID', how='left')
+print("\n--- Running Separation-Guarded Cluster-Robust Meta-Regression across Surface Water Metals ---")
+# Derive instrument tier strictly from PDF-audited Analytical_Instrument_Class (+ P11 element split)
+merged = pd.merge(df_water, df_ev[['Study_ID', 'Analytical_Instrument_Class']], on='Study_ID', how='left')
 
-high_sens_keywords = ['ICP-MS', 'GF-AAS', 'HG-AAS', 'ZEEnit']
-merged['Is_High_Sens'] = merged['Detection_Method'].apply(
-    lambda x: 1 if any(k in str(x) for k in high_sens_keywords) else 0
-)
+def element_high_sens_flag(study_id, inst_class, element):
+    if study_id == 'P11':
+        if element in {'Cr', 'Cd'}:
+            return 1.0
+        if element in {'Cu', 'Zn'}:
+            return 0.0
+        return np.nan
+    s = str(inst_class)
+    if any(k in s for k in ('ICP-MS', 'GF-AAS', 'HG-AAS')):
+        return 1.0
+    if 'Flame-AAS' in s or 'FAAS' in s or 'AAS' in s:
+        return 0.0
+    return np.nan
 
 urban_rivers = ['Buriganga', 'Turag', 'Shitalakhya', 'Dhaleshwari', 'Balu', 'Karnaphuli']
-merged['Is_Urban_Corridor'] = merged['River'].isin(urban_rivers).astype(int)
+merged['Is_Urban_Corridor'] = merged['River'].isin(urban_rivers).astype(float)
 
 merged['Season_Clean'] = merged['Season'].map({
     'Winter': 'dry', 'winter': 'dry',
@@ -159,8 +183,8 @@ merged['Season_Clean'] = merged['Season'].map({
     'Spring': 'pre_monsoon', 'Late Autumn': 'post_monsoon'
 }).fillna('unclassified')
 
-merged['Season_Dry'] = (merged['Season_Clean'] == 'dry').astype(int)
-merged['Season_Premonsoon'] = (merged['Season_Clean'] == 'pre_monsoon').astype(int)
+merged['Season_Dry'] = np.where(merged['Season_Clean'].isin(['dry', 'wet']), (merged['Season_Clean'] == 'dry').astype(float), np.nan)
+merged['Season_Premonsoon'] = np.where(merged['Season_Clean'].isin(['pre_monsoon', 'wet']), (merged['Season_Clean'] == 'pre_monsoon').astype(float), np.nan)
 
 meta_reg_results = []
 covars = ['Is_High_Sens', 'Is_Urban_Corridor', 'Season_Dry', 'Season_Premonsoon']
@@ -168,68 +192,86 @@ covars = ['Is_High_Sens', 'Is_Urban_Corridor', 'Season_Dry', 'Season_Premonsoon'
 for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
     col = f"{el}_mg_L"
     thresh = WATER_BENCHMARKS[el]['who']
-    valid = merged.dropna(subset=[col]).copy()
-    valid['Target'] = (valid[col] > thresh).astype(int)
-    
-    n_total = len(valid)
-    n_events = int(valid['Target'].sum())
-    
-    if n_events == 0 or n_events == n_total:
-        continue
-        
-    X = valid[covars].values
-    y = valid['Target'].values
-    studies = valid['Study_ID'].values
-    unique_studies = np.unique(studies)
-    k_studies = len(unique_studies)
-    
-    # Fit point model (L2 regularization by default in sklearn>=1.8)
-    clf = LogisticRegression(C=10.0, solver='lbfgs', max_iter=1000)
-    clf.fit(X, y)
-    point_coefs = clf.coef_[0]
-    
-    # Cluster bootstrap for robust standard errors & 95% CIs
-    B = 2000
-    boot_coefs = []
-    by_study_idx = {s: np.where(studies == s)[0] for s in unique_studies}
-    
-    for _ in range(B):
-        samp_studies = rng.choice(unique_studies, size=k_studies, replace=True)
-        samp_idx = np.concatenate([by_study_idx[s] for s in samp_studies])
-        X_b = X[samp_idx]
-        y_b = y[samp_idx]
-        if len(np.unique(y_b)) < 2:
+    valid_all = merged.dropna(subset=[col]).copy()
+    valid_all['Target'] = (valid_all[col] > thresh).astype(int)
+    valid_all['Is_High_Sens'] = valid_all.apply(
+        lambda r: element_high_sens_flag(r['Study_ID'], r['Analytical_Instrument_Class'], el), axis=1
+    )
+
+    for cov in covars:
+        sub = valid_all.dropna(subset=[cov]).copy()
+        if len(sub) < 6 or sub['Target'].nunique() < 2 or sub[cov].nunique() < 2:
             continue
-        clf_b = LogisticRegression(C=10.0, solver='lbfgs', max_iter=1000)
-        clf_b.fit(X_b, y_b)
-        boot_coefs.append(clf_b.coef_[0])
-        
-    boot_coefs = np.array(boot_coefs)
-    
-    for i, cov in enumerate(covars):
-        beta = point_coefs[i]
-        or_val = np.exp(beta)
-        ci_lo_beta, ci_hi_beta = np.percentile(boot_coefs[:, i], [2.5, 97.5])
-        or_lo = np.exp(ci_lo_beta)
-        or_hi = np.exp(ci_hi_beta)
-        
-        # Two-tailed bootstrap p-value
-        p_val = 2.0 * min((boot_coefs[:, i] <= 0).mean(), (boot_coefs[:, i] >= 0).mean())
+        n_total = len(sub)
+        k_studies = int(sub['Study_ID'].nunique())
+        n_events = int(sub['Target'].sum())
+        k_pos = int(sub[sub[cov] == 1]['Study_ID'].nunique())
+        k_neg = int(sub[sub[cov] == 0]['Study_ID'].nunique())
+
+        # 2x2 cell counts: (cov=1,y=1)=a, (cov=1,y=0)=b, (cov=0,y=1)=c, (cov=0,y=0)=d
+        a = int(((sub[cov] == 1) & (sub['Target'] == 1)).sum())
+        b = int(((sub[cov] == 1) & (sub['Target'] == 0)).sum())
+        c = int(((sub[cov] == 0) & (sub['Target'] == 1)).sum())
+        d = int(((sub[cov] == 0) & (sub['Target'] == 0)).sum())
+        min_cell = min(a, b, c, d)
+
+        use_gee = (min_cell >= 2) and (min(k_pos, k_neg) >= 2)
+        sep_status = 'Non_Separated_Cluster_GEE'
+        fit_ok = False
+        if use_gee:
+            try:
+                gee_mod = smf.gee(
+                    f"Target ~ {cov}",
+                    groups="Study_ID",
+                    data=sub,
+                    family=sm.families.Binomial(),
+                    cov_type="robust",
+                ).fit(maxiter=200)
+                beta = float(gee_mod.params[cov])
+                se_rob = float(gee_mod.bse[cov])
+                if np.isfinite(beta) and np.isfinite(se_rob) and abs(beta) < 5.0 and se_rob < 4.0:
+                    ci_lo_b = beta - 1.96 * se_rob
+                    ci_hi_b = beta + 1.96 * se_rob
+                    p_val = float(2.0 * (1.0 - norm.cdf(abs(beta / max(se_rob, 1e-8)))))
+                    fit_ok = True
+            except Exception:
+                fit_ok = False
+
+        if not fit_ok:
+            # Guard against separation/small-k with Haldane-Anscombe +0.5 penalized log-OR & cluster-inflated SE
+            sep_status = 'Quasi_Separated_or_SmallK_Penalized'
+            beta = float(np.log(((a + 0.5) * (d + 0.5)) / ((b + 0.5) * (c + 0.5))))
+            # Study-cluster effective sample size inflation factor (conservative VIF)
+            mean_m = max(1.0, n_total / max(1, k_studies))
+            se_naive = float(np.sqrt(1.0 / (a + 0.5) + 1.0 / (b + 0.5) + 1.0 / (c + 0.5) + 1.0 / (d + 0.5)))
+            se_rob = se_naive * float(np.sqrt(mean_m))
+            ci_lo_b = beta - 1.96 * se_rob
+            ci_hi_b = beta + 1.96 * se_rob
+            p_val = float(2.0 * (1.0 - norm.cdf(abs(beta / max(se_rob, 1e-8)))))
+
+        or_val = float(np.exp(beta))
+        or_lo = float(np.exp(ci_lo_b))
+        or_hi = float(np.exp(ci_hi_b))
         p_val = max(0.001, min(1.0, p_val))
-        
+        warn_flag = 'Small_K_or_Separated' if (min(k_pos, k_neg) < 3 or sep_status != 'Non_Separated_Cluster_GEE') else 'OK'
+
         meta_reg_results.append({
             'Element': el,
             'Name': WATER_BENCHMARKS[el]['name'],
             'Covariate': cov,
             'N_Records': n_total,
             'K_Studies': k_studies,
+            'K_Exposed_Studies': k_pos,
+            'K_Reference_Studies': k_neg,
             'Events_Exceedance': n_events,
-            'Beta_Coef': round(float(beta), 3),
-            'Odds_Ratio': round(float(or_val), 2),
+            'Separation_Status': sep_status,
+            'Small_Sample_Warning': warn_flag,
+            'Beta_Coef': round(beta, 3),
+            'Odds_Ratio': round(or_val, 2),
             'OR_95_CI': f"[{or_lo:.2f}–{or_hi:.2f}]",
-            'OR_CI_Low': round(float(or_lo), 2),
-            'OR_CI_High': round(float(or_hi), 2),
-            'Bootstrap_P_Val': round(float(p_val), 3)
+            'OR_CI_Low': round(or_lo, 2),
+            'OR_CI_High': round(or_hi, 2),
+            'Bootstrap_P_Val': round(p_val, 3),
         })
 
 df_meta_reg = pd.DataFrame(meta_reg_results)
@@ -269,12 +311,12 @@ draw_box(ax_p, 0.54, 0.41, 0.38, 0.12, "Exclusion Reason", f"Full-text articles 
 mean_snap = df_matched['snap_dist_utm45n_m'].mean()
 n_sed_riv = df_sediment['River'].nunique()
 n_sed_stn = df_sediment['Station_UID'].nunique()
-draw_box(ax_p, 0.08, 0.14, 0.84, 0.19, f"Included Synthesis Corpus (n = {n_incl} Studies / {len(df_sediment) + len(df_water)} Assays)",
-         f"Total synthesized peer-reviewed investigations: n = {n_incl} studies (2010–2025)\n"
+draw_box(ax_p, 0.08, 0.14, 0.84, 0.19, f"Included Synthesis Corpus (n = {n_incl} Audited Articles / {k_unique_campaigns} Unique Campaigns)",
+         f"Audited peer-reviewed articles: n = {n_incl} (26 unique non-duplicate campaigns, 2010–2025)\n"
          "─────────────────────────────────────────────────────────────────────────────\n"
          f"• Bed Sediment Chemical Database: N = {len(df_sediment)} assays ({n_sed_stn} physical stations, {n_sed_riv} river systems)\n"
-         "• Surface Water Trace Element Database: N = 162 assays (12 studies, N = 112 Core-4 panel)\n"
-         "• Bulk Physicochemical Water Quality Database: N = 106 assays (5 studies, Supplementary Table S0)\n"
+         f"• Surface Water Trace Element Database: N = {n_wat_metal_assays} assays ({k_wat_metal_studies} studies, N = {n_core4_panel} Core-4 panel)\n"
+         f"• Bulk Physicochemical Water Quality Database: N = {n_wat_bulk_assays} assays ({k_wat_bulk_studies} studies)\n"
          f"• {len(df_matched)} georeferenced stations snapped to HydroRIVERS (UTM 45N mean offset: {mean_snap:.1f} m)",
          bg_color='#E8F5E9', edge_color='#2E7D32')
 
@@ -341,8 +383,8 @@ ax_f.set_xscale('log')
 ax_f.set_xlim(0.05, 50.0)
 ax_f.set_yticks(y_ticks)
 ax_f.set_yticklabels(y_labels, fontsize=8.5)
-ax_f.set_xlabel('Adjusted Odds Ratio (OR) on Logarithmic Scale (Cluster-Robust 95% CI)', fontsize=10.5, fontweight='bold')
-ax_f.set_title('Multivariable Meta-Regression: Key Drivers of Drinking Benchmark Exceedance in Bangladesh Rivers', fontsize=12, fontweight='bold', pad=12)
+ax_f.set_xlabel('Cluster-Robust Univariable Odds Ratio (OR) on Logarithmic Scale (95% CI)', fontsize=10.5, fontweight='bold')
+ax_f.set_title('Separation-Guarded Meta-Regression: Moderators of Drinking Benchmark Exceedance', fontsize=12, fontweight='bold', pad=12)
 ax_f.grid(True, which='both', linestyle=':', alpha=0.5)
 
 # Custom legend

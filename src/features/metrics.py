@@ -106,43 +106,67 @@ def compute_aoa_dissimilarity(
     X_train: np.ndarray,
     X_query: np.ndarray,
     feature_weights: np.ndarray | None = None,
+    cv_folds: np.ndarray | None = None,
 ) -> tuple[np.ndarray, float]:
     """
-    Compute Meyer & Pebesma (2021) Dissimilarity Index (DI) relative to standardized
-    training covariates (normalized by mean nearest-neighbor pairwise distance in training set).
-    Returns (DI_query, DI_threshold_95pct_train).
+    Canonical Meyer & Pebesma (2021) Area of Applicability (AOA) Dissimilarity Index (DI):
+      1) Standardize predictors using training mean and sample SD (sigma_j).
+      2) Apply linear importance weights w_j directly: X^sw = w_j * X^s (Eq. 1).
+      3) Normalize distances by d_bar, the arithmetic mean of ALL pairwise off-diagonal
+         training distances (Eq. 2).
+      4) Compute training DI using nearest neighbor OUTSIDE the same CV fold (Section 2.5),
+         or excluding identical coordinate/feature rows when cv_folds is omitted.
+      5) Threshold DI_thresh = min(max(DI_train), Q3 + 1.5 * IQR) (boxplot upper whisker).
     """
+    n_train = X_train.shape[0]
     mu = np.mean(X_train, axis=0)
-    sd = np.std(X_train, axis=0)
+    sd = np.std(X_train, axis=0, ddof=1) if n_train > 1 else np.ones(X_train.shape[1])
     sd = np.where(sd < 1e-8, 1.0, sd)
 
     Xt = (X_train - mu) / sd
     Xq = (X_query - mu) / sd
 
     if feature_weights is not None:
-        w = np.sqrt(np.clip(feature_weights, 0.0, None))
+        w = np.clip(np.asarray(feature_weights, dtype=float), 0.0, None)
         if np.sum(w) > 0:
+            w = w / np.mean(w)
             Xt = Xt * w
             Xq = Xq * w
 
-    # Pairwise distances inside training set (nearest non-identical neighbor distance)
-    d_train = np.linalg.norm(Xt[:, None, :] - Xt[None, :, :], axis=2)
-    np.fill_diagonal(d_train, np.inf)
-    # Exclude exact zero duplicates (co-located observations) to avoid collapsed threshold
-    non_zero = np.where(d_train < 1e-9, np.inf, d_train)
-    nn_train = np.min(non_zero, axis=1)
+    d_train = cdist(Xt, Xt, metric="euclidean")
+    if n_train > 1:
+        tri_u = np.triu_indices(n_train, k=1)
+        all_pairwise = d_train[tri_u]
+        mean_pairwise = float(np.mean(all_pairwise)) if len(all_pairwise) > 0 else 1.0
+    else:
+        mean_pairwise = 1.0
+    if mean_pairwise < 1e-8:
+        mean_pairwise = 1.0
+
+    d_oo_fold = d_train.copy()
+    np.fill_diagonal(d_oo_fold, np.inf)
+    if cv_folds is not None:
+        folds_arr = np.asarray(cv_folds)
+        same_fold = folds_arr[:, None] == folds_arr[None, :]
+        d_oo_fold = np.where(same_fold, np.inf, d_oo_fold)
+    else:
+        d_oo_fold = np.where(d_oo_fold < 1e-9, np.inf, d_oo_fold)
+
+    nn_train = np.min(d_oo_fold, axis=1)
     nn_train = nn_train[np.isfinite(nn_train)]
-    mean_nn_train = float(np.mean(nn_train)) if len(nn_train) > 0 else 1.0
-    if mean_nn_train < 1e-8:
-        mean_nn_train = 1.0
+    if len(nn_train) == 0:
+        d_fallback = np.where(d_train < 1e-9, np.inf, d_train)
+        np.fill_diagonal(d_fallback, np.inf)
+        nn_train = np.min(d_fallback, axis=1)
+        nn_train = nn_train[np.isfinite(nn_train)]
 
-    di_train = nn_train / mean_nn_train
+    di_train = nn_train / mean_pairwise if len(nn_train) > 0 else np.array([0.0])
     q3, q1 = np.percentile(di_train, [75, 25])
-    di_thresh = float(q3 + 1.5 * (q3 - q1))
+    whisker_hi = float(q3 + 1.5 * (q3 - q1))
+    di_thresh = float(min(np.max(di_train), whisker_hi))
 
-    # Nearest training neighbor distance for each query point via C-level cdist
     dists_q = cdist(Xq, Xt, metric="euclidean")
-    di_query = np.min(dists_q, axis=1) / mean_nn_train
+    di_query = np.min(dists_q, axis=1) / mean_pairwise
 
     return di_query, di_thresh
 
