@@ -1,0 +1,30 @@
+PYTHON := .venv/bin/python
+TEX_PATH := PATH="/Library/TeX/texbin:$(PATH)"
+
+.PHONY: help db studies pdfs bundles test all
+
+help:
+	@echo "Targets: make db | make studies | make pdfs | make bundles | make test | make all"
+
+db:
+	$(PYTHON) src/database/normalize_database_and_spatial_identities.py
+
+studies:
+	$(PYTHON) src/studies/surface_water_synthesis/reproduce.py
+	$(PYTHON) src/studies/systematic_evidence_map/reproduce_evidence_map.py
+	$(PYTHON) src/studies/systematic_evidence_map/run_meta_regression.py
+	$(PYTHON) src/studies/geospatial_data_descriptor/generate_coverage_figure.py
+	$(PYTHON) src/studies/sediment_spatial_ml/train_and_benchmark.py --tune
+
+pdfs:
+	for dir in surface_water_synthesis systematic_evidence_map geospatial_data_descriptor sediment_spatial_ml; do \
+		(cd manuscripts/$$dir && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) bibtex main > /dev/null && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null); \
+	done
+
+bundles:
+	bash scripts/package_submissions.sh
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+
+all: db studies pdfs bundles test

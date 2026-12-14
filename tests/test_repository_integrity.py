@@ -129,10 +129,10 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
 class TestManuscriptConsistency(unittest.TestCase):
     ACTIVE_MANUSCRIPTS = [
-        "paper_2_environmental_pollution",
-        "paper_3_systematic_review",
-        "paper_4_data_descriptor",
-        "paper_5_spatial_ml_risk",
+        "surface_water_synthesis",
+        "systematic_evidence_map",
+        "geospatial_data_descriptor",
+        "sediment_spatial_ml",
     ]
     RETIRED_MANUSCRIPTS = [
         "paper_1_stoten",
@@ -172,7 +172,7 @@ class TestManuscriptConsistency(unittest.TestCase):
 
     def test_retired_manuscripts_marked_explicitly(self):
         for folder in self.RETIRED_MANUSCRIPTS:
-            mdir = MANUSCRIPTS / folder
+            mdir = ROOT / "archive" / "manuscripts" / folder
             self.assertTrue((mdir / "RETIRED.md").is_file(), f"Missing RETIRED.md in {folder}")
             tex_text = (mdir / "main.tex").read_text(encoding="utf-8")
             self.assertIn("[RETIRED]", tex_text)
@@ -190,9 +190,9 @@ class TestManuscriptConsistency(unittest.TestCase):
             self.assertNotIn("Chemosphere", tex_text)
             self.assertNotIn("Hasi2025", tex_text)
             self.assertNotIn("Water_Augmented", tex_text)
-            if folder != "paper_4_data_descriptor":
+            if folder != "geospatial_data_descriptor":
                 self.assertNotIn("EPSG:3857", tex_text)
-            if folder in {"paper_3_systematic_review", "paper_4_data_descriptor", "paper_5_spatial_ml_risk"}:
+            if folder in {"systematic_evidence_map", "geospatial_data_descriptor", "sediment_spatial_ml"}:
                 self.assertIn("EPSG:32645", tex_text)
 
             # Verify Crossref-repaired BibTeX metadata when entries exist in bib_text
@@ -202,14 +202,14 @@ class TestManuscriptConsistency(unittest.TestCase):
             if "Ali2021" in bib_text:
                 self.assertNotIn("Ali2020", bib_text)
 
-        p3_tex = (MANUSCRIPTS / "paper_3_systematic_review" / "main.tex").read_text(encoding="utf-8")
+        p3_tex = (MANUSCRIPTS / "systematic_evidence_map" / "main.tex").read_text(encoding="utf-8")
         self.assertNotIn("N=426", p3_tex)
         self.assertNotIn("48.4\\%", p3_tex)
         self.assertNotIn("fig3_spatial.png", p3_tex)
         self.assertIn("fig3_evidence_map.png", p3_tex)
         self.assertIn("fig_meta_regression_forest_plot.png", p3_tex)
 
-        p4_tex = (MANUSCRIPTS / "paper_4_data_descriptor" / "main.tex").read_text(encoding="utf-8")
+        p4_tex = (MANUSCRIPTS / "geospatial_data_descriptor" / "main.tex").read_text(encoding="utf-8")
         self.assertIn("water_records w", p4_tex)
         self.assertIn("station_hydrorivers m", p4_tex)
         self.assertIn("N=97", p4_tex)

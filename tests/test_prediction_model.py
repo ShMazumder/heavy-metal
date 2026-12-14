@@ -4,11 +4,11 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from scripts.prediction_model.build_features import (
+from src.features.build_features import (
     INDUSTRIAL_HUBS,
     enrich_spatial_and_hydro_features,
 )
-from scripts.prediction_model.metrics import (
+from src.features.metrics import (
     compute_aoa_dissimilarity,
     duan_smearing_factor,
     evaluate_predictions,
@@ -68,7 +68,7 @@ class TestPredictionModelHelpers(unittest.TestCase):
     def test_consolidated_paper5_outputs_and_no_corrupted_hasi_artifacts(self):
         import pathlib
 
-        out_dir = pathlib.Path(__file__).resolve().parent.parent / "data" / "derived" / "prediction_model"
+        out_dir = pathlib.Path(__file__).resolve().parent.parent / "data" / "results" / "sediment_spatial_ml"
 
         # Corrupted Hasi / Track-B / Water-Augmented artifacts must remain removed
         obsolete = [
