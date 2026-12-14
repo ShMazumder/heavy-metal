@@ -12,28 +12,86 @@ This guide explains what is in the repo, what happens next, and who is responsib
 
 Instead of putting everything into one giant paper, we have four separate manuscripts and one dataset bundle. Please **do not** open or edit anything inside `archive/manuscripts/` (`paper_1_stoten`, `paper_6_soil_crop_bioaccumulation`, `conference_1_igarss`, `conference_2_water`). Those older drafts had data issues or targeted journals that lost their indexing, so we retired them.
 
-Focus only on these four active papers (listed in the order we plan to submit them):
+Focus only on these four active papers (listed in the order we plan to submit them). Each breakdown below tells you what the paper is trying to answer, how we built it, and what the numbers say.
 
-1. **Paper 3: Systematic Evidence Map** (target journal: *Environmental Research*)  
-   File: [manuscripts/systematic_evidence_map/main.tex](../manuscripts/systematic_evidence_map/main.tex) (`main.pdf`, 24 pages)  
-   Cover letter: [cover_letter_env_res.md](../manuscripts/systematic_evidence_map/cover_letter_env_res.md)  
-   *What it is about:* Audits `28` published papers (`26` unique studies after removing two duplicates) to test whether existing Bangladesh river data is reliable enough to make national claims.
+### 1.1 Paper 3: Systematic Evidence Map (submit #1)
+- **Title:** Can Published Evidence Support National-Scale Inference on Metal Contamination in Bangladesh's Rivers? A Critical Systematic Review of Analytical Comparability, Spatial Representativeness, and Ecological Risk Assessment
+- **Target journal:** *Environmental Research* (Elsevier)
+- **Files:** [manuscripts/systematic_evidence_map/main.tex](../manuscripts/systematic_evidence_map/main.tex) (`main.pdf`, 24 pages) | [Cover letter](../manuscripts/systematic_evidence_map/cover_letter_env_res.md)
+- **Abstract (in short):** Dozens of papers report toxic metals in Bangladesh's rivers, and earlier reviews simply pooled those numbers together. We tested whether those published papers are actually comparable and evenly spread out enough to speak for the whole country. Auditing `28` papers (`2010–2025`, giving `26` unique campaigns and `503` cleaned lab rows after removing duplicates) shows three big blind spots in lab methods, map coverage, and risk indexes.
+- **Research Questions (RQs):**
+  - `RQ1`: Where and when were Bangladesh river studies done, and which rivers get ignored?
+  - `RQ2`: Can we compare metal numbers from different lab machines (Flame-AAS vs. GF-AAS/ICP-MS), filter rules (`0.45 µm` vs. unfiltered), and detection limits (LODs)?
+  - `RQ3`: How accurate are the sampling coordinates, and how much of Bangladesh's major river length is actually covered by published sites?
+  - `RQ4`: Are popular pollution indexes (`HPI` for water, Hakanson `RI` for sediment) giving real risk warnings, or are they distorted by math?
+  - `RQ5`: What concrete monitoring plan does Bangladesh need next under the updated ECR 2023 water rules?
+- **Our Contributions:** Unlike earlier narrative reviews that just averaged raw tables, we audited every source PDF by hand across 8 quality rules (PRISMA 2020 and ROSES standards), quarantined two duplicate papers (`P21` and `P25`), split studies by lab sensitivity and filtration type, and mapped every site onto Bangladesh's actual HydroRIVERS stream network.
+- **Methodology:** We screened `28` studies (`26` primary campaigns, `503` deduplicated assays across `12` river systems), scored all `28` across 8 quality domains, compared Flame-AAS against high-sensitivity GF-AAS/ICP-MS using Mann-Whitney tests, snapped `88` georeferenced stations (`62` unique coordinates out of `211` stations) onto `2,224` HydroRIVERS reaches (`4,599.1 km`) in UTM Zone 45N, and ran cluster-robust GEE regressions for exceedances.
+- **Results:**
+  - `60.7%` of studies leave out numerical detection-limit (`LOD`/`LOQ`) tables. Because Flame-AAS machines cannot see very low concentrations cleanly, their reported medians end up `1.4x` to `15.9x` higher than GF-AAS/ICP-MS (`p <= 0.0029` across Pb, Cr, Cd, As, Ni). Only `51.0%` (`75/147` water metal rows, `4` studies) confirmed `0.45 µm` filtration before acid digestion.
+  - `58.3%` (`123/211`) of stations have no GPS coordinates at all, and another `18.5%` (`39/211`) are only rough boxes or city midpoints. Putting all studies together (`62` unique coordinate points) covers only `23.8%` (`1,093.2 km`) of major river length within `25 km` (leaving `76.2%` / `3,506.0 km` uncovered; `83.1%` uncovered for water metals and `83.5%` for sediment).
+  - Cluster GEE models show urban-industrial corridors strongly raise exceedance odds for Cd (`OR = 47.77`, `p = 0.001`), Ni (`OR = 14.30`, `p = 0.011`), and Cr (`OR = 9.21`, `p = 0.011`), plus higher odds in pre-monsoon dry weather (`Cd OR = 33.00`, `As OR = 17.14`, `Cr OR = 7.82`).
+  - In sediment (`N = 250`), Cd exceeds Earth-crust baselines in `97.4%` (`N = 230`) and As in `93.1%` (`N = 189`), while Hakanson `RI` scores get >`80%` of their total purely from Cd's high toxicity weight (`T_r = 30`).
+- **Conclusion:** Published academic papers measure polluted urban-industrial hot spots with incompatible lab methods, not the national baseline. Future Department of Environment (DoE) monitoring needs standardized `0.45 µm` filtration, ICP-MS/GF-AAS limits, mandatory GPS coordinates, and sampling on unmonitored mainstems like the Padma, Jamuna, and Lower Meghna.
 
-2. **Paper 2: Surface Water Synthesis** (target journal: *Environmental Pollution*)  
-   File: [manuscripts/surface_water_synthesis/main.tex](../manuscripts/surface_water_synthesis/main.tex) (`main.pdf`, 26 pages)  
-   Cover letter: [cover_letter_env_poll.md](../manuscripts/surface_water_synthesis/cover_letter_env_poll.md)  
-   *What it is about:* Checks river water metal levels against WHO drinking guidelines and compares Bangladesh's old 1997 law vs. the updated 2023 law. Also explains why the HPI pollution index gets dominated by Cd and Pb.
+---
 
-3. **Paper 4: Geospatial Data Descriptor** (target journal: *Data in Brief*)  
-   File: [manuscripts/geospatial_data_descriptor/main.tex](../manuscripts/geospatial_data_descriptor/main.tex) (`main.pdf`, 9 pages)  
-   Cover letter: [cover_letter_data_in_brief.md](../manuscripts/geospatial_data_descriptor/cover_letter_data_in_brief.md)  
-   Dataset zip: `manuscripts/submissions/zenodo_heavy_metal_database_v1.0.0.zip` (`7.7 MB`, described in [.zenodo.json](../.zenodo.json))  
-   *What it is about:* A short "data paper" that simply describes our cleaned database (`503` rows, `211` sampling stations, `88` stations with river map coordinates) so other researchers can download and reuse it.
+### 1.2 Paper 2: Surface Water Synthesis (submit #2)
+- **Title:** Heavy Metals in Monitored River Corridors of Bangladesh: A Critical Synthesis of Published Records (2010--2025), Regulatory Benchmark Discordance, and Hydrographic Surveillance Deficits
+- **Target journal:** *Environmental Pollution* (Elsevier)
+- **Files:** [manuscripts/surface_water_synthesis/main.tex](../manuscripts/surface_water_synthesis/main.tex) (`main.pdf`, 26 pages) | [Cover letter](../manuscripts/surface_water_synthesis/cover_letter_env_poll.md)
+- **Abstract (in short):** We checked all `147` primary surface-water metal rows (`11` campaigns, plus `106` bulk water-quality rows across `5` campaigns) from `2010–2025` against WHO drinking limits, FAO irrigation limits, and both Bangladesh's old `ECR 1997` and new `ECR 2023` laws. We also prove mathematically why the popular Heavy Metal Pollution Index (`HPI`) hides other metals behind Cd and Pb, test wet-vs-dry season dilution properly, and measure how strongly sampling sites hug cities instead of covering Bangladesh's rivers fairly.
+- **Research Questions / Objectives:**
+  1. How often do published river water samples break WHO, FAO, `ECR 1997`, and `ECR 2023` limits once we account for study clustering and lab sensitivity?
+  2. Does adding or dropping metals change `HPI` scores, or is `HPI` mathematically locked onto Cd and Pb?
+  3. Do dry and wet seasons really differ inside individual studies once small sample sizes are properly corrected?
+  4. Are published sampling stations spread randomly across Bangladesh's river network, or clustered near industrial hubs?
+- **Our Contributions:** Earlier reviews missed three things: (i) they compared old `ECR 1997` rules instead of the much stricter `ECR 2023` law, (ii) they did not notice the `1/S_i^2` math artifact inside `HPI`, and (iii) they tested seasons by lumping different rivers together instead of pairing wet and dry samples from the same study. We also built a Monte Carlo null test along the real river network to prove spatial sampling bias.
+- **Methodology:** We ran `5,000`-resample study-cluster bootstraps and random-effects meta-analyses on exceedance rates, checked strictly filtered (`Pre_Acid_045um_Dissolved`) and high-sensitivity subsets separately, analyzed `HPI` (`W_i ~ 1/S_i` and `Q_i ~ 1/S_i` multiplying to `M_i / S_i^2`) on fixed Core-4 (`As, Cd, Cr, Pb`), Core-5, and All-7 panels, ran Hartung-Knapp-Sidik-Jonkman (HKSJ) paired seasonal meta-analyses alongside three-season (`pre-monsoon`, `winter`, `monsoon`) checks, and measured straight-line and along-river (Dijkstra) coverage vs. random point placement on HydroRIVERS.
+- **Results:**
+  - Lead (Pb) breaks the WHO drinking guideline (`0.010 mg/L`) in `88.1%` of rows (`119/135`; median `0.0330 mg/L`; meta-analysis pooled `84.3%`). High-sensitivity lab machines alone confirm `86.6%` Pb exceedance (`0.0222 mg/L`), and pre-acid `0.45 µm` dissolved samples confirm `90.7%` (`0.0253 mg/L`). Other WHO exceedances: Cr `67.8%`, As `66.3%`, Ni `60.0%`, Cd `53.6%`, Cu `1.1%`, Zn `1.3%`.
+  - Moving from Bangladesh's old `ECR 1997` law to `ECR 2023` pulls national Pb exceedance up sharply to match WHO (`0.050 -> 0.010 mg/L`), and tightens Cd (`0.005 -> 0.003 mg/L`) and Ni (`0.100 -> 0.050 mg/L`), showing that old claims of "compliance" relied on outdated thresholds.
+  - On Core-4 `HPI` (`N = 97`, `6` studies; median `192.49`, `68.0% > 100`), Cd and Pb carry `78.3%` of linear weight and `79.3%` of realized score share because `1/S_i^2` suppresses Cu and Zn by about one million times. On identical `N = 35` subsets, Core-4 (`254.13`), Core-5 (`253.38`), and All-7 (`253.02`) stay flat only because of that math damping.
+  - Inside single studies (`3` to `5` studies per metal), HKSJ `95%` confidence intervals all cross `1.0` (meaning within-study seasonal differences are too noisy with so few paired studies to claim statistical significance), while pooled data shows a pre-monsoon As spike (linked to dry-season irrigation pumping) compared to winter and wet monsoon.
+  - Academic sites cover only `17.0%` (`783.3 km` of `4,599.1 km`) of major rivers within `25 km` (`83.0%` straight-line / `89.0%` or `4,094.5 km` along-river uncovered), far below the `38.3%` coverage expected by random placement (`p <= 0.001`).
+- **Conclusion:** Published surface-water data shows real, high dissolved metal pressure along monitored urban-industrial corridors under `ECR 2023`, but `HPI` mostly acts as a weighted Cd+Pb alert, paired seasonal data are still too thin, and over `80%` of major river length goes unmonitored.
 
-4. **Paper 5: Sediment Spatial ML** (target journal: *Journal of Hazardous Materials*)  
-   File: [manuscripts/sediment_spatial_ml/main.tex](../manuscripts/sediment_spatial_ml/main.tex) (`main.pdf`, 16 pages)  
-   Cover letter: [cover_letter_jhm.md](../manuscripts/sediment_spatial_ml/cover_letter_jhm.md)  
-   *What it is about:* Tests machine-learning models on river-bed sediment data and shows where predictions work across unseen rivers (using an Area of Applicability boundary, covering `26.55%` of Bangladesh's river reaches) versus where models fail (surface water).
+---
+
+### 1.3 Paper 4: Geospatial Data Descriptor (submit #3, right after Zenodo DOI is live)
+- **Title:** A Curated and Snapped Geospatial Database of Heavy Metal Concentrations in River Sediments and Waters Across Bangladesh (2010--2025)
+- **Target journal:** *Data in Brief* (Elsevier)
+- **Files:** [manuscripts/geospatial_data_descriptor/main.tex](../manuscripts/geospatial_data_descriptor/main.tex) (`main.pdf`, 9 pages) | [Cover letter](../manuscripts/geospatial_data_descriptor/cover_letter_data_in_brief.md) | Dataset zip: `manuscripts/submissions/zenodo_heavy_metal_database_v1.0.0.zip` (`7.7 MB`) + [.zenodo.json](../.zenodo.json)
+- **Abstract (in short):** Data on metals in Bangladesh's rivers is stuck inside PDF tables, lacks consistent GPS coordinates, mixes up filtered vs. total water digests, and mixes up acid-digested sediment with weak DTPA extracts. We built an open, cleaned relational database (`503` rows, `211` stations, `88` snapped onto HydroSHEDS river lines) in SQLite, CSV, Parquet, and GeoPackage formats so anyone can reuse it cleanly without repeating those errors.
+- **Goal (Data Papers do not test hypotheses):** Turn scattered, error-prone PDF tables (`2010–2025`) into a machine-readable, verified geospatial dataset with explicit duplicate tracking, detection-limit (`LOD`) censoring flags, and river-network links.
+- **Our Contributions:** (1) Fixed primary-PDF data bugs via declarative audit files (like `P10` Cr values pasted into Cd, `P17` DTPA values separated from total digests, `P06` Pb recovered from ug/L tables); (2) gave every physical site a unique `Station_UID` so recycled labels like `S1–S5` across different rivers never collide; (3) tracked all `42` dropped within-study clones and `12` quarantined cross-paper duplicates (`P21/P25`); (4) flagged every `<LOD`/`BDL` cell as `NaN` + `Censored_Flag = 1` instead of fake zeros; and (5) projected coordinates in meters (`UTM Zone 45N`) before snapping to HydroRIVERS.
+- **Methodology:** Starting from `1,420` screened bibliography hits down to `28` papers (`26` unique campaigns), we built a `9`-table SQLite schema (`heavy_metal.db` plus CSV/Parquet mirrors), snapped all `88` coordinate-verified stations (`62` unique coordinates) onto HydroRIVERS v1.0 reaches in `EPSG:32645`, ran Mann-Whitney tests checking instrument-tier splits, checked values against crust baselines, and locked schema/row checks in Python `unittest` (`14/14` passing).
+- **Summary Numbers (Data Summary & Validation):**
+  - `503` primary rows (`250` bed sediment across `16` campaigns; `253` surface water across `11` trace-metal + `5` bulk campaigns) across `12` river systems and `7` metals (`As, Cd, Cr, Cu, Ni, Pb, Zn`), plus `23` censored water rows and `2` censored sediment rows flagged cleanly.
+  - `88` georeferenced stations snapped with `456.1 m` mean offset (`355.4 m` median, `67.0% <= 500 m`, `96.6% <= 1,000 m`; only 3 wide tidal/braided stations `> 1,000 m`).
+  - Table 3 confirms strong Flame-AAS vs. High-Sens splits (`p <= 0.0029` across all 5 tested metals), proving why the `Detection_Method` and `Water_Phase_Class` columns are essential for users.
+- **Usage & Conclusion:** Researchers and government planners can query `heavy_metal.db` directly in Python or R (working code snippets are included in Section "Usage Notes") to run spatial modeling, exposure checks, or water compliance analysis without re-scraping PDFs. *(Note: Data in Brief forbids interpretive "conclusions" or promotional claims — it sticks strictly to describing the dataset and how to validate/use it.)*
+
+---
+
+### 1.4 Paper 5: Sediment Spatial ML (submit #4)
+- **Title:** Industrial-Proximity-Aware River-Network Machine Learning, Meyer--Pebesma Area of Applicability, and Probabilistic Bed-Sediment Risk Across the Bengal Delta
+- **Target journal:** *Journal of Hazardous Materials* (Elsevier)
+- **Files:** [manuscripts/sediment_spatial_ml/main.tex](../manuscripts/sediment_spatial_ml/main.tex) (`main.pdf`, 16 pages) | [Cover letter](../manuscripts/sediment_spatial_ml/cover_letter_jhm.md)
+- **Abstract (in short):** Many environmental ML papers use ordinary random train/test splits on clustered river data and extrapolate risk predictions onto every river in the country without checking if the model ever saw similar rivers during training. We benchmark `11` models across `410` dataset/regime combinations (`107` sediment rows vs. `84` surface-water rows as a negative test), explain predictions with TreeSHAP, block unreliable extrapolation using Meyer–Pebesma Area of Applicability (`AOA`) bounds, and run correlated `10,000`-step Monte Carlo ecological risk simulations only inside valid AOA reaches.
+- **Research Questions / Goals:**
+  1. How well do ML and geostatistical models predict river sediment metals when we stop coordinate and study leakage using 4 progressively harder splits (`CoordGrouped 5-fold`, `Leave-One-River-Out [LORO]`, `Leave-One-Study-Out [LOSO]`, and `Forward-Time`)?
+  2. Why does primary surface water fail cross-basin ML transfer compared to bed sediment?
+  3. Which river-network and industrial distance predictors actually drive sediment contamination (via TreeSHAP)?
+  4. How much of Bangladesh's `55,668` river reaches actually lie inside empirical support (`AOA`), and how much does masking outside-AOA reaches change national risk estimates?
+- **Our Contributions:** We avoid the fake high `R^2` caused by leaky random `k-fold` splits and show head-to-head why sediment supports limited spatial modeling while surface water breaks down across unseen basins. We implement canonical Meyer–Pebesma AOA properly (with cross-validation fold exclusion, linear TreeSHAP feature weights, and pairwise distance scaling) and use correlated (not independent) residual covariance in our `10,000`-run Monte Carlo risk simulation.
+- **Methodology:** We projected all `55,668` HydroRIVERS reaches in Bangladesh into UTM Zone 45N (`EPSG:32645`), engineered `18` hydrological and distance-to-industrial-hub features (plus `3` season flags for water), tested `11` estimators (baselines, ElasticNet, SVR-RBF, Random Forest, XGBoost, LightGBM, default & Optuna-tuned CatBoost, ordinary kriging, CatBoost regression-kriging) across `6` sediment metals (`N = 107`, `37` unique coordinates) and `4` qualifying Core-4 water metals (`N = 84`, `23` coordinates; water Cu/Ni dropped for low sample count), computed TreeSHAP + Meyer–Pebesma `AOA` masks, and ran correlated `10,000`-draw Hakanson Risk Index (`RI`) simulations with an explicit `LORO` guardrail.
+- **Results:**
+  - **Bed sediment:** Under coordinate-grouped validation, Random Forest predicts Ni (`R^2_log = 0.6834`, `CCC = 0.8023`) and As (`0.6241`, `CCC = 0.7791`) well, with positive skill for Pb (`0.4348`, LightGBM), Cd (`0.3590`, CatBoost), and Cr (`0.0101`, RiverMean). Most importantly, sediment Ni still works on unseen rivers (`LORO = 0.3930`) and unseen papers (`LOSO = 0.4283`), and forward-time prediction (`>= 2016`) works on all six metals (`Ni 0.9171`, `As 0.8567`, `Cu 0.7509`, `Pb 0.4495`, `Cd 0.1704`, `Cr 0.1279`).
+  - **Surface water fails cross-basin transfer:** Water grouped skill stays weak (`R^2_log <= 0.1804`), and tree models turn negative (`< 0`) across unseen rivers (`LORO`) and unseen papers (`LOSO`), proving national water ML risk maps are invalid with current academic data.
+  - **Drivers & AOA Masking:** TreeSHAP points to UTM distances from industrial corridors (`dist_narayanganj_km`, `dist_dhaka_core_km`, `min_dist_industrial_km`) plus river discharge (`log_dis_av_cms`) as top sediment predictors. Canonical AOA shows `6`-metal sediment inference only holds on `14,781` of `55,668` reaches (`26.55%`), leaving `73.45%` out of domain (while water ML forecasting is suppressed completely despite `46.35%` predictor support because `LORO/LOSO` generalization fails).
+  - **Monte Carlo Risk:** Inside valid sediment AOA bounds, correlated `10,000`-run simulation gives mean `RI = 465.52` (median `479.76`, `Pr(RI >= 600) = 0.3642`), whereas predicting blindly across the unmasked country inflates mean `RI` to `552.04` (`Pr(RI >= 600) = 0.4509`).
+- **Conclusion:** Using leak-free validation, industrial corridor distances, and strict Meyer–Pebesma `AOA` bounds gives trustworthy bed-sediment hazard screening on `26.55%` of river reaches, blocks false national extrapolation across the remaining `73.45%`, and clearly shows why dissolved surface water needs wider DoE/BWDB monitoring before ML forecasting can work.
 
 ---
 
