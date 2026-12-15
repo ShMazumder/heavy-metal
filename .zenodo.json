@@ -2,7 +2,7 @@
   "metadata": {
     "title": "A Curated and Snapped Geospatial Database of Heavy Metal Concentrations in River Sediments and Waters Across Bangladesh (2010–2025)",
     "upload_type": "dataset",
-    "description": "<p>Harmonized, provenance-documented, and hydrologically snapped geospatial database of heavy metal concentrations in river waters and bed sediments across Bangladesh, compiled from 28 audited peer-reviewed publications (2010–2025; yielding 26 unique primary campaigns after quarantining 2 duplicate campaigns and 42 within-study clone rows).</p><p>The database contains 503 deduplicated primary analytical assays — 250 bed sediment records across 16 campaigns (with DTPA-extractable Cu/Zn isolated into separate columns) and 253 surface water records (147 metal assays across 11 campaigns and 106 bulk physicochemical records across 5 campaigns) across 12 major river basins — covering seven key trace elements (As, Cd, Cr, Cu, Ni, Pb, Zn) with explicit censoring flags. The dataset disambiguates 211 physical sampling stations with a canonical Station_UID primary key (88 georeferenced stations across 62 unique coordinate locations, and 123 descriptive gazetteer stations). All 88 georeferenced stations are snapped in metric UTM Zone 45N projection to topological river reach polylines from HydroSHEDS HydroRIVERS v1.0 (mean offset: 456.1 m, median: 355.4 m; 67.0% &le; 500 m, 96.6% &le; 1000 m).</p><p><strong>Formats:</strong> SQLite relational database (9 tables, 2 views), Apache Parquet columnar files, flat CSV tables, GeoPackage (clipped HydroRIVERS network), GeoJSON (national boundary).</p><p><strong>Companion Code:</strong> <a href='https://github.com/ShMazumder/heavy-metal'>https://github.com/ShMazumder/heavy-metal</a></p>",
+    "description": "<p>Harmonized, provenance-documented, and hydrologically snapped geospatial database of heavy metal concentrations in river waters and bed sediments across Bangladesh, compiled from 28 audited peer-reviewed publications (2010–2025; yielding 26 unique primary campaigns after quarantining 2 duplicate campaigns and 42 within-study clone rows).</p><p>The database contains 503 deduplicated primary analytical assays — 250 bed sediment records across 16 campaigns (with DTPA-extractable Cu/Zn isolated into separate columns) and 253 surface water records (147 metal assays across 11 campaigns and 106 bulk physicochemical records across 5 campaigns) across 12 major river basins — covering seven key trace elements (As, Cd, Cr, Cu, Ni, Pb, Zn) with explicit censoring flags. The dataset disambiguates 211 physical sampling stations with a canonical Station_UID primary key (49 Tier 1 exact GPS sites, 39 Tier 2 reach bounding-box/district centroid proxies = 88 coordinate-bearing sites across 62 unique locations, plus 123 Tier 3 descriptive gazetteer stations). All 88 georeferenced stations are snapped in metric UTM Zone 45N projection to topological river reach polylines from HydroSHEDS HydroRIVERS v1.0 (Tier 1 GPS mean offset: 222.9 m, median: 169.6 m, 91.8% &le; 500 m, 100.0% &le; 1,000 m; Tier 2 proxy mean: 749.2 m; combined 88-station mean: 456.1 m, median: 355.4 m).</p><p><strong>Formats:</strong> SQLite relational database (9 tables, 2 views), Apache Parquet columnar files, flat CSV tables, GeoPackage (clipped HydroRIVERS network), GeoJSON (national boundary).</p><p><strong>Companion Code:</strong> <a href='https://github.com/ShMazumder/heavy-metal'>https://github.com/ShMazumder/heavy-metal</a></p>",
     "creators": [
       {
         "name": "Author One",
@@ -17,6 +17,11 @@
       {
         "name": "Author Three",
         "affiliation": "Technical University, Dhaka, Bangladesh",
+        "orcid": ""
+      },
+      {
+        "name": "Author Four",
+        "affiliation": "University Name, Dhaka, Bangladesh",
         "orcid": ""
       }
     ],
@@ -47,6 +52,6 @@
       {"term": "Environmental Chemistry", "identifier": "http://id.loc.gov/authorities/subjects/sh85044203", "scheme": "url"},
       {"term": "Hydrology", "identifier": "http://id.loc.gov/authorities/subjects/sh85063471", "scheme": "url"}
     ],
-    "notes": "Companion dataset for a multi-publication research initiative on heavy metal contamination in Bangladesh river systems: (1) Systematic review and evidence map; (2) Surface water regulatory screening and surveillance analysis; (3) Bed sediment spatial machine learning; (4) Geospatial data descriptor."
+    "notes": "Companion dataset for a three-paper research program on heavy metal contamination in Bangladesh river systems: (1) Flagship systematic evidence appraisal and ECR 2023 statutory synthesis; (2) Geospatial data descriptor; (3) River-network spatial-block machine learning stress-test."
   }
 }

@@ -2,22 +2,21 @@
 
 A multi-publication research repository consolidating, modeling, and synthesizing heavy metal contamination across river corridors of Bangladesh from 28 audited peer-reviewed investigations (2010–2025; yielding 26 unique primary campaigns and 503 deduplicated primary analytical assays across 211 physical stations and 55,668 HydroRIVERS reaches after quarantining 2 duplicate campaigns and 42 within-study clones).
 
-See [Architecture & Naming Conventions](docs/architecture.md), the [Repository Audit & Publication Roadmap](docs/audits/brutal_repository_audit_and_roadmap.md), and the [Comparative Literature Report](literature/COMPREHENSIVE_PAPERS_REPORT.md).
+See [Author Onboarding Guide & Task Split](docs/AUTHOR_ONBOARDING_AND_TASK_SPLIT.md), [Architecture & Naming Conventions](docs/architecture.md), the [Paper 5 Pre-Specified Analysis Plan](docs/audits/paper5_analysis_plan.md), and the [Repository Audit & Publication Roadmap](docs/audits/brutal_repository_audit_and_roadmap.md).
 
 ---
 
-## 📚 Active Publications & Deliverables
+## 📚 Active Publications & Deliverables (3-Paper Consolidated Portfolio)
 
-Every study uses a single canonical `snake_case` slug shared across `src/studies/<slug>/`, `data/results/<slug>/`, `manuscripts/<slug>/`, and `reviews/<slug>/`:
+Every study uses a canonical `snake_case` slug shared across `src/studies/<slug>/`, `data/results/<slug>/`, and `manuscripts/<slug>/`. To prevent cross-paper overlap, `surface_water_synthesis` has been merged into the Flagship manuscript (`systematic_evidence_map`) and archived under `archive/manuscripts/surface_water_synthesis/`.
 
 | Study Slug | Target Venue | Focus | PDF | Build Command |
 |---|---|---|---:|---|
-| [`systematic_evidence_map`](manuscripts/systematic_evidence_map/main.pdf) *(Phase 1 Lead)* | *Environmental Research* | Critical systematic review & evidence map: 5 RQs, 8-domain CEE quality appraisal, analytical comparability, and surveillance deficits (28 screened / 26 unique campaigns, $N=503$) | 24 pp | `cd manuscripts/systematic_evidence_map && ./build.sh` |
-| [`surface_water_synthesis`](manuscripts/surface_water_synthesis/main.pdf) *(Phase 2)* | *Environmental Pollution* | Surface water synthesis, ECR 2023 statutory screening, HPI $1/S_i^2$ weighting critique, censoring sensitivity, and hydrographic surveillance gaps ($N=147$ metal assays, $N=253$ total) | 26 pp | `cd manuscripts/surface_water_synthesis && ./build.sh` |
-| [`geospatial_data_descriptor`](manuscripts/geospatial_data_descriptor/main.pdf) *(Phase 2)* | *Data in Brief* | Curated and UTM Zone 45N snapped relational geospatial database (211 physical sites; 88 georeferenced stations / 62 unique coords; DTPA isolation & censoring) | 9 pp | `cd manuscripts/geospatial_data_descriptor && ./build.sh` |
-| [`sediment_spatial_ml`](manuscripts/sediment_spatial_ml/main.pdf) *(Phase 3)* | *Journal of Hazardous Materials* | Industrial-proximity river-network ML (`EPSG:32645`), grouped/LORO/LOSO/forward-time CV (`410` combos), canonical Meyer–Pebesma AOA (`26.55%`), and 10k-iteration correlated MC bed-sediment risk | 16 pp | `cd manuscripts/sediment_spatial_ml && ./build.sh` |
+| [`systematic_evidence_map`](manuscripts/systematic_evidence_map/main.pdf) *(Submit #1 — Flagship)* | *Environmental Research* (`$0` Sub) | Merged systematic review & statutory synthesis: 8-domain CEE audit, `0.45 µm` dissolved water under ECR 2023 Drinking & Inland Surface Water (`Ka-1`), MacDonald TEC/PEC sediment guidelines, HPI weighting (`supplement.pdf`), and `5–50 km` HydroRIVERS coverage (`16.9%` water / `23.8%` all at 25 km) | 19 pp + 1 p supp | `cd manuscripts/systematic_evidence_map && ./build.sh` |
+| [`geospatial_data_descriptor`](manuscripts/geospatial_data_descriptor/main.pdf) *(Submit #2)* | *Data in Brief* (Group A Waiver) | Curated and UTM Zone 45N snapped relational geospatial database (`211` physical sites: `49` Tier 1 GPS + `39` Tier 2 proxies + `123` Tier 3 names; DTPA isolation & censoring) | 9 pp | `cd manuscripts/geospatial_data_descriptor && ./build.sh` |
+| [`sediment_spatial_ml`](manuscripts/sediment_spatial_ml/main.pdf) *(Submit #3)* | *Journal of Hazardous Materials* (`$0` Sub) | Spatial-block (`10/25/50 km`), LORO, LOSO, and strictly disjoint temporal CV (`680` combos), isolating Ni transferability (`0.3865`–`0.4283`), canonical Meyer–Pebesma AOA (`26.55%`), and strict suppression of national multi-metal RI extrapolation | 13 pp | `cd manuscripts/sediment_spatial_ml && ./build.sh` |
 
-Archived prototype/redundant drafts (`paper_1_stoten`, `paper_6_soil_crop_bioaccumulation`, `conference_1_igarss`, `conference_2_water`) are preserved under [`archive/manuscripts/`](archive/manuscripts/). See [submission_and_venue_guide.md](manuscripts/shared/submission_and_venue_guide.md) for APC models, submission sequence, and pre-flight author metadata checks.
+Archived prototype/merged drafts (`surface_water_synthesis`, `paper_1_stoten`, `paper_6_soil_crop_bioaccumulation`, `conference_1_igarss`, `conference_2_water`) are preserved under [`archive/manuscripts/`](archive/manuscripts/) (none were ever submitted elsewhere). See [submission_and_venue_guide.md](manuscripts/shared/submission_and_venue_guide.md) for APC models, submission sequence, and pre-flight author metadata checks.
 
 ---
 
@@ -62,12 +61,11 @@ heavy-metal/
 │   └── COMPREHENSIVE_PAPERS_REPORT.md        # Detailed matrix of RQ, methods, outcomes, limits & repo usage
 │
 ├── manuscripts/
-│   ├── systematic_evidence_map/              # LaTeX source, figures, cover letter, compiled main.pdf
-│   ├── surface_water_synthesis/
+│   ├── systematic_evidence_map/              # Merged Flagship main.tex, supplement.tex, figures, macros, cover letter
 │   ├── geospatial_data_descriptor/
 │   ├── sediment_spatial_ml/
 │   ├── shared/                               # supplementary_table_s1_audited_studies.md & submission_and_venue_guide.md
-│   └── submissions/                          # Reproducible ZIP archives for editorial upload & Zenodo
+│   └── submissions/                          # 3 active editorial ZIPs + Zenodo deposit archive
 │
 ├── reviews/                                  # Peer-review logs & point-by-point responses
 │   └── surface_water_synthesis/              # round_1, round_2, round_3, round_5, round_6
