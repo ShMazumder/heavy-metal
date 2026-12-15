@@ -10,8 +10,10 @@ Applicability (AOA), and correlated Monte Carlo health risk helpers.
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
+from sklearn.cluster import DBSCAN
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
 
@@ -252,4 +254,89 @@ def simulate_correlated_water_risk_mc(
         "Prob_HI_gt_1": prob_hi_gt1,
         "CR_Adult_Median": cr_median,
         "Prob_CR_gt_1e4": prob_cr_gt1e4,
+    }
+
+
+def make_spatial_block_labels(utm_km: np.ndarray, block_radius_km: float) -> np.ndarray:
+    """
+    Cluster station UTM Zone 45N coordinates (km) using DBSCAN so observations in
+    different spatial blocks are guaranteed to be separated by strictly > block_radius_km.
+    """
+    coords = np.asarray(utm_km, dtype=float)
+    if len(coords) == 0:
+        return np.array([], dtype=int)
+    return DBSCAN(eps=float(block_radius_km), min_samples=1, metric="euclidean").fit_predict(coords)
+
+
+def filter_disjoint_forward_time_indices(
+    df: pd.DataFrame,
+    cutoff_year: int = 2015,
+    min_train: int = 20,
+    min_test: int = 12,
+    min_test_coords: int = 5,
+    min_test_studies: int = 2,
+) -> tuple[np.ndarray, np.ndarray, dict[str, object]]:
+    """
+    Build a strictly leak-free Forward-Time split (train <= cutoff_year, test > cutoff_year)
+    with zero overlap on Station_UID, Coord_Group, or Study_ID.
+    """
+    years = pd.to_numeric(df["Sampling_Year"], errors="coerce")
+    tr_mask = (years <= cutoff_year) & years.notna()
+    te_cand_mask = (years > cutoff_year) & years.notna()
+
+    tr_idx = np.where(tr_mask)[0]
+    tr_uids = set(df.iloc[tr_idx]["Station_UID"].dropna().astype(str))
+    tr_coords = set(df.iloc[tr_idx]["Coord_Group"].dropna().astype(str))
+    tr_studies = set(df.iloc[tr_idx]["Study_ID"].dropna().astype(str))
+
+    te_idx_raw = np.where(te_cand_mask)[0]
+    keep_te = []
+    for idx in te_idx_raw:
+        row = df.iloc[idx]
+        if (
+            str(row["Station_UID"]) in tr_uids
+            or str(row["Coord_Group"]) in tr_coords
+            or str(row["Study_ID"]) in tr_studies
+        ):
+            continue
+        keep_te.append(idx)
+    te_idx = np.asarray(keep_te, dtype=int)
+
+    te_df = df.iloc[te_idx] if len(te_idx) > 0 else df.iloc[0:0]
+    n_test_coords = int(te_df["Coord_Group"].nunique()) if len(te_df) else 0
+    n_test_studies = int(te_df["Study_ID"].nunique()) if len(te_df) else 0
+    eligible = bool(
+        len(tr_idx) >= min_train
+        and len(te_idx) >= min_test
+        and n_test_coords >= min_test_coords
+        and n_test_studies >= min_test_studies
+    )
+    diag = {
+        "n_train": int(len(tr_idx)),
+        "n_test_raw": int(len(te_idx_raw)),
+        "n_test_disjoint": int(len(te_idx)),
+        "n_test_dropped_overlap": int(len(te_idx_raw) - len(te_idx)),
+        "n_test_coords": n_test_coords,
+        "n_test_studies": n_test_studies,
+        "eligible": eligible,
+    }
+    return tr_idx, te_idx, diag
+
+
+def should_run_multimetal_ri_mc(
+    loro_r2_by_metal: dict[str, float],
+    required_metals: list[str],
+) -> tuple[bool, dict[str, object]]:
+    """
+    Pre-specified per-metal LORO gate: composite multi-metal Hakanson RI propagation
+    requires positive out-of-basin skill (LORO R2_log > 0) for EVERY component metal.
+    """
+    pos_metals = [m for m in required_metals if float(loro_r2_by_metal.get(m, -999.0)) > 0.0]
+    max_r2 = max((float(loro_r2_by_metal.get(m, -999.0)) for m in required_metals), default=-999.0)
+    allow = len(required_metals) > 0 and len(pos_metals) == len(required_metals)
+    return allow, {
+        "positive_loro_metals": pos_metals,
+        "n_positive": len(pos_metals),
+        "n_required": len(required_metals),
+        "max_loro_r2": max_r2,
     }

@@ -12,7 +12,10 @@ from src.features.metrics import (
     compute_aoa_dissimilarity,
     duan_smearing_factor,
     evaluate_predictions,
+    filter_disjoint_forward_time_indices,
     lins_ccc,
+    make_spatial_block_labels,
+    should_run_multimetal_ri_mc,
     split_conformal_interval_coverage,
 )
 
@@ -94,6 +97,54 @@ class TestPredictionModelHelpers(unittest.TestCase):
         di_unif, _ = compute_aoa_dissimilarity(X_pair, np.array([[3.0, 0.0]]), feature_weights=np.array([0.5, 0.5]))
         self.assertGreater(float(di_quad[0]), float(di_unif[0]))
 
+    def test_spatial_blocks_disjoint_forward_time_and_strict_ri_gate(self):
+        # 1. DBSCAN spatial blocks guarantee minimum cross-block separation > block_radius_km
+        coords = np.array([
+            [0.0, 0.0],
+            [4.0, 3.0],   # 5 km from origin -> same 10 km block
+            [30.0, 0.0],  # 25+ km away -> separate block at 10 & 25 km, merges at 50 km
+        ])
+        b10 = make_spatial_block_labels(coords, block_radius_km=10.0)
+        b25 = make_spatial_block_labels(coords, block_radius_km=25.0)
+        b50 = make_spatial_block_labels(coords, block_radius_km=50.0)
+        self.assertEqual(b10[0], b10[1])
+        self.assertNotEqual(b10[0], b10[2])
+        self.assertEqual(len(set(b25)), 2)
+        self.assertEqual(len(set(b50)), 1)
+
+        # 2. Disjoint forward-time filter drops shared Station_UID, Coord_Group, and Study_ID
+        df_ft = pd.DataFrame({
+            "Sampling_Year": [2014] * 20 + [2019] * 15,
+            "Station_UID": [f"S_{i}" for i in range(20)] + ["S_0", "S_1", "S_2"] + [f"T_{i}" for i in range(12)],
+            "Coord_Group": [f"C_{i}" for i in range(20)] + ["C_0", "C_99", "C_98"] + [f"TC_{i}" for i in range(12)],
+            "Study_ID": ["P01"] * 10 + ["P02"] * 10 + ["P02", "P03", "P01"] + ["P04"] * 6 + ["P05"] * 6,
+        })
+        tr_idx, te_idx, diag = filter_disjoint_forward_time_indices(
+            df_ft, cutoff_year=2015, min_train=20, min_test=12, min_test_coords=5, min_test_studies=2
+        )
+        self.assertEqual(len(tr_idx), 20)
+        self.assertEqual(diag["n_test_dropped_overlap"], 3)
+        self.assertEqual(len(te_idx), 12)
+        self.assertTrue(diag["eligible"])
+        self.assertEqual(set(df_ft.iloc[tr_idx]["Station_UID"]) & set(df_ft.iloc[te_idx]["Station_UID"]), set())
+        self.assertEqual(set(df_ft.iloc[tr_idx]["Coord_Group"]) & set(df_ft.iloc[te_idx]["Coord_Group"]), set())
+        self.assertEqual(set(df_ft.iloc[tr_idx]["Study_ID"]) & set(df_ft.iloc[te_idx]["Study_ID"]), set())
+
+        # 3. Multi-metal RI gate must suppress unless ALL component metals achieve LORO R2_log > 0
+        allow_partial, diag_partial = should_run_multimetal_ri_mc(
+            {"Ni": 0.39, "As": -0.1, "Cd": -0.2, "Cr": -0.4, "Cu": -0.3, "Pb": -0.2},
+            ["As", "Cd", "Cr", "Cu", "Ni", "Pb"],
+        )
+        self.assertFalse(allow_partial)
+        self.assertEqual(diag_partial["n_positive"], 1)
+
+        allow_all, diag_all = should_run_multimetal_ri_mc(
+            {"Ni": 0.39, "As": 0.15, "Cd": 0.12, "Cr": 0.05, "Cu": 0.10, "Pb": 0.08},
+            ["As", "Cd", "Cr", "Cu", "Ni", "Pb"],
+        )
+        self.assertTrue(allow_all)
+        self.assertEqual(diag_all["n_positive"], 6)
+
     def test_consolidated_paper5_outputs_and_no_corrupted_hasi_artifacts(self):
         import pathlib
 
@@ -115,7 +166,8 @@ class TestPredictionModelHelpers(unittest.TestCase):
         cv = pd.read_csv(out_dir / "cv_benchmark_all_models.csv")
         self.assertEqual(set(cv["Matrix"].unique()), {"Sediment", "Water"})
         self.assertIn("CatBoost_Optuna", set(cv["Model"].unique()))
-        self.assertEqual(len(cv), 410)
+        self.assertNotIn("ForwardTime_2016Plus", set(cv["CV_Regime"].unique()))
+        self.assertTrue({"CoordGrouped_5Fold", "SpatialBlock_10km", "SpatialBlock_25km", "SpatialBlock_50km", "LORO", "LOSO"}.issubset(set(cv["CV_Regime"].unique())))
 
         aoa = pd.read_csv(out_dir / "aoa_coverage_summary.csv")
         self.assertEqual(set(aoa["Matrix"]), {"Sediment", "Water"})
@@ -125,16 +177,15 @@ class TestPredictionModelHelpers(unittest.TestCase):
         self.assertAlmostEqual(float(wat_row["Within_AOA_Pct"]), 46.35, places=1)
 
         mc_sum = pd.read_csv(out_dir / "sediment_mc_aoa_summary.csv")
-        self.assertEqual(set(mc_sum["Subset"]), {"Within_AOA_Sediment", "Unmasked_All_Reaches_Reference"})
-        in_aoa = mc_sum[mc_sum["Subset"] == "Within_AOA_Sediment"].iloc[0]
-        unmasked = mc_sum[mc_sum["Subset"] == "Unmasked_All_Reaches_Reference"].iloc[0]
-        self.assertEqual(int(in_aoa["N_Reaches"]), 14781)
-        self.assertEqual(int(unmasked["N_Reaches"]), 55668)
-        self.assertGreaterEqual(int(in_aoa["Positive_LORO_Metals"]), 1)
-        self.assertGreater(float(in_aoa["Max_LORO_R2"]), 0.0)
-        self.assertLess(float(in_aoa["RI_Mean_of_Reach_Medians"]), float(unmasked["RI_Mean_of_Reach_Medians"]))
-        self.assertGreaterEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 0.0)
-        self.assertLessEqual(float(in_aoa["Mean_Prob_RI_ge_600"]), 1.0)
+        self.assertEqual(set(mc_sum["Subset"]), {"Suppressed_Incomplete_LORO_Transferability"})
+        row_mc = mc_sum.iloc[0]
+        self.assertEqual(int(row_mc["N_Reaches"]), 14781)
+        self.assertEqual(int(row_mc["MC_Iterations"]), 0)
+        self.assertLess(int(row_mc["Positive_LORO_Metals"]), int(row_mc["Required_LORO_Metals"]))
+
+        sed_mc = pd.read_parquet(out_dir / "national_reaches_sediment_aoa_mc.parquet")
+        self.assertTrue((sed_mc["Sediment_MC_Risk_Suppressed"] == 1).all())
+        self.assertNotIn("Hakanson_RI_MC_Median", sed_mc.columns)
 
         water_mc = pd.read_parquet(out_dir / "national_reaches_water_aoa_mc.parquet")
         self.assertTrue((water_mc["Water_MC_Risk_Suppressed"] == 1).all())

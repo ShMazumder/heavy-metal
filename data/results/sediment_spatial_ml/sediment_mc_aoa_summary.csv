@@ -1,3 +1,2 @@
-Subset,N_Reaches,Share_Pct,MC_Iterations,Max_LORO_R2,Positive_LORO_Metals,RI_Mean_of_Reach_Medians,RI_Median_of_Reach_Medians,RI_P95_Mean,Mean_Prob_RI_ge_600
-Within_AOA_Sediment,14781,26.55,10000,0.393,1,465.52,479.76,1793.46,0.3642
-Unmasked_All_Reaches_Reference,55668,100.0,10000,0.393,1,552.04,572.38,2125.9,0.4509
+Subset,N_Reaches,Share_Pct,MC_Iterations,Max_LORO_R2,Positive_LORO_Metals,Required_LORO_Metals,RI_Mean_of_Reach_Medians,RI_Median_of_Reach_Medians,RI_P95_Mean,Mean_Prob_RI_ge_600
+Suppressed_Incomplete_LORO_Transferability,14781,26.55,0,0.393,1,6,,,,

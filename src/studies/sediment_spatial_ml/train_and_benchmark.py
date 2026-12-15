@@ -46,7 +46,10 @@ from src.features.metrics import (
     compute_aoa_dissimilarity,
     duan_smearing_factor,
     evaluate_predictions,
+    filter_disjoint_forward_time_indices,
+    make_spatial_block_labels,
     project_nearest_psd,
+    should_run_multimetal_ri_mc,
     split_conformal_interval_coverage,
 )
 
@@ -342,6 +345,23 @@ def evaluate_matrix(
         sub_res[el] = y_log_coord - oof_cb_coord
         coord_oof_residuals[el] = sub_res.groupby("Station_UID")[el].mean()
 
+        # 1b. Pre-Specified Spatial-Distance Block CV (10, 25, 50 km DBSCAN min-separation blocks)
+        utm_sub_km = sub[["utm_x_km", "utm_y_km"]].values.astype(float)
+        for radius_km in (10.0, 25.0, 50.0):
+            blk_labels = make_spatial_block_labels(utm_sub_km, block_radius_km=radius_km)
+            n_blocks = int(len(np.unique(blk_labels)))
+            if n_blocks < 2:
+                print(f"    [SKIP SpatialBlock_{int(radius_km)}km] {matrix_label} {el}: only {n_blocks} block")
+                continue
+            blk_gkf = GroupKFold(n_splits=min(5, n_blocks))
+            blk_splits = list(blk_gkf.split(sub, sub[col], groups=blk_labels))
+            r_blk, _, _ = run_cv_regime(
+                sub, col, features, blk_splits, f"SpatialBlock_{int(radius_km)}km", el, matrix_label, eps=eps, tune_nested=False
+            )
+            for row in r_blk:
+                row["Support_Tier"] = support_tier
+            bench_rows.extend(r_blk)
+
         # 2. Leave-One-River-Out (LORO)
         logo = LeaveOneGroupOut()
         loro_splits = list(logo.split(sub, sub[col], groups=sub["River"]))
@@ -361,16 +381,23 @@ def evaluate_matrix(
             row["Support_Tier"] = support_tier
         bench_rows.extend(r_loso)
 
-        # 4. Forward-Time Split (Train <=2015, Test >=2016)
-        yr_tr = np.where((sub["Sampling_Year"].fillna(0) <= 2015) & (sub["Sampling_Year"].notna()))[0]
-        yr_te = np.where(sub["Sampling_Year"].fillna(0) >= 2016)[0]
-        if len(yr_tr) >= 20 and len(yr_te) >= 12:
+        # 4. Strict Disjoint Forward-Time Split (Train <=2015, Test >=2016 with zero Station_UID/Coord/Study overlap)
+        yr_tr, yr_te, ft_diag = filter_disjoint_forward_time_indices(
+            sub, cutoff_year=2015, min_train=20, min_test=12, min_test_coords=5, min_test_studies=2
+        )
+        if ft_diag["eligible"]:
             r_time, _, _ = run_cv_regime(
-                sub, col, features, [(yr_tr, yr_te)], "ForwardTime_2016Plus", el, matrix_label, eps=eps, tune_nested=False
+                sub, col, features, [(yr_tr, yr_te)], "ForwardTime_Disjoint", el, matrix_label, eps=eps, tune_nested=False
             )
             for row in r_time:
                 row["Support_Tier"] = support_tier
             bench_rows.extend(r_time)
+        else:
+            print(
+                f"    [DROP ForwardTime_2016Plus] {matrix_label} {el}: "
+                f"disjoint test={ft_diag['n_test_disjoint']} (dropped {ft_diag['n_test_dropped_overlap']} overlapping rows), "
+                f"coords={ft_diag['n_test_coords']}, studies={ft_diag['n_test_studies']}"
+            )
 
         # Full-data Champion CatBoost + TreeSHAP + National Reach Prediction + AOA
         X_all = sub[features].values.astype(float)
@@ -429,30 +456,32 @@ def evaluate_matrix(
             # skip probabilistic water risk forecasting where OOF R2 <= 0
             reach_out["Water_MC_Risk_Suppressed"] = 1
         elif matrix_label == "Sediment":
-            # Guard 10k-MC Hakanson RI extrapolation by checking LORO transferability across RI metals
+            # Guard 10k-MC Hakanson RI extrapolation: require positive LORO skill on ALL RI component metals
             bench_sed_df = pd.DataFrame(bench_rows)
             loro_sub = bench_sed_df[
                 (bench_sed_df["CV_Regime"] == "LORO") & (bench_sed_df["Metal"].isin(primary_metals))
             ]
-            loro_best_r2 = float(loro_sub["R2_log"].max()) if not loro_sub.empty else -999.0
-            n_loro_pos_metals = int(
-                (loro_sub.groupby("Metal")["R2_log"].max() > 0.0).sum()
-            ) if not loro_sub.empty else 0
+            loro_by_metal = loro_sub.groupby("Metal")["R2_log"].max().to_dict() if not loro_sub.empty else {}
+            allow_ri, ri_diag = should_run_multimetal_ri_mc(loro_by_metal, primary_metals)
+            loro_best_r2 = float(ri_diag["max_loro_r2"])
+            n_loro_pos_metals = int(ri_diag["n_positive"])
 
             in_aoa = reach_out[reach_out["In_AOA_All"] == 1] if "In_AOA_All" in reach_out.columns else reach_out.iloc[0:0]
-            if n_loro_pos_metals == 0:
+            if not allow_ri:
                 print(
                     f"  [GUARD] Suppressing national 10k-MC Hakanson RI extrapolation: "
-                    f"0/{len(primary_metals)} metals achieved positive LORO R2 (max LORO R2={loro_best_r2:.3f})."
+                    f"{n_loro_pos_metals}/{len(primary_metals)} metals achieved positive LORO R2 "
+                    f"({ri_diag['positive_loro_metals']}, max LORO R2={loro_best_r2:.3f})."
                 )
                 reach_out["Sediment_MC_Risk_Suppressed"] = 1
                 mc_summary = pd.DataFrame([{
-                    "Subset": "Suppressed_NonGeneralizable_LORO",
+                    "Subset": "Suppressed_Incomplete_LORO_Transferability",
                     "N_Reaches": int(len(in_aoa)),
                     "Share_Pct": round(float(len(in_aoa) / len(reach_out) * 100.0), 2),
                     "MC_Iterations": 0,
                     "Max_LORO_R2": round(loro_best_r2, 4),
                     "Positive_LORO_Metals": n_loro_pos_metals,
+                    "Required_LORO_Metals": len(primary_metals),
                     "RI_Mean_of_Reach_Medians": np.nan,
                     "RI_Median_of_Reach_Medians": np.nan,
                     "RI_P95_Mean": np.nan,
@@ -520,7 +549,7 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
     # Fig 1: Interpolative CoordGrouped vs Out-of-Basin LORO & LOSO Transferability
     sub = bench_df[
         (bench_df["Model"].isin(["CatBoost", "RandomForest", "ElasticNet", "OrdinaryKriging_UTM45N", "RegressionKriging_CAT"]))
-        & (bench_df["CV_Regime"].isin(["CoordGrouped_5Fold", "LORO", "LOSO"]))
+        & (bench_df["CV_Regime"].isin(["CoordGrouped_5Fold", "SpatialBlock_25km", "LORO", "LOSO"]))
     ].copy()
 
     if not sub.empty:
@@ -531,10 +560,10 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
                 ax.axis("off")
                 continue
             piv = dm.pivot(index="Metal", columns="CV_Regime", values="R2_log").reindex(
-                columns=["CoordGrouped_5Fold", "LOSO", "LORO"]
+                columns=["CoordGrouped_5Fold", "SpatialBlock_25km", "LOSO", "LORO"]
             )
             piv_plot = piv.clip(lower=-1.5)
-            piv_plot.plot(kind="bar", ax=ax, color=["#2E7D32", "#FB8C00", "#C62828"], edgecolor="black", width=0.72)
+            piv_plot.plot(kind="bar", ax=ax, color=["#2E7D32", "#1565C0", "#FB8C00", "#C62828"], edgecolor="black", width=0.75)
             ax.axhline(0.0, color="black", linewidth=1.0, linestyle="--")
             ax.set_title(f"{mat}: CatBoost Generalization Hierarchy ($R^2_{{\\log10}}$)", fontweight="bold")
             ax.set_ylabel("Out-of-Fold $R^2$ (log10 scale; clipped at -1.5)")
