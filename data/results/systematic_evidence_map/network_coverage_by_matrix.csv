@@ -1,4 +1,4 @@
-Population,Unique_Coords,Cov_10km_Pct,Cov_25km_Pct,Cov_50km_Pct
-Surface Water Trace Metals,23,4.8,16.9,42.2
-Bed Sediment Trace Metals,37,4.5,16.5,51.0
-All Compiled Literature,62,7.3,23.8,59.5
+Population,Unique_Coords,Cov_5km_Pct,Cov_10km_Pct,Cov_25km_Pct,Cov_50km_Pct
+Surface Water Trace Metals,23,1.9,4.8,16.9,42.2
+Bed Sediment Trace Metals,37,2.5,4.5,16.5,51.0
+All Compiled Literature,62,3.9,7.3,23.8,59.5

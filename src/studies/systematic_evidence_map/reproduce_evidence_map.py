@@ -205,14 +205,35 @@ tier2_count = len(df_stations[df_stations['Coord_Precision'].isin(['DISTRICT_CEN
 tier3_count = len(df_stations[df_stations['Coord_Precision'] == 'MISSING_IN_CURATION'])
 
 coord_tiers = pd.DataFrame([
-    {'Tier': 'Tier 1: Explicit Reported GPS Coordinates', 'Count': tier1_count, 'Percentage': round(tier1_count/tot_stations*100, 1), 'Description': 'Verified handheld GPS decimal/DMS coordinates from published source tables'},
-    {'Tier': 'Tier 2: Accurately Digitized Station Landmark Centroid', 'Count': tier2_count, 'Percentage': round(tier2_count/tot_stations*100, 1), 'Description': 'Digitized from published station maps matching river confluences or district centroids'},
-    {'Tier': 'Tier 3: Unresolved Descriptive Gazetteer Entry', 'Count': tier3_count, 'Percentage': round(tier3_count/tot_stations*100, 1), 'Description': 'Published station names without coordinates or maps (retained for narrative/database inventory)'},
-    {'Tier': 'Total Registered Physical Station Inventory', 'Count': tot_stations, 'Percentage': 100.0, 'Description': 'All unique physical sampling stations cataloged across 28 peer-reviewed investigations'}
+    {'Tier': 'Tier 1: Explicit Reported GPS Coordinates', 'Snapped_Group': 'Included in 88 Georeferenced', 'Count': tier1_count, 'Percentage': round(tier1_count/tot_stations*100, 1), 'Description': 'Verified handheld GPS decimal/DMS coordinates from published source tables'},
+    {'Tier': 'Tier 2: Reach Bounding Box / District Centroid', 'Snapped_Group': 'Included in 88 Georeferenced', 'Count': tier2_count, 'Percentage': round(tier2_count/tot_stations*100, 1), 'Description': 'Coarse reach bounding-box midpoints (28) or district centroids (11) snapped as spatial proxies'},
+    {'Tier': 'Tier 3: Unresolved Descriptive Gazetteer Entry', 'Snapped_Group': 'Excluded from Network Snapping', 'Count': tier3_count, 'Percentage': round(tier3_count/tot_stations*100, 1), 'Description': 'Published station names without coordinates or maps (retained for narrative/database inventory)'},
+    {'Tier': 'Total Registered Physical Station Inventory', 'Snapped_Group': '88 Snapped + 123 Descriptive', 'Count': tot_stations, 'Percentage': 100.0, 'Description': 'All unique physical sampling stations cataloged across 28 peer-reviewed investigations'}
 ])
 coord_tiers.to_csv(f"{OUT_DIR}/coordinate_precision_breakdown.csv", index=False)
 print("Saved coordinate_precision_breakdown.csv")
 print(coord_tiers[['Tier', 'Count', 'Percentage']])
+
+df_snap = pd.read_csv('data/processed/station_hydrorivers_matched.csv')
+df_snap_t = pd.merge(df_snap, df_stations[['Station_UID', 'Coord_Precision']], on='Station_UID', how='left')
+snap_rows = []
+for grp_name, mask in [
+    ('Tier_1_Exact_GPS', df_snap_t['Coord_Precision'] == 'EXACT_POINT_DD'),
+    ('Tier_2_Proxy_Box_Centroid', df_snap_t['Coord_Precision'].isin(['REACH_BOUNDING_BOX', 'DISTRICT_CENTROID_APPROX'])),
+    ('All_Georeferenced_Combined', df_snap_t['Station_UID'].notna()),
+]:
+    sub_s = df_snap_t.loc[mask, 'snap_dist_utm45n_m'].dropna()
+    snap_rows.append({
+        'Precision_Group': grp_name,
+        'N_Stations': int(len(sub_s)),
+        'Mean_Offset_m': round(float(sub_s.mean()), 1),
+        'Median_Offset_m': round(float(sub_s.median()), 1),
+        'Max_Offset_m': round(float(sub_s.max()), 1),
+        'Pct_Within_500m': round(float((sub_s <= 500.0).mean() * 100.0), 1),
+        'Pct_Within_1000m': round(float((sub_s <= 1000.0).mean() * 100.0), 1),
+    })
+pd.DataFrame(snap_rows).to_csv(f"{OUT_DIR}/snapping_tier_summary.csv", index=False)
+print("Saved snapping_tier_summary.csv (Tier 1 vs Tier 2 UTM 45N snapping offsets)")
 
 # -----------------------------------------------------------------------------
 # 4. SPECTROMETRY INSTRUMENT STRATIFICATION (RQ2)
@@ -465,6 +486,7 @@ def hav_vec(lat1, lon1, lat2_arr, lon2_arr):
 def compute_cov_stats(coords_arr):
     dmin = np.min([hav_vec(la, lo, maj_lats, maj_lons) for la, lo in coords_arr], axis=0)
     return [
+        round(float(maj_lens[dmin <= 5.0].sum() / tot_major_len * 100.0), 1),
         round(float(maj_lens[dmin <= 10.0].sum() / tot_major_len * 100.0), 1),
         round(float(maj_lens[dmin <= 25.0].sum() / tot_major_len * 100.0), 1),
         round(float(maj_lens[dmin <= 50.0].sum() / tot_major_len * 100.0), 1),
@@ -485,14 +507,14 @@ populations = [
     f'All Compiled Literature\n(N={len(coords_all_m)} unique coords)'
 ]
 
-cov_10km = [c_wat[0], c_sed[0], c_all[0]]
-cov_25km = [c_wat[1], c_sed[1], c_all[1]]
-cov_50km = [c_wat[2], c_sed[2], c_all[2]]
+cov_10km = [c_wat[1], c_sed[1], c_all[1]]
+cov_25km = [c_wat[2], c_sed[2], c_all[2]]
+cov_50km = [c_wat[3], c_sed[3], c_all[3]]
 
 pd.DataFrame([
-    {'Population': 'Surface Water Trace Metals', 'Unique_Coords': len(coords_water_m), 'Cov_10km_Pct': c_wat[0], 'Cov_25km_Pct': c_wat[1], 'Cov_50km_Pct': c_wat[2]},
-    {'Population': 'Bed Sediment Trace Metals', 'Unique_Coords': len(coords_sed_m), 'Cov_10km_Pct': c_sed[0], 'Cov_25km_Pct': c_sed[1], 'Cov_50km_Pct': c_sed[2]},
-    {'Population': 'All Compiled Literature', 'Unique_Coords': len(coords_all_m), 'Cov_10km_Pct': c_all[0], 'Cov_25km_Pct': c_all[1], 'Cov_50km_Pct': c_all[2]},
+    {'Population': 'Surface Water Trace Metals', 'Unique_Coords': len(coords_water_m), 'Cov_5km_Pct': c_wat[0], 'Cov_10km_Pct': c_wat[1], 'Cov_25km_Pct': c_wat[2], 'Cov_50km_Pct': c_wat[3]},
+    {'Population': 'Bed Sediment Trace Metals', 'Unique_Coords': len(coords_sed_m), 'Cov_5km_Pct': c_sed[0], 'Cov_10km_Pct': c_sed[1], 'Cov_25km_Pct': c_sed[2], 'Cov_50km_Pct': c_sed[3]},
+    {'Population': 'All Compiled Literature', 'Unique_Coords': len(coords_all_m), 'Cov_5km_Pct': c_all[0], 'Cov_10km_Pct': c_all[1], 'Cov_25km_Pct': c_all[2], 'Cov_50km_Pct': c_all[3]},
 ]).to_csv(f"{OUT_DIR}/network_coverage_by_matrix.csv", index=False)
 
 x = np.arange(len(populations))
@@ -524,10 +546,10 @@ autolabel(rects1)
 autolabel(rects2)
 autolabel(rects3)
 
-# Highlight surveillance blindspot annotation
-unmon_25 = round(100.0 - c_all[1], 1)
-unmon_10 = round(100.0 - c_all[0], 1)
-ax2.text(2, 63, f"{unmon_25:.1f}% Major Network\nUNMONITORED at 25 km\n({unmon_10:.1f}% Unmonitored at 10 km)",
+# Highlight surveillance gap annotation
+unmon_25 = round(100.0 - c_all[2], 1)
+unmon_10 = round(100.0 - c_all[1], 1)
+ax2.text(2, 63, f"{unmon_25:.1f}% Major Network\nUNREPORTED at 25 km\n({unmon_10:.1f}% Unreported at 10 km)",
          ha='center', va='bottom', fontsize=9.5, fontweight='bold', color='#B71C1C',
          bbox=dict(boxstyle="round,pad=0.4", fc="#FFEBEE", ec="#B71C1C", lw=1.2))
 

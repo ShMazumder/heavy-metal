@@ -71,6 +71,26 @@ WATER_BENCHMARKS = {
 for el in WATER_BENCHMARKS:
     WATER_BENCHMARKS[el]['bd'] = WATER_BENCHMARKS[el]['bd_1997']
 
+# Bangladesh ECR 2023 Schedule 2 Part-Ka (Ka-1) Inland Surface Water Standards (mg/L)
+# Explicitly regulates Pb, Cr, and Hg across best-use classes; As/Cd/Ni/Cu/Zn lack numeric Ka-1 classes.
+ECR_2023_INLAND_SURFACE_WATER = {
+    'Pb': {'class_a_disinfect': 0.030, 'class_c_treat': 0.030, 'class_e_ind': 0.100},
+    'Cr': {'class_a_disinfect': 0.020, 'class_d_fish': 0.050, 'class_e_ind': 0.100},
+}
+
+# MacDonald et al. (2000) Consensus-Based Freshwater Sediment Quality Guidelines (mg/kg dw)
+SEDIMENT_SQG_MACDONALD2000 = {
+    'As': {'tec': 9.79, 'pec': 33.0},
+    'Cd': {'tec': 0.99, 'pec': 4.98},
+    'Cr': {'tec': 43.4, 'pec': 111.0},
+    'Cu': {'tec': 31.6, 'pec': 149.0},
+    'Ni': {'tec': 22.7, 'pec': 48.6},
+    'Pb': {'tec': 35.8, 'pec': 128.0},
+    'Zn': {'tec': 121.0, 'pec': 459.0},
+}
+
+SEDIMENT_UCC_FE_MG_KG = 30890.0  # Wedepohl (1995) Upper Continental Crust Fe (3.09 wt%)
+
 SEDIMENT_UCC_BASELINES = {
     'Cr': 35.0,   # mg/kg dw (Wedepohl 1995)
     'Pb': 20.0,

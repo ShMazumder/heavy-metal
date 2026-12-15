@@ -12,9 +12,16 @@ Performs:
 """
 
 import os
+import sys
 import json
 import numpy as np
 import pandas as pd
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from src.common.benchmarks import SEDIMENT_SQG_MACDONALD2000, SEDIMENT_UCC_FE_MG_KG
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from scipy.stats import spearmanr, norm
@@ -135,6 +142,10 @@ for el, b_val in SEDIMENT_UCC.items():
     pct_igeo_gt0 = (igeo > 0.0).mean() * 100.0
     pct_igeo_gt1 = (igeo > 1.0).mean() * 100.0
     
+    sqg = SEDIMENT_SQG_MACDONALD2000[el]
+    pct_above_tec = (vals > sqg['tec']).mean() * 100.0
+    pct_above_pec = (vals > sqg['pec']).mean() * 100.0
+
     sed_results.append({
         'Element': el,
         'N_Records': n,
@@ -145,12 +156,38 @@ for el, b_val in SEDIMENT_UCC.items():
         'Pct_Enriched_CF_gt_1': round(pct_cf_gt1, 1),
         'Pct_Moderate_CF_gt_3': round(pct_cf_gt3, 1),
         'Pct_Contaminated_Igeo_gt_0': round(pct_igeo_gt0, 1),
-        'Pct_Moderate_Igeo_gt_1': round(pct_igeo_gt1, 1)
+        'Pct_Moderate_Igeo_gt_1': round(pct_igeo_gt1, 1),
+        'TEC_mg_kg': sqg['tec'],
+        'PEC_mg_kg': sqg['pec'],
+        'Pct_Above_TEC': round(pct_above_tec, 1),
+        'Pct_Above_PEC': round(pct_above_pec, 1),
     })
 
 df_sed_summary = pd.DataFrame(sed_results)
 df_sed_summary.to_csv(f"{OUT_DIR}/sediment_enrichment_summary.csv", index=False)
-print("Saved sediment_enrichment_summary.csv")
+print("Saved sediment_enrichment_summary.csv (with MacDonald et al. 2000 TEC/PEC SQGs)")
+
+# Non-random Fe-normalized Enrichment Factor sensitivity analysis (P02 & P04 Buriganga only; Al=0/250)
+fe_sub = df_sediment[df_sediment['Fe_mg_kg_dw'].notna() & (df_sediment['Fe_mg_kg_dw'] > 0)].copy()
+fe_ef_rows = []
+for el, b_val in SEDIMENT_UCC.items():
+    col = f"{el}_mg_kg_dw"
+    valid_fe = fe_sub.dropna(subset=[col])
+    if len(valid_fe) == 0:
+        continue
+    ef_vals = (valid_fe[col].values / valid_fe['Fe_mg_kg_dw'].values) / (b_val / SEDIMENT_UCC_FE_MG_KG)
+    fe_ef_rows.append({
+        'Element': el,
+        'N_Fe_Rows': int(len(valid_fe)),
+        'N_Al_Rows': 0,
+        'Fe_Studies_NonRandom': ','.join(sorted(valid_fe['Study_ID'].unique())),
+        'Median_EF_Fe': round(float(np.median(ef_vals)), 2),
+        'Mean_EF_Fe': round(float(np.mean(ef_vals)), 2),
+        'Pct_EF_gt_2': round(float((ef_vals > 2.0).mean() * 100.0), 1),
+        'Pct_EF_gt_5': round(float((ef_vals > 5.0).mean() * 100.0), 1),
+    })
+pd.DataFrame(fe_ef_rows).to_csv(f"{OUT_DIR}/sediment_fe_ef_sensitivity_n35.csv", index=False)
+print(f"Saved sediment_fe_ef_sensitivity_n35.csv (N_Fe_Rows={len(fe_sub)}, N_Al_Rows=0)")
 
 # -----------------------------------------------------------------------------
 # 4. META-REGRESSION: SEPARATION-GUARDED UNIVARIABLE CLUSTER-ROBUST LOGIT
@@ -253,7 +290,10 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
         or_lo = float(np.exp(ci_lo_b))
         or_hi = float(np.exp(ci_hi_b))
         p_val = max(0.001, min(1.0, p_val))
-        warn_flag = 'Small_K_or_Separated' if (min(k_pos, k_neg) < 3 or sep_status != 'Non_Separated_Cluster_GEE') else 'OK'
+        is_small_k = (k_studies < 10) or (min(k_pos, k_neg) < 4) or (sep_status != 'Non_Separated_Cluster_GEE')
+        warn_flag = 'Small_K_or_Separated' if is_small_k else 'OK'
+        inf_mode = 'Descriptive_Only_Small_K' if is_small_k else 'Cluster_GEE_Confirmatory'
+        reported_p = np.nan if is_small_k else round(p_val, 3)
 
         meta_reg_results.append({
             'Element': el,
@@ -266,12 +306,13 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
             'Events_Exceedance': n_events,
             'Separation_Status': sep_status,
             'Small_Sample_Warning': warn_flag,
+            'Inference_Mode': inf_mode,
             'Beta_Coef': round(beta, 3),
             'Odds_Ratio': round(or_val, 2),
             'OR_95_CI': f"[{or_lo:.2f}–{or_hi:.2f}]",
             'OR_CI_Low': round(or_lo, 2),
             'OR_CI_High': round(or_hi, 2),
-            'Bootstrap_P_Val': round(p_val, 3),
+            'Bootstrap_P_Val': reported_p,
         })
 
 df_meta_reg = pd.DataFrame(meta_reg_results)
@@ -364,11 +405,14 @@ for el in elements_plot:
         lo = row['OR_CI_Low'].values[0]
         hi = row['OR_CI_High'].values[0]
         pval = row['Bootstrap_P_Val'].values[0]
-        
+        is_desc = pd.isna(pval)
+
+        mfc_col = 'white' if is_desc else colr
         ax_f.errorbar(or_val, y_pos, xerr=[[or_val - lo], [hi - or_val]], fmt=mrk,
-                     color=colr, ecolor=colr, elinewidth=1.6, capsize=3.5, markersize=7)
-        
-        sig_str = f"p={pval:.3f}" if pval >= 0.01 else "p<0.01*"
+                     color=colr, markerfacecolor=mfc_col, ecolor=colr, elinewidth=1.4,
+                     linestyle='--' if is_desc else '-', capsize=3.5, markersize=7)
+
+        sig_str = "Descriptive (small k)" if is_desc else (f"p={pval:.3f}" if pval >= 0.01 else "p<0.01*")
         ax_f.text(max(hi, or_val) * 1.15, y_pos, f"OR={or_val:.2f} [{lo:.1f}–{hi:.1f}] ({sig_str})",
                  va='center', fontsize=8.5, color='#333333')
         

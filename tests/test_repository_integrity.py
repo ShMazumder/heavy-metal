@@ -173,6 +173,49 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         finally:
             con.close()
 
+    def test_audit_remediation_pipeline_invariants(self):
+        sw_dir = ROOT / "data" / "results" / "surface_water_synthesis"
+        sem_dir = ROOT / "data" / "results" / "systematic_evidence_map"
+
+        # 1. Coverage sensitivity monotonicity (5 <= 10 <= 25 <= 50 km) and unrounded cross-pipeline parity
+        cov_sens = pd.read_csv(sw_dir / "coverage_sensitivity_5_10_25_50km.csv").set_index("Buffer_km")
+        self.assertEqual(list(cov_sens.index), [5, 10, 25, 50])
+        pcts = cov_sens["Covered_Length_Pct"].tolist()
+        self.assertTrue(all(pcts[i] <= pcts[i + 1] for i in range(len(pcts) - 1)))
+
+        net_cov = pd.read_csv(sem_dir / "network_coverage_by_matrix.csv").set_index("Population")
+        wat_25_sem = float(net_cov.loc["Surface Water Trace Metals", "Cov_25km_Pct"])
+        wat_25_sw = float(cov_sens.loc[25, "Covered_Length_Pct"])
+        self.assertAlmostEqual(wat_25_sw, wat_25_sem, places=1)
+
+        # 2. Tier 1 (49) + Tier 2 (39) snapping offset disaggregation
+        snap_t = pd.read_csv(sem_dir / "snapping_tier_summary.csv").set_index("Precision_Group")
+        self.assertEqual(int(snap_t.loc["Tier_1_Exact_GPS", "N_Stations"]), 49)
+        self.assertEqual(int(snap_t.loc["Tier_2_Proxy_Box_Centroid", "N_Stations"]), 39)
+        self.assertEqual(int(snap_t.loc["All_Georeferenced_Combined", "N_Stations"]), 88)
+
+        # 3. ECR 2023 Inland Surface Water Schedule 2 Ka-1 presence
+        exceed = pd.read_csv(sw_dir / "who_ecr_exceedance_summary.csv").set_index("Element")
+        self.assertIn("BD2023_ISW_ClassA_Exceed_Pct", exceed.columns)
+        self.assertTrue(pd.notna(exceed.loc["Pb", "BD2023_ISW_ClassA_Exceed_Pct"]))
+        self.assertTrue(pd.notna(exceed.loc["Cr", "BD2023_ISW_ClassA_Exceed_Pct"]))
+
+        # 4. Meta-regression small-K / K_Exposed < 4 descriptive-only gating (no p-values emitted)
+        mreg = pd.read_csv(sem_dir / "meta_regression_results.csv")
+        small_k = mreg[(mreg["K_Studies"] < 10) | (mreg["K_Exposed_Studies"] < 4) | (mreg["K_Reference_Studies"] < 4)]
+        self.assertFalse(small_k.empty)
+        self.assertTrue((small_k["Inference_Mode"] == "Descriptive_Only_Small_K").all())
+        self.assertTrue(small_k["Bootstrap_P_Val"].isna().all())
+
+        # 5. Sediment SQGs (MacDonald TEC/PEC) and Fe-EF sensitivity (n=35, Al=0/250)
+        sed_enr = pd.read_csv(sem_dir / "sediment_enrichment_summary.csv")
+        self.assertTrue({"TEC_mg_kg", "PEC_mg_kg", "Pct_Above_TEC", "Pct_Above_PEC"}.issubset(set(sed_enr.columns)))
+        fe_ef = pd.read_csv(sem_dir / "sediment_fe_ef_sensitivity_n35.csv")
+        self.assertEqual(int(fe_ef["N_Fe_Rows"].max()), 35)
+        self.assertTrue((fe_ef["N_Fe_Rows"] >= 15).all())
+        self.assertTrue((fe_ef["N_Al_Rows"] == 0).all())
+        self.assertTrue(set(fe_ef["Fe_Studies_NonRandom"].unique()).issubset({"P02", "P02,P04"}))
+
 
 class TestManuscriptConsistency(unittest.TestCase):
     ACTIVE_MANUSCRIPTS = [

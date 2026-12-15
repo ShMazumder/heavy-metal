@@ -19,9 +19,16 @@ Addresses all Round 1, Round 2, & Round 3 Peer Review Critiques:
 """
 
 import os
+import sys
 import json
 import sqlite3
 import struct
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from src.common.benchmarks import ECR_2023_INLAND_SURFACE_WATER
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -317,6 +324,17 @@ for el in elements:
                 'Cluster_CI': 'N/A'
             })
         
+    if el in ECR_2023_INLAND_SURFACE_WATER:
+        isw_thresh = ECR_2023_INLAND_SURFACE_WATER[el]['class_a_disinfect']
+        n_exc_isw = int((valid[col] > isw_thresh).sum())
+        row_data['BD2023_ISW_ClassA_mg_L'] = isw_thresh
+        row_data['BD2023_ISW_ClassA_Exceed_Count'] = n_exc_isw
+        row_data['BD2023_ISW_ClassA_Exceed_Pct'] = round((n_exc_isw / n_rec * 100.0) if n_rec > 0 else 0.0, 1)
+    else:
+        row_data['BD2023_ISW_ClassA_mg_L'] = np.nan
+        row_data['BD2023_ISW_ClassA_Exceed_Count'] = np.nan
+        row_data['BD2023_ISW_ClassA_Exceed_Pct'] = np.nan
+
     exceed_records.append(row_data)
 
 df_exceed = pd.DataFrame(exceed_records)
@@ -900,12 +918,13 @@ for row in all_rows:
         reach_data.append({
             'HYRIV_ID': int(row[0]),
             'ORD_STRA': int(ord_stra),
-            'DIS_AV_CMS': round(dis_av, 1),
-            'UPLAND_SKM': round(upland, 1),
-            'LENGTH_KM': round(length_km, 2),
+            'DIS_AV_CMS': float(dis_av),
+            'UPLAND_SKM': float(upland),
+            'LENGTH_KM': float(length_km),
             'MAIN_RIV': int(main_riv),
-            'Mid_Lat': round(mid_lat, 6),
-            'Mid_Lon': round(mid_lon, 6),
+            'Mid_Lat': float(mid_lat),
+            'Mid_Lon': float(mid_lon),
+            'Min_Dist_Hav_Raw_km': float(min_dist),
             'Min_Dist_Hav_km': round(min_dist, 1),
             'Is_Major': is_major,
             'Coords_Line': list(zip(xs, ys))
@@ -917,22 +936,37 @@ df_bd_major = df_bd_reaches[df_bd_reaches['Is_Major']].copy()
 tot_major_reaches = len(df_bd_major)
 tot_major_len = float(df_bd_major['LENGTH_KM'].sum())
 
-# Haversine distance coverage thresholds
-cov_hav_10 = df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 10.0]['LENGTH_KM'].sum()
-cov_hav_25 = df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 25.0]['LENGTH_KM'].sum()
-cov_hav_50 = df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 50.0]['LENGTH_KM'].sum()
+# Unrounded Haversine distance coverage thresholds (5, 10, 25, 50 km)
+cov_hav_5 = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 5.0]['LENGTH_KM'].sum())
+cov_hav_10 = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 10.0]['LENGTH_KM'].sum())
+cov_hav_25 = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 25.0]['LENGTH_KM'].sum())
+cov_hav_50 = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 50.0]['LENGTH_KM'].sum())
 
+unsamp_hav_5_len = tot_major_len - cov_hav_5
 unsamp_hav_10_len = tot_major_len - cov_hav_10
 unsamp_hav_25_len = tot_major_len - cov_hav_25
 unsamp_hav_50_len = tot_major_len - cov_hav_50
 
-unsamp_hav_25_n = int((df_bd_major['Min_Dist_Hav_km'] > 25.0).sum())
+unsamp_hav_25_n = int((df_bd_major['Min_Dist_Hav_Raw_km'] > 25.0).sum())
 unsamp_hav_25_pct_n = unsamp_hav_25_n / tot_major_reaches * 100.0
-unsamp_hav_25_pct_len = unsamp_hav_25_len / tot_major_len * 100.0
+unsamp_hav_5_pct_len = unsamp_hav_5_len / tot_major_len * 100.0
 unsamp_hav_10_pct_len = unsamp_hav_10_len / tot_major_len * 100.0
+unsamp_hav_25_pct_len = unsamp_hav_25_len / tot_major_len * 100.0
 unsamp_hav_50_pct_len = unsamp_hav_50_len / tot_major_len * 100.0
 
+cov_hav_5_pct_len = cov_hav_5 / tot_major_len * 100.0
+cov_hav_10_pct_len = cov_hav_10 / tot_major_len * 100.0
 cov_hav_25_pct_len = cov_hav_25 / tot_major_len * 100.0
+cov_hav_50_pct_len = cov_hav_50 / tot_major_len * 100.0
+
+pd.DataFrame([
+    {'Buffer_km': r_km, 'Metric_Type': 'Haversine_Straight_Line',
+     'Covered_Length_km': round(cov_l, 1), 'Covered_Length_Pct': round(cov_l / tot_major_len * 100.0, 1),
+     'Uncovered_Length_km': round(tot_major_len - cov_l, 1), 'Uncovered_Length_Pct': round((tot_major_len - cov_l) / tot_major_len * 100.0, 1),
+     'Covered_Reaches': int((df_bd_major['Min_Dist_Hav_Raw_km'] <= r_km).sum()),
+     'Total_Major_Reaches': int(tot_major_reaches)}
+    for r_km, cov_l in [(5, cov_hav_5), (10, cov_hav_10), (25, cov_hav_25), (50, cov_hav_50)]
+]).to_csv('data/results/surface_water_synthesis/coverage_sensitivity_5_10_25_50km.csv', index=False)
 
 # Topological along-network Dijkstra distance
 snapped_ids = []
@@ -1099,16 +1133,16 @@ for poly in bd_polys:
     ax.plot(bx, by, color='#333333', linewidth=1.2, zorder=2)
 ax.fill(*zip(*bd_polys[0].vertices), facecolor='#fcfcfc', zorder=1)
 
-# Color segments strictly by Haversine distance
-lines_lt10 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 10.0].iterrows()]
-lines_10_25 = [r['Coords_Line'] for _, r in df_bd_major[(df_bd_major['Min_Dist_Hav_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_km'] <= 25.0)].iterrows()]
-lines_gt25 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_km'] > 25.0].iterrows()]
+# Color segments strictly by unrounded Haversine distance
+lines_lt10 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 10.0].iterrows()]
+lines_10_25 = [r['Coords_Line'] for _, r in df_bd_major[(df_bd_major['Min_Dist_Hav_Raw_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_Raw_km'] <= 25.0)].iterrows()]
+lines_gt25 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] > 25.0].iterrows()]
 
 cov_10_pct_len = cov_hav_10 / tot_major_len * 100.0
 cov_10_25_pct_len = (cov_hav_25 - cov_hav_10) / tot_major_len * 100.0
-lc_gt25 = LineCollection(lines_gt25, colors='#de2d26', linewidths=1.2, alpha=0.85, zorder=3, label=f'Major Reaches > 25 km from Published Sites ({unsamp_hav_25_pct_len:.1f}% length)')
-lc_10_25 = LineCollection(lines_10_25, colors='#fd8d3c', linewidths=1.3, alpha=0.9, zorder=4, label=f'Major Reaches 10–25 km from Published Sites ({cov_10_25_pct_len:.1f}% length)')
-lc_lt10 = LineCollection(lines_lt10, colors='#31a354', linewidths=1.6, alpha=0.95, zorder=5, label=f'Major Reaches <= 10 km from Published Sites ({cov_10_pct_len:.1f}% length)')
+lc_gt25 = LineCollection(lines_gt25, colors='#de2d26', linewidths=1.2, alpha=0.85, zorder=3, label=f'Major Reaches > 25 km from Literature Sites ({unsamp_hav_25_pct_len:.1f}% length)')
+lc_10_25 = LineCollection(lines_10_25, colors='#fd8d3c', linewidths=1.3, alpha=0.9, zorder=4, label=f'Major Reaches 10–25 km from Literature Sites ({cov_10_25_pct_len:.1f}% length)')
+lc_lt10 = LineCollection(lines_lt10, colors='#31a354', linewidths=1.6, alpha=0.95, zorder=5, label=f'Major Reaches <= 10 km from Literature Sites ({cov_10_pct_len:.1f}% length)')
 
 ax.add_collection(lc_gt25)
 ax.add_collection(lc_10_25)
@@ -1131,7 +1165,7 @@ def infer_reach_corridor_label(lat, lon, ord_stra):
         return "Upper Meghna / Surma–Kushiyara System"
     return f"Major Unsampled River Corridor (Strahler {ord_stra})"
 
-cand_pool = df_bd_major[df_bd_major['Min_Dist_Hav_km'] >= 25.0].sort_values(
+cand_pool = df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] >= 25.0].sort_values(
     by=['ORD_STRA', 'DIS_AV_CMS', 'UPLAND_SKM'], ascending=[False, False, False]
 )
 selected_priority = []
@@ -1407,8 +1441,13 @@ res_dict = {
     'TotalMajorReachesCount': str(tot_major_reaches),
     'TotalMajorLengthKm': f"{tot_major_len:.1f}",
     'UniqueStationCoordinates': str(n_station_points),
+    'ObservedCoveredFiveKmPct': f"{cov_hav_5_pct_len:.1f}",
+    'ObservedCoveredTenKmPct': f"{cov_hav_10_pct_len:.1f}",
     'ObservedCoveredLengthKm': f"{cov_hav_25:.1f}",
     'ObservedCoveredPct': f"{cov_hav_25_pct_len:.1f}",
+    'ObservedCoveredFiftyKmPct': f"{cov_hav_50_pct_len:.1f}",
+    'LeadBdIswClassAPct': str(df_exceed[df_exceed['Element']=='Pb']['BD2023_ISW_ClassA_Exceed_Pct'].values[0]),
+    'ChromiumBdIswClassAPct': str(df_exceed[df_exceed['Element']=='Cr']['BD2023_ISW_ClassA_Exceed_Pct'].values[0]),
     'UnsampledCountTwentyFiveKm': str(unsamp_hav_25_n),
     'UnsampledPctCountTwentyFiveKm': f"{unsamp_hav_25_pct_n:.1f}",
     'UnsampledLengthTwentyFiveKm': f"{unsamp_hav_25_len:.1f}",
