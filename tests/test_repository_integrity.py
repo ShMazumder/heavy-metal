@@ -219,12 +219,12 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
 class TestManuscriptConsistency(unittest.TestCase):
     ACTIVE_MANUSCRIPTS = [
-        "surface_water_synthesis",
         "systematic_evidence_map",
         "geospatial_data_descriptor",
         "sediment_spatial_ml",
     ]
     RETIRED_MANUSCRIPTS = [
+        "surface_water_synthesis",
         "paper_1_stoten",
         "paper_6_soil_crop_bioaccumulation",
         "conference_1_igarss",
@@ -300,6 +300,12 @@ class TestManuscriptConsistency(unittest.TestCase):
         self.assertNotIn("fig3_spatial.png", p3_tex)
         self.assertIn("fig3_evidence_map.png", p3_tex)
         self.assertIn("fig_meta_regression_forest_plot.png", p3_tex)
+        self.assertIn(r"\input{results_macros.tex}", p3_tex)
+        self.assertTrue((MANUSCRIPTS / "systematic_evidence_map" / "supplement.pdf").is_file())
+
+        p5_tex = (MANUSCRIPTS / "sediment_spatial_ml" / "main.tex").read_text(encoding="utf-8")
+        self.assertIn(r"\input{results_macros.tex}", p5_tex)
+        self.assertIn("SpatialBlock", p5_tex)
 
         p4_tex = (MANUSCRIPTS / "geospatial_data_descriptor" / "main.tex").read_text(encoding="utf-8")
         self.assertIn("water_records w", p4_tex)
@@ -315,6 +321,26 @@ class TestManuscriptConsistency(unittest.TestCase):
             re.search(r"\b(stud(?:y|ies)|results?|conclusions?|research)\b", p4_prose, flags=re.IGNORECASE),
             "Banned Data in Brief prose word detected in geospatial_data_descriptor/main.tex",
         )
+
+    def test_latex_macros_match_results_json(self):
+        import json
+
+        macro_re = re.compile(r"^\\newcommand\{\\([A-Za-z]+)\}\{(.*)\\xspace\}$")
+        for folder in ("systematic_evidence_map", "sediment_spatial_ml"):
+            res_path = ROOT / "data" / "results" / folder / "results.json"
+            tex_path = MANUSCRIPTS / folder / "results_macros.tex"
+            self.assertTrue(res_path.is_file(), f"Missing {res_path}")
+            self.assertTrue(tex_path.is_file(), f"Missing {tex_path}")
+            expected = json.loads(res_path.read_text(encoding="utf-8"))
+            parsed = {}
+            for line in tex_path.read_text(encoding="utf-8").splitlines():
+                m = macro_re.match(line.strip())
+                if m:
+                    parsed[m.group(1)] = m.group(2)
+            self.assertEqual(set(parsed.keys()), set(expected.keys()))
+            for k, v in expected.items():
+                expected_tex = str(v).replace("%", r"\%").replace("–", "--")
+                self.assertEqual(parsed[k], expected_tex, f"Macro mismatch for {folder}.{k}")
 
 
 if __name__ == "__main__":

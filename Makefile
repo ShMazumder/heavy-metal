@@ -15,11 +15,13 @@ studies:
 	$(PYTHON) src/studies/systematic_evidence_map/run_meta_regression.py
 	$(PYTHON) src/studies/geospatial_data_descriptor/generate_coverage_figure.py
 	$(PYTHON) src/studies/sediment_spatial_ml/train_and_benchmark.py --tune
+	$(PYTHON) src/common/generate_macros.py
 
 pdfs:
-	for dir in surface_water_synthesis systematic_evidence_map geospatial_data_descriptor sediment_spatial_ml; do \
+	for dir in systematic_evidence_map geospatial_data_descriptor sediment_spatial_ml; do \
 		(cd manuscripts/$$dir && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) bibtex main > /dev/null && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) pdflatex -interaction=nonstopmode main.tex > /dev/null); \
 	done
+	(cd manuscripts/systematic_evidence_map && $(TEX_PATH) pdflatex -interaction=nonstopmode supplement.tex > /dev/null && $(TEX_PATH) pdflatex -interaction=nonstopmode supplement.tex > /dev/null)
 
 bundles:
 	bash scripts/package_submissions.sh
