@@ -1,4 +1,4 @@
 Precision_Group,N_Stations,Mean_Offset_m,Median_Offset_m,Max_Offset_m,Pct_Within_500m,Pct_Within_1000m
-Tier_1_Exact_GPS,49,222.9,169.6,840.7,91.8,100.0
-Tier_2_Proxy_Box_Centroid,39,749.2,850.1,1854.4,35.9,92.3
-All_Georeferenced_Combined,88,456.1,355.4,1854.4,67.0,96.6
+Tier_1_Exact_GPS,64,211.9,169.4,840.7,92.2,100.0
+Tier_2_Proxy_Box_Centroid,28,694.2,724.5,1854.4,46.4,92.9
+All_Georeferenced_Combined,92,358.7,235.2,1854.4,78.3,97.8

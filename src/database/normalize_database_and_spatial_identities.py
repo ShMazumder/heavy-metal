@@ -284,15 +284,24 @@ for stn_no, cd_val in p10_cfg["cd_mg_kg_dw_by_station"].items():
     raw.loc[m10, "Cd_Censored"] = 0
     raw.loc[m10, "Cd_LOD"] = np.nan
 
-# 2B. P17 Surma DTPA reclassification (move bioavailable Cu/Zn out of total acid-digested columns)
+# P17 Table 6 contains risk factors. Only S3 reports station concentrations.
+supp = pd.read_csv("data/raw/P17_supplement.csv").set_index("Station_No")
+assert supp.index.is_unique
 m17 = (raw["Paper_No"] == "P17") & (raw["Sample_Type"] == "Sediment")
-for el in errata["p17_dtpa_reclassification"]["move_to_dtpa_columns"]:
-    raw.loc[m17, f"{el}_DTPA_mg_kg_dw"] = raw.loc[m17, el]
+stations17 = raw.loc[m17, "Station_No"]
+assert stations17.is_unique and set(stations17) == set(supp.index)
+for field in ["Latitude_Raw","Longitude_Raw","Lat_WGS84","Lon_WGS84","Pb","Cd","Ni"]:
+    raw.loc[m17,field] = stations17.map(supp[field])
+raw.loc[m17,"Coord_Status"] = "RESOLVED"
+raw.loc[m17,"Coord_Precision"] = "EXACT_POINT_DD"
+raw.loc[m17,"Note"] = "P17 supplement S1 coordinates and S3 concentrations"
+for el in ["Cu","Zn","Fe","Mn"]:
+    raw.loc[m17, f"{el}_DTPA_mg_kg_dw"] = stations17.map(supp[el])
     raw.loc[m17, el] = np.nan
     raw.loc[m17, f"{el}_Censored"] = 0
     raw.loc[m17, f"{el}_LOD"] = np.nan
 
-# 2C. P06 Water Table 2 fix (ug/L -> mg/L, restores Pb detections, exact March Zn, <LOD flags)
+# 2C. P06 Water Table 2 fix (ug/L -> mg/L, restores Pb detections, March Zn upper limits, <LOD flags)
 for spec in errata["p06_table2_fix"]["rows"]:
     m06 = (
         (raw["Paper_No"] == "P06")
@@ -315,6 +324,22 @@ for spec in errata["p06_table2_fix"]["rows"]:
         raw.loc[m06, f"{el}_Censored"] = 1
         raw.loc[m06, f"{el}_LOD"] = float(lod_val) if lod_val is not None else np.nan
 
+# Bhuiyan et al. Tables 2 and 3 report upper limits, not point values.
+for matrix, element, first, upper in [("Water","Cd",12,.01), ("Water","As",14,.01),
+                                      ("Water","Pb",14,.02), ("Sediment","Co",14,43.)]:
+    mask = ((raw.Paper_No == "P02") & (raw.Sample_Type == matrix) &
+            raw.Station_No.isin([f"S{i}" for i in range(first,16)]))
+    assert mask.sum() == 16 - first
+    raw.loc[mask,element] = np.nan
+    raw.loc[mask,element+"_Censored"] = 1
+    raw.loc[mask,element+"_LOD"] = upper
+
+# P27 uses malformed DMS and conflicting site order. Preserve source text only.
+p27 = raw.Paper_No == "P27"
+raw.loc[p27,["Lat_WGS84","Lon_WGS84"]] = np.nan
+raw.loc[p27,"Coord_Precision"] = "MISSING_IN_CURATION"
+raw.loc[p27,"Coord_Status"] = "UNRESOLVED"
+raw["Division"] = raw["Division"].replace({"KIhulna":"Khulna"})
 raw["Censored_Flag"] = (raw[[f"{el}_Censored" for el in METALS]].sum(axis=1) > 0).astype(int)
 
 # 2D. Within-study clone deduplication (P14, P18, P20, P24)
@@ -366,7 +391,41 @@ within_clones_df.to_csv(os.path.join(DATA_DIR, "within_study_clones_excluded.csv
 
 master_dedup = raw.drop(index=sorted(set(drop_indices))).copy()
 
-# 2E. Cross-study campaign duplicate quarantine (P21 -> P20, P25 -> P28)
+# Correct labels before matching published station tables. Keep workbook IDs.
+p13 = master_dedup.Paper_No == "P13"
+master_dedup.loc[p13,"Season"] = master_dedup.loc[p13,"Season"].map({"Summer":"Winter","Rainy":"Summer"})
+p18 = master_dedup.Paper_No == "P18"
+master_dedup.loc[p18 & (master_dedup.Season=="Winter"),"Sampling_Year"] = 2019
+master_dedup.loc[p18 & (master_dedup.Season=="Rainy"),"Season"] = "Summer"
+station_values = pd.read_csv("data/raw/pdf_station_values.csv",keep_default_na=False)
+corrections = []
+seen = set()
+lookup = {}
+audited_ids = set(station_values.Study_ID)
+for idx, row in master_dedup.iterrows():
+    key = (row.Paper_No,row.Sample_Type,row.Station_No,row.Season,
+           row.River if row.Paper_No in ("P04","P08") else "")
+    if row.Paper_No in audited_ids:
+        assert key not in lookup, key
+        lookup[key] = idx
+for rec in station_values.itertuples():
+    idx = lookup[rec.Study_ID,rec.Matrix,rec.Station_No,rec.Season,rec.River]
+    el = rec.Metal
+    assert (idx,el) not in seen
+    seen.add((idx,el))
+    old = master_dedup.at[idx,el]
+    value = np.nan if rec.Source_value == "BDL" else float(rec.Source_value)
+    if not np.isclose(old,value,rtol=0,atol=1e-12,equal_nan=True):
+        corrections.append([rec.Study_ID,rec.Page,master_dedup.at[idx,"Obs_ID"],el,old,rec.Source_value])
+    master_dedup.at[idx,el] = value
+    master_dedup.at[idx,el+"_Censored"] = int(pd.isna(value))
+    if pd.notna(value):
+        master_dedup.at[idx,el+"_LOD"] = np.nan
+master_dedup["Censored_Flag"] = master_dedup[[el+"_Censored" for el in METALS]].any(axis=1).astype(int)
+pd.DataFrame(corrections,columns=["Study_ID","Page","Obs_ID","Metal","Previous","Source_value"]).to_csv(
+    os.path.join(DATA_DIR,"station_value_corrections.csv"),index=False)
+
+# 2E. Cross-study campaign duplicate quarantine (P14 -> P13 (probable), P21 -> P20, P25 -> P28)
 campaign_dup_map = {
     (c["study_id"], c["sample_type"]): (c["canonical_study_id"], c["reason"])
     for c in errata["cross_study_campaign_duplicates"]
@@ -469,13 +528,14 @@ for el in METALS:
     sediment[f"{el}_Censored"] = ms[f"{el}_Censored"].astype(int)
     sediment[f"{el}_LOD_mg_kg_dw"] = ms[f"{el}_LOD"]
 sediment["Cu_DTPA_mg_kg_dw"] = ms["Cu_DTPA_mg_kg_dw"]
-sediment["Zn_DTPA_mg_kg_dw"] = ms["Zn_DTPA_mg_kg_dw"]
+for element in ["Zn","Fe","Mn"]:
+    sediment[f"{element}_DTPA_mg_kg_dw"] = ms[f"{element}_DTPA_mg_kg_dw"]
 sediment["Censored_Flag"] = ms["Censored_Flag"].astype(int)
 for col in ["pH", "Organic_Matter_pct", "N_pct", "OC_pct", "C_pct", "C_N_ratio", "Moisture_pct", "Sand_pct", "Silt_pct", "Clay_pct", "Textural_Class"]:
     sediment[col] = ms[col]
 sediment["Station_UID"] = ms["Station_UID"]
 
-# Normalized active physical stations (211 unique stations across 26 active campaigns)
+# Normalized active physical stations (article-specific identifiers)
 site_keys = master[["Paper_No", "River", "Station_No", "Station_UID"]].drop_duplicates()
 print(f"Total distinct active physical stations: {len(site_keys)}")
 
@@ -626,6 +686,14 @@ studies_out["Campaign_Duplicate_Of"] = studies_out["Study_ID"].map(lambda s: dup
 studies_out["Primary_Campaign_Included"] = ~studies_out["Study_ID"].isin(dup_by_study)
 studies_out.to_csv(os.path.join(DATA_DIR, "studies.csv"), index=False)
 
+study_meta_audit.loc[study_meta_audit.Study_ID == "P17",
+    ["Coordinates_Provided","Evidence_Source_Location","Sampling_Frequency_Type","Seasons_Sampled","Assay_Granularity"]] = [
+    "15 Handheld GPS locations (Table S1)", "Methods pp. 3-4 and supplement S1, S3; Table 6 excluded as risk scores",
+    "15 station observations", "Not distinguished in S3", "Station-by-station concentrations in Table S3"]
+study_meta_audit.loc[study_meta_audit.Study_ID=="P18",["Sampling_Spatial_Design","Sampling_Frequency_Type","Seasons_Sampled"]] = ["10 Kirtankhola sites","Two-season comparative","Summer and Winter, 2018-19"]
+study_meta_audit.loc[study_meta_audit.Study_ID=="P13","Sampling_Spatial_Design"] = "8 Paira stations, two seasons"
+study_meta_audit.loc[study_meta_audit.Study_ID=="P22","Sampling_Spatial_Design"] = "10 surface-water stations, Table 4"
+study_meta_audit.loc[study_meta_audit.Study_ID=="P27",["Coordinates_Provided","Sampling_Spatial_Design","Sample_Handling_Documented"]] = ["Unresolved site order and malformed coordinates", "Three locations, Table 1 order", "Coarse filtration. Table 1 units ambiguous for sediment; retain mg/kg interpretation from discussion with caution."]
 df_ev = study_meta_audit.drop(columns=["Detection_Method"]).copy()
 stn_counts = df_stations_norm.groupby("Study_ID").size()
 georef_df = df_stations_norm[df_stations_norm["Lat_WGS84"].notna()].copy()
@@ -659,7 +727,7 @@ prisma_records = [
     {"Stage": "Exclusion_Full_Text", "Database": "Full-Text Assessment", "Records_Identified": 14, "Exclusion_Reason": "Direct industrial wastewater / point-source pipe outfalls", "Provenance_Type": "Retrospective_Audit_Estimate", "Notes": "Samples taken directly from factory drainage pipes rather than ambient river receiving waters"},
     {"Stage": "Exclusion_Full_Text", "Database": "Full-Text Assessment", "Records_Identified": 9, "Exclusion_Reason": "Unstated or untraceable analytical instrumentation", "Provenance_Type": "Retrospective_Audit_Estimate", "Notes": "Failed to report spectrometry model, digestion acids, or quality control"},
     {"Stage": "Exclusion_Full_Text", "Database": "Full-Text Assessment", "Records_Identified": 5, "Exclusion_Reason": "Published prior to 2010 temporal baseline", "Provenance_Type": "Retrospective_Audit_Estimate", "Notes": "Field sampling and publication antedated the 2010 synthesis horizon"},
-    {"Stage": "Included", "Database": "Systematic Review & Meta-Database", "Records_Identified": 28, "Exclusion_Reason": "28 Articles Audited -> 26 Unique Campaigns", "Provenance_Type": "Direct_Primary_PDF_Audit", "Notes": "28 primary articles audited in literature/primary/ (2 cross-study duplicate campaigns P21->P20 and P25->P28 quarantined); 26 unique non-duplicate field campaigns in active quantitative tables"},
+    {"Stage": "Included", "Database": "Systematic Review & Meta-Database", "Records_Identified": 28, "Exclusion_Reason": "28 articles, 25 contributing reports", "Provenance_Type": "Direct_Primary_PDF_Audit", "Notes": "Fixed corpus. P21 and P25 quarantined as repeats and P14 as probable overlap with P13. Earlier flow estimates cannot establish completeness."},
 ]
 df_prisma = pd.DataFrame(prisma_records)
 df_prisma.to_csv(os.path.join(DATA_DIR, "prisma_screening_records.csv"), index=False)

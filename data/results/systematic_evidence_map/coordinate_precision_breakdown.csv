@@ -1,5 +1,5 @@
 Tier,Snapped_Group,Count,Percentage,Description
-Tier 1: Explicit Reported GPS Coordinates,Included in 88 Georeferenced,49,23.2,Verified handheld GPS decimal/DMS coordinates from published source tables
-Tier 2: Reach Bounding Box / District Centroid,Included in 88 Georeferenced,39,18.5,Coarse reach bounding-box midpoints (28) or district centroids (11) snapped as spatial proxies
-Tier 3: Unresolved Descriptive Gazetteer Entry,Excluded from Network Snapping,123,58.3,Published station names without coordinates or maps (retained for narrative/database inventory)
-Total Registered Physical Station Inventory,88 Snapped + 123 Descriptive,211,100.0,All unique physical sampling stations cataloged across 28 peer-reviewed investigations
+Tier 1: Explicit Reported GPS Coordinates,Included in 92 Georeferenced,64,31.5,Verified handheld GPS decimal/DMS coordinates from published source tables
+Tier 2: Reach Bounding Box / District Centroid,Included in 92 Georeferenced,28,13.8,Coarse reach bounding-box midpoints or district centroids snapped as spatial proxies
+Tier 3: Unresolved Descriptive Gazetteer Entry,Excluded from Network Snapping,111,54.7,Published station names without coordinates or maps (retained for narrative/database inventory)
+Total Registered Physical Station Inventory,92 Snapped + 111 Descriptive,203,100.0,All unique physical sampling stations cataloged across 28 peer-reviewed investigations

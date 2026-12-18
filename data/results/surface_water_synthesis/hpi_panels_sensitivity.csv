@@ -1,7 +1,7 @@
 Evaluation_Subset,Panel_Name,N_Records,Median_HPI,Q1_HPI,Q3_HPI,Mean_HPI,Max_HPI,Pct_Above_100
-Common N=35 Subset,"Core-4 (As, Cd, Cr, Pb)",35,254.13,132.37,1905.86,865.39,2682.05,85.7
-Common N=35 Subset,Core-5 (+Ni),35,253.38,131.97,1867.42,847.76,2619.19,85.7
-Common N=35 Subset,"All-7 (+Cu, Zn)",35,253.02,131.78,1864.7,846.52,2615.37,85.7
-Common N=57 Subset,"Core-4 (As, Cd, Cr, Pb)",57,254.13,120.62,639.22,651.58,2682.05,80.7
-Common N=57 Subset,Core-5 (+Ni),57,253.38,119.02,625.51,638.19,2619.19,80.7
-All Available Records,"Core-4 (As, Cd, Cr, Pb)",97,192.49,85.9,428.5,446.8,2682.05,68.0
+Common N=31 Subset,"Core-4 (As, Cd, Cr, Pb)",31,218.78,117.29,1905.86,824.68,2458.7,83.9
+Common N=31 Subset,Core-5 (+Ni),31,217.87,116.64,1867.42,808.14,2401.13,83.9
+Common N=31 Subset,"All-7 (+Cu, Zn)",31,217.56,116.47,1864.7,806.96,2397.63,83.9
+Common N=53 Subset,"Core-4 (As, Cd, Cr, Pb)",53,227.31,113.97,605.65,611.63,2458.7,79.2
+Common N=53 Subset,Core-5 (+Ni),53,225.72,114.25,592.31,599.2,2401.13,79.2
+All Available Records,"Core-4 (As, Cd, Cr, Pb)",93,179.44,84.2,363.67,415.22,2458.7,66.7

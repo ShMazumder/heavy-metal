@@ -1,64 +1,64 @@
 Element,Benchmark,Threshold_mg_L,Subset,N,K_Studies,Exceed_Count,Exceed_Pct,Wilson_CI,Cluster_CI
-As,WHO,0.01,All Reaches (Pooled),101,8,67,66.3,[56.7–74.8%],[27.7–90.2%]
+As,WHO,0.01,All Reaches (Pooled),99,8,67,67.7,[58.0–76.1%],[28.3–92.5%]
 As,WHO,0.01,Non-Dhaka Reaches,84,6,54,64.3,[53.6–73.7%],[19.6–92.9%]
-As,WHO,0.01,Pre-Acidification 0.45um Dissolved,75,4,48,64.0,[52.7–73.9%],[18.8–94.3%]
+As,WHO,0.01,Pre-Acidification 0.45um Dissolved,73,4,48,65.8,[54.3–75.6%],[18.8–100.0%]
 As,WHO,0.01,Post-Digestion Filtered Total,22,2,19,86.4,[66.7–95.3%],[0.0–95.0%]
 As,WHO,0.01,Unfiltered or Coarse Filtered,4,2,0,0.0,[0.0–49.0%],[0.0–0.0%]
-As,WHO,0.01,Leave-One-River-Out Range,101,8,67,66.3,[54.1–82.7%],N/A
-As,BD1997,0.05,All Reaches (Pooled),101,8,22,21.8,[14.8–30.8%],[2.3–51.3%]
-As,BD1997,0.05,Non-Dhaka Reaches,84,6,9,10.7,[5.7–19.1%],[1.2–25.0%]
-As,BD1997,0.05,Pre-Acidification 0.45um Dissolved,75,4,15,20.0,[12.5–30.4%],[1.2–61.5%]
+As,WHO,0.01,Leave-One-River-Out Range,99,8,67,67.7,[55.9–84.8%],N/A
+As,BD1997,0.05,All Reaches (Pooled),99,8,21,21.2,[14.3–30.3%],[0.8–54.1%]
+As,BD1997,0.05,Non-Dhaka Reaches,84,6,8,9.5,[4.9–17.7%],[0.0–25.0%]
+As,BD1997,0.05,Pre-Acidification 0.45um Dissolved,73,4,14,19.2,[11.8–29.7%],[0.0–66.1%]
 As,BD1997,0.05,Post-Digestion Filtered Total,22,2,7,31.8,[16.4–52.7%],[0.0–35.0%]
 As,BD1997,0.05,Unfiltered or Coarse Filtered,4,2,0,0.0,[0.0–49.0%],[0.0–0.0%]
-As,BD1997,0.05,Leave-One-River-Out Range,101,8,22,21.8,[10.6–27.2%],N/A
-As,BD,0.05,All Reaches (Pooled),101,8,22,21.8,[14.8–30.8%],[2.3–51.3%]
-As,BD,0.05,Non-Dhaka Reaches,84,6,9,10.7,[5.7–19.1%],[1.2–25.0%]
-As,BD,0.05,Pre-Acidification 0.45um Dissolved,75,4,15,20.0,[12.5–30.4%],[1.2–61.5%]
+As,BD1997,0.05,Leave-One-River-Out Range,99,8,21,21.2,[9.4–26.6%],N/A
+As,BD,0.05,All Reaches (Pooled),99,8,21,21.2,[14.3–30.3%],[0.8–54.1%]
+As,BD,0.05,Non-Dhaka Reaches,84,6,8,9.5,[4.9–17.7%],[0.0–25.0%]
+As,BD,0.05,Pre-Acidification 0.45um Dissolved,73,4,14,19.2,[11.8–29.7%],[0.0–66.1%]
 As,BD,0.05,Post-Digestion Filtered Total,22,2,7,31.8,[16.4–52.7%],[0.0–35.0%]
 As,BD,0.05,Unfiltered or Coarse Filtered,4,2,0,0.0,[0.0–49.0%],[0.0–0.0%]
-As,BD,0.05,Leave-One-River-Out Range,101,8,22,21.8,[10.6–27.2%],N/A
-As,BD2023,0.05,All Reaches (Pooled),101,8,22,21.8,[14.8–30.8%],[2.3–50.5%]
-As,BD2023,0.05,Non-Dhaka Reaches,84,6,9,10.7,[5.7–19.1%],[1.2–25.0%]
-As,BD2023,0.05,Pre-Acidification 0.45um Dissolved,75,4,15,20.0,[12.5–30.4%],[1.2–61.5%]
+As,BD,0.05,Leave-One-River-Out Range,99,8,21,21.2,[9.4–26.6%],N/A
+As,BD2023,0.05,All Reaches (Pooled),99,8,21,21.2,[14.3–30.3%],[0.9–54.1%]
+As,BD2023,0.05,Non-Dhaka Reaches,84,6,8,9.5,[4.9–17.7%],[0.0–25.0%]
+As,BD2023,0.05,Pre-Acidification 0.45um Dissolved,73,4,14,19.2,[11.8–29.7%],[0.0–66.1%]
 As,BD2023,0.05,Post-Digestion Filtered Total,22,2,7,31.8,[16.4–52.7%],[0.0–35.0%]
 As,BD2023,0.05,Unfiltered or Coarse Filtered,4,2,0,0.0,[0.0–49.0%],[0.0–0.0%]
-As,BD2023,0.05,Leave-One-River-Out Range,101,8,22,21.8,[10.6–27.2%],N/A
-As,FAO,0.1,All Reaches (Pooled),101,8,11,10.9,[6.2–18.5%],[0.0–34.1%]
-As,FAO,0.1,Non-Dhaka Reaches,84,6,1,1.2,[0.2–6.4%],[0.0–3.6%]
-As,FAO,0.1,Pre-Acidification 0.45um Dissolved,75,4,11,14.7,[8.4–24.4%],[0.0–46.2%]
+As,BD2023,0.05,Leave-One-River-Out Range,99,8,21,21.2,[9.4–26.6%],N/A
+As,FAO,0.1,All Reaches (Pooled),99,8,10,10.1,[5.6–17.6%],[0.0–35.7%]
+As,FAO,0.1,Non-Dhaka Reaches,84,6,0,0.0,[0.0–4.4%],[0.0–0.0%]
+As,FAO,0.1,Pre-Acidification 0.45um Dissolved,73,4,10,13.7,[7.6–23.4%],[0.0–50.8%]
 As,FAO,0.1,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
 As,FAO,0.1,Unfiltered or Coarse Filtered,4,2,0,0.0,[0.0–49.0%],[0.0–0.0%]
-As,FAO,0.1,Leave-One-River-Out Range,101,8,11,10.9,[1.2–16.4%],N/A
-Cd,WHO,0.003,All Reaches (Pooled),110,8,59,53.6,[44.4–62.7%],[18.5–87.0%]
-Cd,WHO,0.003,Non-Dhaka Reaches,91,7,40,44.0,[34.2–54.2%],[6.5–81.1%]
-Cd,WHO,0.003,Pre-Acidification 0.45um Dissolved,75,4,35,46.7,[35.8–57.8%],[2.5–97.1%]
+As,FAO,0.1,Leave-One-River-Out Range,99,8,10,10.1,[0.0–16.9%],N/A
+Cd,WHO,0.003,All Reaches (Pooled),107,8,56,52.3,[43.0–61.6%],[16.5–87.8%]
+Cd,WHO,0.003,Non-Dhaka Reaches,92,7,41,44.6,[34.8–54.7%],[6.4–83.8%]
+Cd,WHO,0.003,Pre-Acidification 0.45um Dissolved,71,4,30,42.3,[31.5–53.8%],[0.0–96.8%]
 Cd,WHO,0.003,Post-Digestion Filtered Total,22,2,15,68.2,[47.3–83.6%],[0.0–75.0%]
-Cd,WHO,0.003,Unfiltered or Coarse Filtered,13,2,9,69.2,[42.4–87.3%],[0.0–90.0%]
-Cd,WHO,0.003,Leave-One-River-Out Range,110,8,59,53.6,[44.3–65.6%],N/A
-Cd,BD1997,0.005,All Reaches (Pooled),110,8,53,48.2,[39.1–57.4%],[16.7–79.7%]
-Cd,BD1997,0.005,Non-Dhaka Reaches,91,7,34,37.4,[28.1–47.6%],[6.7–69.4%]
-Cd,BD1997,0.005,Pre-Acidification 0.45um Dissolved,75,4,32,42.7,[32.1–53.9%],[2.5–88.6%]
+Cd,WHO,0.003,Unfiltered or Coarse Filtered,14,2,11,78.6,[52.4–92.4%],[0.0–100.0%]
+Cd,WHO,0.003,Leave-One-River-Out Range,107,8,56,52.3,[40.5–64.4%],N/A
+Cd,BD1997,0.005,All Reaches (Pooled),107,8,50,46.7,[37.6–56.1%],[13.9–80.4%]
+Cd,BD1997,0.005,Non-Dhaka Reaches,92,7,35,38.0,[28.8–48.3%],[7.5–72.5%]
+Cd,BD1997,0.005,Pre-Acidification 0.45um Dissolved,71,4,27,38.0,[27.6–49.7%],[0.0–87.1%]
 Cd,BD1997,0.005,Post-Digestion Filtered Total,22,2,12,54.5,[34.7–73.1%],[0.0–60.0%]
-Cd,BD1997,0.005,Unfiltered or Coarse Filtered,13,2,9,69.2,[42.4–87.3%],[0.0–90.0%]
-Cd,BD1997,0.005,Leave-One-River-Out Range,110,8,53,48.2,[38.7–58.9%],N/A
-Cd,BD,0.005,All Reaches (Pooled),110,8,53,48.2,[39.1–57.4%],[16.7–79.7%]
-Cd,BD,0.005,Non-Dhaka Reaches,91,7,34,37.4,[28.1–47.6%],[7.6–68.3%]
-Cd,BD,0.005,Pre-Acidification 0.45um Dissolved,75,4,32,42.7,[32.1–53.9%],[2.5–88.6%]
+Cd,BD1997,0.005,Unfiltered or Coarse Filtered,14,2,11,78.6,[52.4–92.4%],[0.0–100.0%]
+Cd,BD1997,0.005,Leave-One-River-Out Range,107,8,50,46.7,[36.9–57.5%],N/A
+Cd,BD,0.005,All Reaches (Pooled),107,8,50,46.7,[37.6–56.1%],[13.9–80.4%]
+Cd,BD,0.005,Non-Dhaka Reaches,92,7,35,38.0,[28.8–48.3%],[7.5–72.0%]
+Cd,BD,0.005,Pre-Acidification 0.45um Dissolved,71,4,27,38.0,[27.6–49.7%],[0.0–87.1%]
 Cd,BD,0.005,Post-Digestion Filtered Total,22,2,12,54.5,[34.7–73.1%],[0.0–60.0%]
-Cd,BD,0.005,Unfiltered or Coarse Filtered,13,2,9,69.2,[42.4–87.3%],[0.0–90.0%]
-Cd,BD,0.005,Leave-One-River-Out Range,110,8,53,48.2,[38.7–58.9%],N/A
-Cd,BD2023,0.003,All Reaches (Pooled),110,8,59,53.6,[44.4–62.7%],[19.0–87.0%]
-Cd,BD2023,0.003,Non-Dhaka Reaches,91,7,40,44.0,[34.2–54.2%],[6.8–80.6%]
-Cd,BD2023,0.003,Pre-Acidification 0.45um Dissolved,75,4,35,46.7,[35.8–57.8%],[2.5–97.1%]
+Cd,BD,0.005,Unfiltered or Coarse Filtered,14,2,11,78.6,[52.4–92.4%],[0.0–100.0%]
+Cd,BD,0.005,Leave-One-River-Out Range,107,8,50,46.7,[36.9–57.5%],N/A
+Cd,BD2023,0.003,All Reaches (Pooled),107,8,56,52.3,[43.0–61.6%],[17.4–87.7%]
+Cd,BD2023,0.003,Non-Dhaka Reaches,92,7,41,44.6,[34.8–54.7%],[7.6–82.4%]
+Cd,BD2023,0.003,Pre-Acidification 0.45um Dissolved,71,4,30,42.3,[31.5–53.8%],[0.0–96.8%]
 Cd,BD2023,0.003,Post-Digestion Filtered Total,22,2,15,68.2,[47.3–83.6%],[0.0–75.0%]
-Cd,BD2023,0.003,Unfiltered or Coarse Filtered,13,2,9,69.2,[42.4–87.3%],[0.0–90.0%]
-Cd,BD2023,0.003,Leave-One-River-Out Range,110,8,59,53.6,[44.3–65.6%],N/A
-Cd,FAO,0.01,All Reaches (Pooled),110,8,35,31.8,[23.9–41.0%],[11.1–54.2%]
-Cd,FAO,0.01,Non-Dhaka Reaches,91,7,22,24.2,[16.5–33.9%],[6.8–45.0%]
-Cd,FAO,0.01,Pre-Acidification 0.45um Dissolved,75,4,19,25.3,[16.9–36.2%],[2.5–52.3%]
+Cd,BD2023,0.003,Unfiltered or Coarse Filtered,14,2,11,78.6,[52.4–92.4%],[0.0–100.0%]
+Cd,BD2023,0.003,Leave-One-River-Out Range,107,8,56,52.3,[40.5–64.4%],N/A
+Cd,FAO,0.01,All Reaches (Pooled),107,8,36,33.6,[25.4–43.0%],[9.9–62.9%]
+Cd,FAO,0.01,Non-Dhaka Reaches,92,7,23,25.0,[17.3–34.7%],[6.4–50.0%]
+Cd,FAO,0.01,Pre-Acidification 0.45um Dissolved,71,4,18,25.4,[16.7–36.6%],[0.0–62.3%]
 Cd,FAO,0.01,Post-Digestion Filtered Total,22,2,9,40.9,[23.3–61.3%],[0.0–45.0%]
-Cd,FAO,0.01,Unfiltered or Coarse Filtered,13,2,7,53.8,[29.1–76.8%],[0.0–70.0%]
-Cd,FAO,0.01,Leave-One-River-Out Range,110,8,35,31.8,[24.7–38.9%],N/A
+Cd,FAO,0.01,Unfiltered or Coarse Filtered,14,2,9,64.3,[38.8–83.7%],[0.0–81.8%]
+Cd,FAO,0.01,Leave-One-River-Out Range,107,8,36,33.6,[25.5–41.4%],N/A
 Cr,WHO,0.05,All Reaches (Pooled),143,11,97,67.8,[59.8–74.9%],[41.2–85.9%]
 Cr,WHO,0.05,Non-Dhaka Reaches,100,8,61,61.0,[51.2–70.0%],[26.0–85.3%]
 Cr,WHO,0.05,Pre-Acidification 0.45um Dissolved,75,4,49,65.3,[54.1–75.1%],[20.0–94.3%]
@@ -83,129 +83,129 @@ Cr,BD2023,0.05,Pre-Acidification 0.45um Dissolved,75,4,49,65.3,[54.1–75.1%],[2
 Cr,BD2023,0.05,Post-Digestion Filtered Total,22,2,17,77.3,[56.6–89.9%],[0.0–85.0%]
 Cr,BD2023,0.05,Unfiltered or Coarse Filtered,46,5,31,67.4,[53.0–79.1%],[32.0–85.2%]
 Cr,BD2023,0.05,Leave-One-River-Out Range,143,11,97,67.8,[60.5–78.9%],N/A
-Cr,FAO,0.1,All Reaches (Pooled),143,11,44,30.8,[23.8–38.8%],[13.6–47.3%]
-Cr,FAO,0.1,Non-Dhaka Reaches,100,8,19,19.0,[12.5–27.8%],[3.1–34.2%]
+Cr,FAO,0.1,All Reaches (Pooled),143,11,46,32.2,[25.1–40.2%],[14.6–48.5%]
+Cr,FAO,0.1,Non-Dhaka Reaches,100,8,21,21.0,[14.2–30.0%],[5.0–36.2%]
 Cr,FAO,0.1,Pre-Acidification 0.45um Dissolved,75,4,20,26.7,[18.0–37.6%],[5.0–51.4%]
 Cr,FAO,0.1,Post-Digestion Filtered Total,22,2,6,27.3,[13.2–48.2%],[0.0–30.0%]
-Cr,FAO,0.1,Unfiltered or Coarse Filtered,46,5,18,39.1,[26.4–53.5%],[0.0–61.8%]
-Cr,FAO,0.1,Leave-One-River-Out Range,143,11,44,30.8,[22.8–36.0%],N/A
-Cu,WHO,2.0,All Reaches (Pooled),94,8,1,1.1,[0.2–5.8%],[0.0–3.8%]
-Cu,WHO,2.0,Non-Dhaka Reaches,54,6,1,1.9,[0.3–9.8%],[0.0–8.3%]
+Cr,FAO,0.1,Unfiltered or Coarse Filtered,46,5,20,43.5,[30.2–57.8%],[0.0–62.3%]
+Cr,FAO,0.1,Leave-One-River-Out Range,143,11,46,32.2,[24.6–37.4%],N/A
+Cu,WHO,2.0,All Reaches (Pooled),94,8,3,3.2,[1.1–9.0%],[0.0–11.2%]
+Cu,WHO,2.0,Non-Dhaka Reaches,54,6,3,5.6,[1.9–15.1%],[0.0–25.0%]
 Cu,WHO,2.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Cu,WHO,2.0,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Cu,WHO,2.0,Unfiltered or Coarse Filtered,37,4,1,2.7,[0.5–13.8%],[0.0–7.1%]
-Cu,WHO,2.0,Leave-One-River-Out Range,94,8,1,1.1,[0.0–1.9%],N/A
-Cu,BD1997,1.0,All Reaches (Pooled),94,8,7,7.4,[3.7–14.6%],[0.0–16.5%]
-Cu,BD1997,1.0,Non-Dhaka Reaches,54,6,3,5.6,[1.9–15.1%],[0.0–26.1%]
+Cu,WHO,2.0,Unfiltered or Coarse Filtered,37,4,3,8.1,[2.8–21.3%],[0.0–21.4%]
+Cu,WHO,2.0,Leave-One-River-Out Range,94,8,3,3.2,[0.0–5.6%],N/A
+Cu,BD1997,1.0,All Reaches (Pooled),94,8,9,9.6,[5.1–17.2%],[0.0–22.4%]
+Cu,BD1997,1.0,Non-Dhaka Reaches,54,6,5,9.3,[4.0–19.9%],[0.0–43.5%]
 Cu,BD1997,1.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Cu,BD1997,1.0,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Cu,BD1997,1.0,Unfiltered or Coarse Filtered,37,4,7,18.9,[9.5–34.2%],[0.0–22.0%]
-Cu,BD1997,1.0,Leave-One-River-Out Range,94,8,7,7.4,[3.6–13.0%],N/A
-Cu,BD,1.0,All Reaches (Pooled),94,8,7,7.4,[3.7–14.6%],[0.0–16.5%]
-Cu,BD,1.0,Non-Dhaka Reaches,54,6,3,5.6,[1.9–15.1%],[0.0–25.0%]
+Cu,BD1997,1.0,Unfiltered or Coarse Filtered,37,4,9,24.3,[13.4–40.1%],[0.0–35.7%]
+Cu,BD1997,1.0,Leave-One-River-Out Range,94,8,9,9.6,[6.0–16.7%],N/A
+Cu,BD,1.0,All Reaches (Pooled),94,8,9,9.6,[5.1–17.2%],[0.0–22.4%]
+Cu,BD,1.0,Non-Dhaka Reaches,54,6,5,9.3,[4.0–19.9%],[0.0–41.7%]
 Cu,BD,1.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Cu,BD,1.0,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Cu,BD,1.0,Unfiltered or Coarse Filtered,37,4,7,18.9,[9.5–34.2%],[0.0–22.0%]
-Cu,BD,1.0,Leave-One-River-Out Range,94,8,7,7.4,[3.6–13.0%],N/A
-Cu,BD2023,1.5,All Reaches (Pooled),94,8,2,2.1,[0.6–7.4%],[0.0–4.8%]
-Cu,BD2023,1.5,Non-Dhaka Reaches,54,6,1,1.9,[0.3–9.8%],[0.0–8.3%]
+Cu,BD,1.0,Unfiltered or Coarse Filtered,37,4,9,24.3,[13.4–40.1%],[0.0–35.7%]
+Cu,BD,1.0,Leave-One-River-Out Range,94,8,9,9.6,[6.0–16.7%],N/A
+Cu,BD2023,1.5,All Reaches (Pooled),94,8,4,4.3,[1.7–10.4%],[0.0–11.7%]
+Cu,BD2023,1.5,Non-Dhaka Reaches,54,6,3,5.6,[1.9–15.1%],[0.0–25.0%]
 Cu,BD2023,1.5,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Cu,BD2023,1.5,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Cu,BD2023,1.5,Unfiltered or Coarse Filtered,37,4,2,5.4,[1.5–17.7%],[0.0–7.1%]
-Cu,BD2023,1.5,Leave-One-River-Out Range,94,8,2,2.1,[1.1–3.7%],N/A
-Cu,FAO,0.2,All Reaches (Pooled),94,8,28,29.8,[21.5–39.7%],[0.0–61.3%]
-Cu,FAO,0.2,Non-Dhaka Reaches,54,6,3,5.6,[1.9–15.1%],[0.0–26.1%]
+Cu,BD2023,1.5,Unfiltered or Coarse Filtered,37,4,4,10.8,[4.3–24.7%],[0.0–21.4%]
+Cu,BD2023,1.5,Leave-One-River-Out Range,94,8,4,4.3,[1.1–7.4%],N/A
+Cu,FAO,0.2,All Reaches (Pooled),94,8,30,31.9,[23.4–41.9%],[0.0–64.2%]
+Cu,FAO,0.2,Non-Dhaka Reaches,54,6,5,9.3,[4.0–19.9%],[0.0–43.5%]
 Cu,FAO,0.2,Pre-Acidification 0.45um Dissolved,35,2,5,14.3,[6.3–29.4%],[0.0–33.3%]
 Cu,FAO,0.2,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Cu,FAO,0.2,Unfiltered or Coarse Filtered,37,4,23,62.2,[46.1–75.9%],[0.0–81.0%]
-Cu,FAO,0.2,Leave-One-River-Out Range,94,8,28,29.8,[19.4–51.9%],N/A
-Ni,WHO,0.07,All Reaches (Pooled),95,8,57,60.0,[49.9–69.3%],[26.5–84.6%]
-Ni,WHO,0.07,Non-Dhaka Reaches,54,5,19,35.2,[23.8–48.5%],[3.3–63.9%]
+Cu,FAO,0.2,Unfiltered or Coarse Filtered,37,4,25,67.6,[51.5–80.4%],[0.0–81.0%]
+Cu,FAO,0.2,Leave-One-River-Out Range,94,8,30,31.9,[22.4–55.6%],N/A
+Ni,WHO,0.07,All Reaches (Pooled),95,8,59,62.1,[52.1–71.2%],[27.5–86.4%]
+Ni,WHO,0.07,Non-Dhaka Reaches,54,5,21,38.9,[27.0–52.2%],[3.3–66.7%]
 Ni,WHO,0.07,Pre-Acidification 0.45um Dissolved,35,2,29,82.9,[67.3–91.9%],[70.0–100.0%]
 Ni,WHO,0.07,Post-Digestion Filtered Total,22,2,1,4.5,[0.8–21.8%],[0.0–5.0%]
-Ni,WHO,0.07,Unfiltered or Coarse Filtered,38,4,27,71.1,[55.2–83.0%],[0.0–89.5%]
-Ni,WHO,0.07,Leave-One-River-Out Range,95,8,57,60.0,[43.9–76.4%],N/A
-Ni,BD1997,0.1,All Reaches (Pooled),95,8,47,49.5,[39.6–59.4%],[20.4–73.1%]
-Ni,BD1997,0.1,Non-Dhaka Reaches,54,5,14,25.9,[16.1–38.9%],[0.0–46.9%]
+Ni,WHO,0.07,Unfiltered or Coarse Filtered,38,4,29,76.3,[60.8–87.0%],[0.0–91.1%]
+Ni,WHO,0.07,Leave-One-River-Out Range,95,8,59,62.1,[47.0–80.0%],N/A
+Ni,BD1997,0.1,All Reaches (Pooled),95,8,49,51.6,[41.7–61.4%],[21.4–75.9%]
+Ni,BD1997,0.1,Non-Dhaka Reaches,54,5,16,29.6,[19.1–42.8%],[0.0–56.0%]
 Ni,BD1997,0.1,Pre-Acidification 0.45um Dissolved,35,2,21,60.0,[43.6–74.4%],[50.0–73.3%]
 Ni,BD1997,0.1,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Ni,BD1997,0.1,Unfiltered or Coarse Filtered,38,4,26,68.4,[52.5–80.9%],[0.0–84.2%]
-Ni,BD1997,0.1,Leave-One-River-Out Range,95,8,47,49.5,[34.8–67.3%],N/A
-Ni,BD,0.1,All Reaches (Pooled),95,8,47,49.5,[39.6–59.4%],[20.4–73.1%]
-Ni,BD,0.1,Non-Dhaka Reaches,54,5,14,25.9,[16.1–38.9%],[0.0–47.2%]
+Ni,BD1997,0.1,Unfiltered or Coarse Filtered,38,4,28,73.7,[58.0–85.0%],[0.0–85.7%]
+Ni,BD1997,0.1,Leave-One-River-Out Range,95,8,49,51.6,[37.9–70.9%],N/A
+Ni,BD,0.1,All Reaches (Pooled),95,8,49,51.6,[41.7–61.4%],[21.4–75.9%]
+Ni,BD,0.1,Non-Dhaka Reaches,54,5,16,29.6,[19.1–42.8%],[0.0–56.0%]
 Ni,BD,0.1,Pre-Acidification 0.45um Dissolved,35,2,21,60.0,[43.6–74.4%],[50.0–73.3%]
 Ni,BD,0.1,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Ni,BD,0.1,Unfiltered or Coarse Filtered,38,4,26,68.4,[52.5–80.9%],[0.0–84.2%]
-Ni,BD,0.1,Leave-One-River-Out Range,95,8,47,49.5,[34.8–67.3%],N/A
-Ni,BD2023,0.05,All Reaches (Pooled),95,8,64,67.4,[57.4–76.0%],[43.1–85.4%]
-Ni,BD2023,0.05,Non-Dhaka Reaches,54,5,26,48.1,[35.4–61.1%],[23.3–65.3%]
+Ni,BD,0.1,Unfiltered or Coarse Filtered,38,4,28,73.7,[58.0–85.0%],[0.0–85.7%]
+Ni,BD,0.1,Leave-One-River-Out Range,95,8,49,51.6,[37.9–70.9%],N/A
+Ni,BD2023,0.05,All Reaches (Pooled),95,8,65,68.4,[58.5–76.9%],[43.1–86.5%]
+Ni,BD2023,0.05,Non-Dhaka Reaches,54,5,27,50.0,[37.1–62.9%],[23.3–66.7%]
 Ni,BD2023,0.05,Pre-Acidification 0.45um Dissolved,35,2,29,82.9,[67.3–91.9%],[70.0–100.0%]
 Ni,BD2023,0.05,Post-Digestion Filtered Total,22,2,7,31.8,[16.4–52.7%],[0.0–35.0%]
-Ni,BD2023,0.05,Unfiltered or Coarse Filtered,38,4,28,73.7,[58.0–85.0%],[0.0–89.9%]
-Ni,BD2023,0.05,Leave-One-River-Out Range,95,8,64,67.4,[54.5–78.2%],N/A
-Ni,FAO,0.2,All Reaches (Pooled),95,8,26,27.4,[19.4–37.1%],[1.7–56.8%]
-Ni,FAO,0.2,Non-Dhaka Reaches,54,5,3,5.6,[1.9–15.1%],[0.0–24.0%]
+Ni,BD2023,0.05,Unfiltered or Coarse Filtered,38,4,29,76.3,[60.8–87.0%],[0.0–91.1%]
+Ni,BD2023,0.05,Leave-One-River-Out Range,95,8,65,68.4,[56.1–80.0%],N/A
+Ni,FAO,0.2,All Reaches (Pooled),95,8,28,29.5,[21.2–39.3%],[1.7–61.0%]
+Ni,FAO,0.2,Non-Dhaka Reaches,54,5,5,9.3,[4.0–19.9%],[0.0–40.0%]
 Ni,FAO,0.2,Pre-Acidification 0.45um Dissolved,35,2,2,5.7,[1.6–18.6%],[0.0–13.3%]
 Ni,FAO,0.2,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
-Ni,FAO,0.2,Unfiltered or Coarse Filtered,38,4,24,63.2,[47.3–76.6%],[0.0–78.9%]
-Ni,FAO,0.2,Leave-One-River-Out Range,95,8,26,27.4,[18.2–47.3%],N/A
-Pb,WHO,0.01,All Reaches (Pooled),135,10,119,88.1,[81.6–92.6%],[76.9–95.4%]
+Ni,FAO,0.2,Unfiltered or Coarse Filtered,38,4,26,68.4,[52.5–80.9%],[0.0–80.4%]
+Ni,FAO,0.2,Leave-One-River-Out Range,95,8,28,29.5,[21.2–50.9%],N/A
+Pb,WHO,0.01,All Reaches (Pooled),133,10,117,88.0,[81.4–92.5%],[76.7–95.3%]
 Pb,WHO,0.01,Non-Dhaka Reaches,94,7,80,85.1,[76.5–90.9%],[68.1–95.0%]
-Pb,WHO,0.01,Pre-Acidification 0.45um Dissolved,75,4,68,90.7,[82.0–95.4%],[76.2–100.0%]
+Pb,WHO,0.01,Pre-Acidification 0.45um Dissolved,73,4,66,90.4,[81.5–95.3%],[76.2–100.0%]
 Pb,WHO,0.01,Post-Digestion Filtered Total,22,2,18,81.8,[61.5–92.7%],[0.0–90.0%]
 Pb,WHO,0.01,Unfiltered or Coarse Filtered,38,4,33,86.8,[72.7–94.2%],[57.1–100.0%]
-Pb,WHO,0.01,Leave-One-River-Out Range,135,10,119,88.1,[84.9–91.1%],N/A
-Pb,BD1997,0.05,All Reaches (Pooled),135,10,51,37.8,[30.0–46.2%],[12.9–65.3%]
-Pb,BD1997,0.05,Non-Dhaka Reaches,94,7,20,21.3,[14.2–30.6%],[2.9–49.0%]
-Pb,BD1997,0.05,Pre-Acidification 0.45um Dissolved,75,4,21,28.0,[19.1–39.0%],[0.0–60.0%]
+Pb,WHO,0.01,Leave-One-River-Out Range,133,10,117,88.0,[84.9–90.9%],N/A
+Pb,BD1997,0.05,All Reaches (Pooled),133,10,50,37.6,[29.8–46.1%],[12.7–65.6%]
+Pb,BD1997,0.05,Non-Dhaka Reaches,94,7,19,20.2,[13.3–29.4%],[2.9–44.4%]
+Pb,BD1997,0.05,Pre-Acidification 0.45um Dissolved,73,4,21,28.8,[19.7–40.0%],[0.0–66.1%]
 Pb,BD1997,0.05,Post-Digestion Filtered Total,22,2,3,13.6,[4.7–33.3%],[0.0–15.0%]
-Pb,BD1997,0.05,Unfiltered or Coarse Filtered,38,4,27,71.1,[55.2–83.0%],[0.0–87.1%]
-Pb,BD1997,0.05,Leave-One-River-Out Range,135,10,51,37.8,[26.4–44.3%],N/A
-Pb,BD,0.05,All Reaches (Pooled),135,10,51,37.8,[30.0–46.2%],[12.9–65.3%]
-Pb,BD,0.05,Non-Dhaka Reaches,94,7,20,21.3,[14.2–30.6%],[2.9–49.1%]
-Pb,BD,0.05,Pre-Acidification 0.45um Dissolved,75,4,21,28.0,[19.1–39.0%],[0.0–60.0%]
+Pb,BD1997,0.05,Unfiltered or Coarse Filtered,38,4,26,68.4,[52.5–80.9%],[0.0–84.2%]
+Pb,BD1997,0.05,Leave-One-River-Out Range,133,10,50,37.6,[25.5–44.2%],N/A
+Pb,BD,0.05,All Reaches (Pooled),133,10,50,37.6,[29.8–46.1%],[12.7–65.6%]
+Pb,BD,0.05,Non-Dhaka Reaches,94,7,19,20.2,[13.3–29.4%],[2.9–44.9%]
+Pb,BD,0.05,Pre-Acidification 0.45um Dissolved,73,4,21,28.8,[19.7–40.0%],[0.0–66.1%]
 Pb,BD,0.05,Post-Digestion Filtered Total,22,2,3,13.6,[4.7–33.3%],[0.0–15.0%]
-Pb,BD,0.05,Unfiltered or Coarse Filtered,38,4,27,71.1,[55.2–83.0%],[0.0–87.1%]
-Pb,BD,0.05,Leave-One-River-Out Range,135,10,51,37.8,[26.4–44.3%],N/A
-Pb,BD2023,0.01,All Reaches (Pooled),135,10,119,88.1,[81.6–92.6%],[76.9–95.7%]
+Pb,BD,0.05,Unfiltered or Coarse Filtered,38,4,26,68.4,[52.5–80.9%],[0.0–84.2%]
+Pb,BD,0.05,Leave-One-River-Out Range,133,10,50,37.6,[25.5–44.2%],N/A
+Pb,BD2023,0.01,All Reaches (Pooled),133,10,117,88.0,[81.4–92.5%],[76.8–95.6%]
 Pb,BD2023,0.01,Non-Dhaka Reaches,94,7,80,85.1,[76.5–90.9%],[68.2–95.1%]
-Pb,BD2023,0.01,Pre-Acidification 0.45um Dissolved,75,4,68,90.7,[82.0–95.4%],[76.2–100.0%]
+Pb,BD2023,0.01,Pre-Acidification 0.45um Dissolved,73,4,66,90.4,[81.5–95.3%],[76.2–100.0%]
 Pb,BD2023,0.01,Post-Digestion Filtered Total,22,2,18,81.8,[61.5–92.7%],[0.0–90.0%]
 Pb,BD2023,0.01,Unfiltered or Coarse Filtered,38,4,33,86.8,[72.7–94.2%],[57.1–100.0%]
-Pb,BD2023,0.01,Leave-One-River-Out Range,135,10,119,88.1,[84.9–91.1%],N/A
-Pb,FAO,5.0,All Reaches (Pooled),135,10,0,0.0,[0.0–2.8%],[0.0–0.0%]
+Pb,BD2023,0.01,Leave-One-River-Out Range,133,10,117,88.0,[84.9–90.9%],N/A
+Pb,FAO,5.0,All Reaches (Pooled),133,10,0,0.0,[0.0–2.8%],[0.0–0.0%]
 Pb,FAO,5.0,Non-Dhaka Reaches,94,7,0,0.0,[0.0–3.9%],[0.0–0.0%]
-Pb,FAO,5.0,Pre-Acidification 0.45um Dissolved,75,4,0,0.0,[0.0–4.9%],[0.0–0.0%]
+Pb,FAO,5.0,Pre-Acidification 0.45um Dissolved,73,4,0,0.0,[0.0–5.0%],[0.0–0.0%]
 Pb,FAO,5.0,Post-Digestion Filtered Total,22,2,0,0.0,[0.0–14.9%],[0.0–0.0%]
 Pb,FAO,5.0,Unfiltered or Coarse Filtered,38,4,0,0.0,[0.0–9.2%],[0.0–0.0%]
-Pb,FAO,5.0,Leave-One-River-Out Range,135,10,0,0.0,[0.0–0.0%],N/A
-Zn,WHO,3.0,All Reaches (Pooled),79,6,1,1.3,[0.2–6.8%],[0.0–3.4%]
+Pb,FAO,5.0,Leave-One-River-Out Range,133,10,0,0.0,[0.0–0.0%],N/A
+Zn,WHO,3.0,All Reaches (Pooled),77,6,1,1.3,[0.2–7.0%],[0.0–3.5%]
 Zn,WHO,3.0,Non-Dhaka Reaches,32,3,0,0.0,[0.0–10.7%],[0.0–0.0%]
 Zn,WHO,3.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Zn,WHO,3.0,Post-Digestion Filtered Total,0,0,0,0.0,[0.0–0.0%],[0.0–0.0%]
-Zn,WHO,3.0,Unfiltered or Coarse Filtered,44,4,1,2.3,[0.4–11.8%],[0.0–4.5%]
-Zn,WHO,3.0,Leave-One-River-Out Range,79,6,1,1.3,[0.0–2.1%],N/A
-Zn,BD1997,5.0,All Reaches (Pooled),79,6,0,0.0,[0.0–4.6%],[0.0–0.0%]
+Zn,WHO,3.0,Unfiltered or Coarse Filtered,42,4,1,2.4,[0.4–12.3%],[0.0–4.7%]
+Zn,WHO,3.0,Leave-One-River-Out Range,77,6,1,1.3,[0.0–2.1%],N/A
+Zn,BD1997,5.0,All Reaches (Pooled),77,6,0,0.0,[0.0–4.8%],[0.0–0.0%]
 Zn,BD1997,5.0,Non-Dhaka Reaches,32,3,0,0.0,[0.0–10.7%],[0.0–0.0%]
 Zn,BD1997,5.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Zn,BD1997,5.0,Post-Digestion Filtered Total,0,0,0,0.0,[0.0–0.0%],[0.0–0.0%]
-Zn,BD1997,5.0,Unfiltered or Coarse Filtered,44,4,0,0.0,[0.0–8.0%],[0.0–0.0%]
-Zn,BD1997,5.0,Leave-One-River-Out Range,79,6,0,0.0,[0.0–0.0%],N/A
-Zn,BD,5.0,All Reaches (Pooled),79,6,0,0.0,[0.0–4.6%],[0.0–0.0%]
+Zn,BD1997,5.0,Unfiltered or Coarse Filtered,42,4,0,0.0,[0.0–8.4%],[0.0–0.0%]
+Zn,BD1997,5.0,Leave-One-River-Out Range,77,6,0,0.0,[0.0–0.0%],N/A
+Zn,BD,5.0,All Reaches (Pooled),77,6,0,0.0,[0.0–4.8%],[0.0–0.0%]
 Zn,BD,5.0,Non-Dhaka Reaches,32,3,0,0.0,[0.0–10.7%],[0.0–0.0%]
 Zn,BD,5.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Zn,BD,5.0,Post-Digestion Filtered Total,0,0,0,0.0,[0.0–0.0%],[0.0–0.0%]
-Zn,BD,5.0,Unfiltered or Coarse Filtered,44,4,0,0.0,[0.0–8.0%],[0.0–0.0%]
-Zn,BD,5.0,Leave-One-River-Out Range,79,6,0,0.0,[0.0–0.0%],N/A
-Zn,BD2023,5.0,All Reaches (Pooled),79,6,0,0.0,[0.0–4.6%],[0.0–0.0%]
+Zn,BD,5.0,Unfiltered or Coarse Filtered,42,4,0,0.0,[0.0–8.4%],[0.0–0.0%]
+Zn,BD,5.0,Leave-One-River-Out Range,77,6,0,0.0,[0.0–0.0%],N/A
+Zn,BD2023,5.0,All Reaches (Pooled),77,6,0,0.0,[0.0–4.8%],[0.0–0.0%]
 Zn,BD2023,5.0,Non-Dhaka Reaches,32,3,0,0.0,[0.0–10.7%],[0.0–0.0%]
 Zn,BD2023,5.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Zn,BD2023,5.0,Post-Digestion Filtered Total,0,0,0,0.0,[0.0–0.0%],[0.0–0.0%]
-Zn,BD2023,5.0,Unfiltered or Coarse Filtered,44,4,0,0.0,[0.0–8.0%],[0.0–0.0%]
-Zn,BD2023,5.0,Leave-One-River-Out Range,79,6,0,0.0,[0.0–0.0%],N/A
-Zn,FAO,2.0,All Reaches (Pooled),79,6,5,6.3,[2.7–14.0%],[0.0–16.9%]
+Zn,BD2023,5.0,Unfiltered or Coarse Filtered,42,4,0,0.0,[0.0–8.4%],[0.0–0.0%]
+Zn,BD2023,5.0,Leave-One-River-Out Range,77,6,0,0.0,[0.0–0.0%],N/A
+Zn,FAO,2.0,All Reaches (Pooled),77,6,5,6.5,[2.8–14.3%],[0.0–17.4%]
 Zn,FAO,2.0,Non-Dhaka Reaches,32,3,0,0.0,[0.0–10.7%],[0.0–0.0%]
 Zn,FAO,2.0,Pre-Acidification 0.45um Dissolved,35,2,0,0.0,[0.0–9.9%],[0.0–0.0%]
 Zn,FAO,2.0,Post-Digestion Filtered Total,0,0,0,0.0,[0.0–0.0%],[0.0–0.0%]
-Zn,FAO,2.0,Unfiltered or Coarse Filtered,44,4,5,11.4,[5.0–24.0%],[0.0–22.7%]
-Zn,FAO,2.0,Leave-One-River-Out Range,79,6,5,6.3,[1.5–8.5%],N/A
+Zn,FAO,2.0,Unfiltered or Coarse Filtered,42,4,5,11.9,[5.2–25.0%],[0.0–23.4%]
+Zn,FAO,2.0,Leave-One-River-Out Range,77,6,5,6.5,[1.5–8.8%],N/A

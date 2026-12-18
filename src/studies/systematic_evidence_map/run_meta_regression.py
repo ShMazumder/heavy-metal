@@ -4,8 +4,8 @@ Meta-Regression & Systematic Synthesis Pipeline for Paper 3 (Systematic Review).
 Performs:
   1. PRISMA 2020 Flow Metrics computation and diagram generation.
   2. Multi-Element Benchmark Exceedance Synthesis for both Water and Sediment.
-  3. Multivariable Pooled Logistic Regression: P(Exceedance) ~ Instrument Sensitivity + Urban Corridors + Hydrological Seasons
-     with study-level cluster bootstrapping (B=2,000) for cluster-robust Odds Ratios & 95% CIs.
+  3. Univariable GEE contrasts: P(Exceedance) ~ Instrument Sensitivity + Urban Corridors + Hydrological Seasons
+     with study-level sandwich errors for cluster-robust Odds Ratios & 95% CIs.
   4. Sediment Pollution Load Index (PLI), Geoaccumulation (Igeo), and Hakanson Ecological Risk (RI).
   5. Decoupled HPI vs. HEI Scaling Analysis.
   6. Exports publication-quality figures (300 DPI) and machine-readable CSVs to data/derived/paper_3/.
@@ -94,6 +94,7 @@ n_incl = int(df_prisma[df_prisma['Stage'] == 'Included']['Records_Identified'].s
 
 n_sed_only_studies = int((df_ev['Sample_Types'].str.strip() == 'Sediment').sum())
 n_wat_metal_mask = df_water[['As_mg_L', 'Cr_mg_L', 'Cd_mg_L', 'Pb_mg_L', 'Cu_mg_L', 'Zn_mg_L', 'Ni_mg_L']].notna().any(axis=1)
+n_wat_metal_mask |= df_water.Censored_Flag.eq(1)
 n_wat_metal_assays = int(n_wat_metal_mask.sum())
 k_wat_metal_studies = int(df_water.loc[n_wat_metal_mask, 'Study_ID'].nunique())
 n_wat_bulk_assays = int((~n_wat_metal_mask).sum())
@@ -118,7 +119,7 @@ prisma_counts = {
     'Total_Water_Metal_Assays': n_wat_metal_assays,
     'Total_Water_Bulk_Assays': n_wat_bulk_assays,
     'Total_Combined_Records': len(df_sediment) + len(df_water),
-    'Screening_Provenance_Note': 'Identification-to-eligibility counts are retrospective audit estimates; included corpus reflects direct primary-PDF audit with 2 cross-study duplicates quarantined.'
+    'Screening_Provenance_Note': 'Identification-to-eligibility counts are retrospective audit estimates; included corpus reflects direct primary-PDF audit with three campaign overlaps quarantined, including one probable match.'
 }
 with open(f"{OUT_DIR}/prisma_flow_counts.json", 'w') as f:
     json.dump(prisma_counts, f, indent=2)
@@ -262,11 +263,10 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
                     groups="Study_ID",
                     data=sub,
                     family=sm.families.Binomial(),
-                    cov_type="robust",
-                ).fit(maxiter=200)
+                ).fit(maxiter=200, cov_type="robust")
                 beta = float(gee_mod.params[cov])
                 se_rob = float(gee_mod.bse[cov])
-                if np.isfinite(beta) and np.isfinite(se_rob) and abs(beta) < 5.0 and se_rob < 4.0:
+                if gee_mod.converged and np.isfinite(beta) and np.isfinite(se_rob) and abs(beta) < 5.0 and se_rob < 4.0:
                     ci_lo_b = beta - 1.96 * se_rob
                     ci_hi_b = beta + 1.96 * se_rob
                     p_val = float(2.0 * (1.0 - norm.cdf(abs(beta / max(se_rob, 1e-8)))))
@@ -289,11 +289,10 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
         or_val = float(np.exp(beta))
         or_lo = float(np.exp(ci_lo_b))
         or_hi = float(np.exp(ci_hi_b))
-        p_val = max(0.001, min(1.0, p_val))
         is_small_k = (k_studies < 10) or (min(k_pos, k_neg) < 4) or (sep_status != 'Non_Separated_Cluster_GEE')
         warn_flag = 'Small_K_or_Separated' if is_small_k else 'OK'
-        inf_mode = 'Descriptive_Only_Small_K' if is_small_k else 'Cluster_GEE_Confirmatory'
-        reported_p = np.nan if is_small_k else round(p_val, 3)
+        inf_mode = 'Descriptive_Only_Small_K' if is_small_k else 'Cluster_GEE_Exploratory'
+        reported_p = np.nan if is_small_k else p_val
 
         meta_reg_results.append({
             'Element': el,
@@ -312,7 +311,7 @@ for el in ['Pb', 'Cr', 'Cd', 'As', 'Ni']:
             'OR_95_CI': f"[{or_lo:.2f}–{or_hi:.2f}]",
             'OR_CI_Low': round(or_lo, 2),
             'OR_CI_High': round(or_hi, 2),
-            'Bootstrap_P_Val': reported_p,
+            'Wald_P_Val': reported_p,
         })
 
 df_meta_reg = pd.DataFrame(meta_reg_results)
@@ -353,7 +352,7 @@ mean_snap = df_matched['snap_dist_utm45n_m'].mean()
 n_sed_riv = df_sediment['River'].nunique()
 n_sed_stn = df_sediment['Station_UID'].nunique()
 draw_box(ax_p, 0.08, 0.14, 0.84, 0.19, f"Included Synthesis Corpus (n = {n_incl} Audited Articles / {k_unique_campaigns} Unique Campaigns)",
-         f"Audited peer-reviewed articles: n = {n_incl} (26 unique non-duplicate campaigns, 2010–2025)\n"
+         f"Audited peer-reviewed articles: n = {n_incl} ({k_unique_campaigns} retained reports, 2010–2025)\n"
          "─────────────────────────────────────────────────────────────────────────────\n"
          f"• Bed Sediment Chemical Database: N = {len(df_sediment)} assays ({n_sed_stn} physical stations, {n_sed_riv} river systems)\n"
          f"• Surface Water Trace Element Database: N = {n_wat_metal_assays} assays ({k_wat_metal_studies} studies, N = {n_core4_panel} Core-4 panel)\n"
@@ -376,67 +375,23 @@ plt.close(fig_p)
 print("Saved fig_prisma_2020_flow_diagram.png")
 
 # Figure 2: Meta-Regression Odds Ratio Forest Plot
-fig_f, ax_f = plt.subplots(figsize=(10, 7), dpi=300)
-
-elements_plot = ['Pb', 'Cd', 'Cr', 'As', 'Ni']
-covar_names = {
-    'Is_Urban_Corridor': ('Industrial / Urban Corridor (vs. Rural)', '#D95F02', 's'),
-    'Is_High_Sens': ('High-Sensitivity Spectrometry (vs. Flame-AAS)', '#1B9E77', 'o'),
-    'Season_Premonsoon': ('Pre-Monsoon Season (vs. Monsoon Wet)', '#7570B3', '^'),
-    'Season_Dry': ('Winter Dry Season (vs. Monsoon Wet)', '#E7298A', 'd')
-}
-
-y_pos = 0
-y_ticks, y_labels = [], []
-
-for el in elements_plot:
-    el_name = WATER_BENCHMARKS[el]['name']
-    sub = df_meta_reg[df_meta_reg['Element'] == el]
-    if len(sub) == 0:
-        continue
-        
-    ax_f.text(0.04, y_pos + 0.35, f"{el_name} ({el}) Exceedance", fontsize=11, fontweight='bold', color='#111111')
-    
-    for cov_key, (cov_label, colr, mrk) in covar_names.items():
-        row = sub[sub['Covariate'] == cov_key]
-        if len(row) == 0:
-            continue
-        or_val = row['Odds_Ratio'].values[0]
-        lo = row['OR_CI_Low'].values[0]
-        hi = row['OR_CI_High'].values[0]
-        pval = row['Bootstrap_P_Val'].values[0]
-        is_desc = pd.isna(pval)
-
-        mfc_col = 'white' if is_desc else colr
-        ax_f.errorbar(or_val, y_pos, xerr=[[or_val - lo], [hi - or_val]], fmt=mrk,
-                     color=colr, markerfacecolor=mfc_col, ecolor=colr, elinewidth=1.4,
-                     linestyle='--' if is_desc else '-', capsize=3.5, markersize=7)
-
-        sig_str = "Descriptive (small k)" if is_desc else (f"p={pval:.3f}" if pval >= 0.01 else "p<0.01*")
-        ax_f.text(max(hi, or_val) * 1.15, y_pos, f"OR={or_val:.2f} [{lo:.1f}–{hi:.1f}] ({sig_str})",
-                 va='center', fontsize=8.5, color='#333333')
-        
-        y_ticks.append(y_pos)
-        y_labels.append(cov_label.split(' (')[0])
-        y_pos -= 0.6
-        
-    y_pos -= 0.4
-
-ax_f.axvline(1.0, color='gray', linestyle='--', linewidth=1.2, alpha=0.8)
-ax_f.set_xscale('log')
-ax_f.set_xlim(0.05, 50.0)
-ax_f.set_yticks(y_ticks)
-ax_f.set_yticklabels(y_labels, fontsize=8.5)
-ax_f.set_xlabel('Cluster-Robust Univariable Odds Ratio (OR) on Logarithmic Scale (95% CI)', fontsize=10.5, fontweight='bold')
-ax_f.set_title('Separation-Guarded Meta-Regression: Moderators of Drinking Benchmark Exceedance', fontsize=12, fontweight='bold', pad=12)
-ax_f.grid(True, which='both', linestyle=':', alpha=0.5)
-
-# Custom legend
-legend_handles = [plt.Line2D([0], [0], marker=mrk, color='w', markerfacecolor=colr, markersize=8, label=cov_label)
-                  for cov_label, colr, mrk in covar_names.values()]
-ax_f.legend(handles=legend_handles, loc='upper right', frameon=True, fontsize=8.5)
-
-plt.tight_layout()
+stable = df_meta_reg.loc[df_meta_reg.Wald_P_Val.notna()].copy()
+fig_f, ax_f = plt.subplots(figsize=(8,3.4), dpi=300,layout="constrained")
+names={"Is_High_Sens":"High-sensitivity method","Is_Urban_Corridor":"Urban corridor"}
+labels=[]
+for j,row in enumerate(stable.itertuples()):
+    labels.append(f"{row.Element}   {names.get(row.Covariate,row.Covariate)}")
+    ax_f.plot([row.OR_CI_Low,row.OR_CI_High],[j,j],color="#216881",lw=2)
+    ax_f.scatter(row.Odds_Ratio,j,c="#163650",zorder=3)
+    ax_f.text(1.03,j,f"{row.Odds_Ratio:.2f}  [{row.OR_CI_Low:.2f}, {row.OR_CI_High:.2f}]",
+              transform=ax_f.get_yaxis_transform(),ha="left",va="center",fontsize=9)
+ax_f.axvline(1,color="grey",linestyle="--",lw=1)
+ax_f.set_yticks(range(len(labels)),labels)
+ax_f.set_ylim(len(labels)-.5,-.5)
+ax_f.set_xscale("log")
+ax_f.set_xlabel("Unadjusted odds ratio with nominal 95% interval")
+ax_f.set_title("Drinking-water reference exceedance",loc="left",weight="bold")
+ax_f.spines[["top","right","left"]].set_visible(False)
 fig_f.savefig(f"{OUT_DIR}/fig_meta_regression_forest_plot.png", dpi=300, bbox_inches='tight')
 os.makedirs('manuscripts/systematic_evidence_map', exist_ok=True)
 fig_f.savefig("manuscripts/systematic_evidence_map/fig_meta_regression_forest_plot.png", dpi=300, bbox_inches='tight')

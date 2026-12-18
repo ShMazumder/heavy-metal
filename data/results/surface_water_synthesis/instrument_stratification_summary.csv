@@ -1,8 +1,8 @@
 Element,Name,HighSens_N,HighSens_K,HighSens_Exceed_Count,HighSens_Exceed_Pct,HighSens_Median_mg_L,FlameAAS_N,FlameAAS_K,FlameAAS_Exceed_Count,FlameAAS_Exceed_Pct,FlameAAS_Median_mg_L
-As,Arsenic,82,5,54,65.9,0.0194,17,2,13,76.5,0.13
-Cd,Cadmium,82,5,35,42.7,0.0016,28,3,24,85.7,0.025
-Cr,Chromium,88,6,58,65.9,0.0701,55,5,39,70.9,0.1
-Cu,Copper,42,3,0,0.0,0.0662,52,5,1,1.9,0.23
-Ni,Nickel,42,3,15,35.7,0.0486,53,5,42,79.2,0.2
-Pb,Lead,82,5,71,86.6,0.0222,53,5,48,90.6,0.14
-Zn,Zinc,20,1,0,0.0,0.0677,59,5,1,1.7,0.53
+As,Arsenic,82,5,54,65.9,0.0194,15,2,13,86.7,0.14
+Cd,Cadmium,82,5,34,41.5,0.0015,25,3,22,88.0,0.05
+Cr,Chromium,88,6,58,65.9,0.0701,55,5,39,70.9,0.11
+Cu,Copper,42,3,0,0.0,0.0662,52,5,3,5.8,0.385
+Ni,Nickel,42,3,15,35.7,0.0486,53,5,44,83.0,0.23
+Pb,Lead,82,5,71,86.6,0.0222,51,5,46,90.2,0.15
+Zn,Zinc,20,1,0,0.0,0.0651,57,5,1,1.8,0.551

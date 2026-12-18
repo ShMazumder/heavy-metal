@@ -50,7 +50,6 @@ from src.features.metrics import (
     make_spatial_block_labels,
     project_nearest_psd,
     should_run_multimetal_ri_mc,
-    split_conformal_interval_coverage,
 )
 
 FIG_DIR_P5 = os.path.join(ROOT_DIR, "manuscripts", "sediment_spatial_ml")
@@ -75,13 +74,13 @@ def _make_models(seed: int = SEED) -> dict[str, object]:
         ),
         "XGBoost": xgb.XGBRegressor(
             n_estimators=120, max_depth=4, learning_rate=0.05, reg_lambda=5.0,
-            subsample=0.8, colsample_bytree=0.8, random_state=seed, verbosity=0,
+            subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=1, verbosity=0,
         ),
         "LightGBM": lgb.LGBMRegressor(
             n_estimators=120, max_depth=4, learning_rate=0.05, min_child_samples=5,
-            reg_lambda=5.0, subsample=0.8, colsample_bytree=0.8, random_state=seed, verbose=-1,
+            reg_lambda=5.0, subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=1, verbose=-1,
         ),
-        "CatBoost": CatBoostRegressor(
+        "CatBoost": CatBoostRegressor(thread_count=1, allow_writing_files=False,
             iterations=150, depth=4, learning_rate=0.05, l2_leaf_reg=5.0,
             random_seed=seed, verbose=0,
         ),
@@ -156,7 +155,7 @@ def _tune_catboost_inner(
         }
         oof = np.zeros(len(y_log_train))
         for tr, va in gkf.split(X_train, y_log_train, groups=groups_train):
-            m = CatBoostRegressor(**params)
+            m = CatBoostRegressor(thread_count=1, allow_writing_files=False, **params)
             m.fit(X_train[tr], y_log_train[tr])
             oof[va] = m.predict(X_train[va])
         return float(np.sqrt(np.mean((y_log_train - oof) ** 2)))
@@ -209,7 +208,15 @@ def run_cv_regime(
     smear_per_model = {m: [] for m in model_names}
     eval_mask = np.zeros(len(sub), dtype=bool)
 
-    for tr_idx, va_idx in splits:
+    fold_id = np.full(len(sub), -1)
+    fold_smear = {m: np.ones(len(sub)) for m in model_names}
+    for fold, (tr_idx, va_idx) in enumerate(splits):
+        if np.any(eval_mask[va_idx]) or np.intersect1d(tr_idx, va_idx).size:
+            raise ValueError("Repeated or overlapping validation rows")
+        fold_id[va_idx] = fold
+        manifest = sub.iloc[np.r_[tr_idx, va_idx]][["Obs_ID","Station_UID","Study_ID","Coord_Group","River","Sampling_Year","utm_x_km","utm_y_km"]].copy()
+        manifest["Role"] = ["train"] * len(tr_idx) + ["test"] * len(va_idx)
+        manifests.append(manifest.assign(Matrix=matrix_label, Metal=metal_label, Regime=regime_name, Fold=fold))
         eval_mask[va_idx] = True
         X_tr, X_va = X[tr_idx], X[va_idx]
         y_tr_log = y_log[tr_idx]
@@ -235,7 +242,7 @@ def run_cv_regime(
         models = _make_models(SEED)
         if tune_nested:
             best_cb = _tune_catboost_inner(X_tr, y_tr_log, groups[tr_idx], n_trials=10, seed=SEED)
-            models["CatBoost_Optuna"] = CatBoostRegressor(**best_cb)
+            models["CatBoost_Optuna"] = CatBoostRegressor(thread_count=1, allow_writing_files=False, **best_cb)
 
         cat_tr_preds = None
         for m_name, model in models.items():
@@ -260,32 +267,36 @@ def run_cv_regime(
             duan_smearing_factor(y_tr_log - cat_tr_preds)
         )
 
+        for name in model_names:
+            fold_smear[name][va_idx] = smear_per_model[name][-1]
+
     rows = []
+    evaluated = sub.iloc[np.flatnonzero(eval_mask)]
     y_eval_native = y_native[eval_mask]
-    y_eval_log = y_log[eval_mask]
-    groups_eval = groups[eval_mask]
 
     for m_name in model_names:
         preds_log = oof_preds[m_name][eval_mask]
         avg_smear = float(np.mean(smear_per_model[m_name])) if smear_per_model[m_name] else 1.0
-        metrics_d = evaluate_predictions(y_eval_native, preds_log, eps=eps, smear_factor=avg_smear)
-        picp_d = split_conformal_interval_coverage(y_eval_log, preds_log, groups_eval, alpha=0.10)
+        metrics_d = evaluate_predictions(y_eval_native, preds_log, eps=eps, smear_factor=fold_smear[m_name][eval_mask])
+        predictions.append(evaluated[["Obs_ID","River","Coord_Group","Is_Tier1_GPS"]].assign(
+            Matrix=matrix_label, Metal=metal_label, Regime=regime_name, Fold=fold_id[eval_mask],
+            Model=m_name, Observed=y_eval_native, Predicted_log=preds_log,
+            Predicted_native=10**np.clip(preds_log,-6,6)*fold_smear[m_name][eval_mask],
+            Smear=fold_smear[m_name][eval_mask]))
         rows.append({
             "Matrix": matrix_label,
             "Metal": metal_label,
             "CV_Regime": regime_name,
             "Model": m_name,
             "N_Eval": int(np.sum(eval_mask)),
-            "Unique_Coords": int(sub["Coord_Group"].nunique()),
-            "Rivers": int(sub["River"].nunique()),
-            "Studies": int(sub["Study_ID"].nunique()),
+            "Unique_Coords": int(evaluated["Coord_Group"].nunique()),
+            "Rivers": int(evaluated["River"].nunique()),
+            "Studies": int(evaluated["Study_ID"].nunique()),
             "Duan_Smearing": round(avg_smear, 4),
             **{k: round(v, 4) for k, v in metrics_d.items()},
-            "Conformal_PICP_90": round(picp_d["Empirical_PICP"], 4),
-            "Conformal_Mult_Factor": round(picp_d["Mean_Mult_Factor"], 3),
         })
 
-    return rows, oof_preds["CatBoost"][eval_mask], y_eval_log
+    return rows, oof_preds["CatBoost"][eval_mask], y_log[eval_mask]
 
 
 def evaluate_matrix(
@@ -402,7 +413,7 @@ def evaluate_matrix(
         # Full-data Champion CatBoost + TreeSHAP + National Reach Prediction + AOA
         X_all = sub[features].values.astype(float)
         y_all_log = np.log10(np.clip(sub[col].values.astype(float), eps, None))
-        cb_full = CatBoostRegressor(
+        cb_full = CatBoostRegressor(thread_count=1, allow_writing_files=False,
             iterations=150, depth=4, learning_rate=0.05, l2_leaf_reg=5.0, random_seed=SEED, verbose=0
         )
         cb_full.fit(X_all, y_all_log)
@@ -420,7 +431,7 @@ def evaluate_matrix(
             })
 
         pred_reach_log = cb_full.predict(X_reaches)
-        pred_reach_native = np.clip((10.0 ** np.clip(pred_reach_log, -6.0, 6.0)) * full_smear - eps, 0.0, None)
+        pred_reach_native = np.clip((10.0 ** np.clip(pred_reach_log, -6.0, 6.0)) * full_smear, 0.0, None)
         reach_out[f"pred_{el}_log10"] = np.round(pred_reach_log, 4)
         reach_out[f"pred_{el}_native"] = np.round(pred_reach_native, 4)
 
@@ -461,8 +472,9 @@ def evaluate_matrix(
             loro_sub = bench_sed_df[
                 (bench_sed_df["CV_Regime"] == "LORO") & (bench_sed_df["Metal"].isin(primary_metals))
             ]
+            loro_sub = loro_sub[loro_sub["Model"] == "CatBoost"]
             loro_by_metal = loro_sub.groupby("Metal")["R2_log"].max().to_dict() if not loro_sub.empty else {}
-            allow_ri, ri_diag = should_run_multimetal_ri_mc(loro_by_metal, primary_metals)
+            allow_ri, ri_diag = should_run_multimetal_ri_mc(loro_by_metal, ["As","Cd","Cr","Cu","Ni","Pb"])
             loro_best_r2 = float(ri_diag["max_loro_r2"])
             n_loro_pos_metals = int(ri_diag["n_positive"])
 
@@ -622,7 +634,12 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
         plt.close(fig)
 
 
+manifests = []
+predictions = []
+
 def main() -> None:
+    manifests.clear()
+    predictions.clear()
     parser = argparse.ArgumentParser(description="Train & benchmark Track A heavy metal prediction models.")
     parser.add_argument("--matrix", choices=["sediment", "water", "both"], default="both")
     parser.add_argument("--tune", action="store_true", help="Enable nested Optuna hyperparameter search")
@@ -673,6 +690,8 @@ def main() -> None:
 
     bench_df = pd.concat(all_bench, ignore_index=True)
     shap_df = pd.concat(all_shap, ignore_index=True)
+    pd.concat(manifests).to_csv(os.path.join(OUT_DIR, "fold_manifest.csv"), index=False)
+    pd.concat(predictions).to_csv(os.path.join(OUT_DIR, "held_predictions.csv"), index=False)
     bench_df.to_csv(os.path.join(OUT_DIR, "cv_benchmark_all_models.csv"), index=False)
     shap_df.to_csv(os.path.join(OUT_DIR, "treeshap_feature_importance.csv"), index=False)
 

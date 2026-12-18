@@ -205,10 +205,10 @@ tier2_count = len(df_stations[df_stations['Coord_Precision'].isin(['DISTRICT_CEN
 tier3_count = len(df_stations[df_stations['Coord_Precision'] == 'MISSING_IN_CURATION'])
 
 coord_tiers = pd.DataFrame([
-    {'Tier': 'Tier 1: Explicit Reported GPS Coordinates', 'Snapped_Group': 'Included in 88 Georeferenced', 'Count': tier1_count, 'Percentage': round(tier1_count/tot_stations*100, 1), 'Description': 'Verified handheld GPS decimal/DMS coordinates from published source tables'},
-    {'Tier': 'Tier 2: Reach Bounding Box / District Centroid', 'Snapped_Group': 'Included in 88 Georeferenced', 'Count': tier2_count, 'Percentage': round(tier2_count/tot_stations*100, 1), 'Description': 'Coarse reach bounding-box midpoints (28) or district centroids (11) snapped as spatial proxies'},
+    {'Tier': 'Tier 1: Explicit Reported GPS Coordinates', 'Snapped_Group': f'Included in {resolved_stations} Georeferenced', 'Count': tier1_count, 'Percentage': round(tier1_count/tot_stations*100, 1), 'Description': 'Verified handheld GPS decimal/DMS coordinates from published source tables'},
+    {'Tier': 'Tier 2: Reach Bounding Box / District Centroid', 'Snapped_Group': f'Included in {resolved_stations} Georeferenced', 'Count': tier2_count, 'Percentage': round(tier2_count/tot_stations*100, 1), 'Description': 'Coarse reach bounding-box midpoints or district centroids snapped as spatial proxies'},
     {'Tier': 'Tier 3: Unresolved Descriptive Gazetteer Entry', 'Snapped_Group': 'Excluded from Network Snapping', 'Count': tier3_count, 'Percentage': round(tier3_count/tot_stations*100, 1), 'Description': 'Published station names without coordinates or maps (retained for narrative/database inventory)'},
-    {'Tier': 'Total Registered Physical Station Inventory', 'Snapped_Group': '88 Snapped + 123 Descriptive', 'Count': tot_stations, 'Percentage': 100.0, 'Description': 'All unique physical sampling stations cataloged across 28 peer-reviewed investigations'}
+    {'Tier': 'Total Registered Physical Station Inventory', 'Snapped_Group': f'{resolved_stations} Snapped + {unresolved_stations} Descriptive', 'Count': tot_stations, 'Percentage': 100.0, 'Description': 'All unique physical sampling stations cataloged across 28 peer-reviewed investigations'}
 ])
 coord_tiers.to_csv(f"{OUT_DIR}/coordinate_precision_breakdown.csv", index=False)
 print("Saved coordinate_precision_breakdown.csv")

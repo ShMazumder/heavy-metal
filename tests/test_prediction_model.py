@@ -173,13 +173,16 @@ class TestPredictionModelHelpers(unittest.TestCase):
         self.assertEqual(set(aoa["Matrix"]), {"Sediment", "Water"})
         sed_row = aoa[aoa["Matrix"] == "Sediment"].iloc[0]
         wat_row = aoa[aoa["Matrix"] == "Water"].iloc[0]
-        self.assertAlmostEqual(float(sed_row["Within_AOA_Pct"]), 26.55, places=1)
-        self.assertAlmostEqual(float(wat_row["Within_AOA_Pct"]), 46.35, places=1)
+        for name, row in [("sediment", sed_row), ("water", wat_row)]:
+            reaches = pd.read_parquet(out_dir / f"national_reaches_{name}_aoa_mc.parquet")
+            self.assertEqual(len(reaches), 55668)
+            self.assertEqual(int(row.Within_AOA_Reaches), int(reaches.In_AOA_All.sum()))
+            self.assertAlmostEqual(float(row.Within_AOA_Pct), 100*reaches.In_AOA_All.mean(), places=2)
 
         mc_sum = pd.read_csv(out_dir / "sediment_mc_aoa_summary.csv")
         self.assertEqual(set(mc_sum["Subset"]), {"Suppressed_Incomplete_LORO_Transferability"})
         row_mc = mc_sum.iloc[0]
-        self.assertEqual(int(row_mc["N_Reaches"]), 14781)
+        self.assertEqual(int(row_mc["N_Reaches"]), int(sed_row.Within_AOA_Reaches))
         self.assertEqual(int(row_mc["MC_Iterations"]), 0)
         self.assertLess(int(row_mc["Positive_LORO_Metals"]), int(row_mc["Required_LORO_Metals"]))
 

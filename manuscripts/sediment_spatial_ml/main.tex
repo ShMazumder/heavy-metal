@@ -17,37 +17,28 @@
 
 \journal{Journal of Hazardous Materials}
 
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\let\tableinput\@@input
+\makeatother
 \begin{document}
 
 \begin{frontmatter}
 
 \title{Stress-Testing River-Network Machine Learning for Trace Metals in the Bengal Delta: Spatial-Block Generalization Limits, Meyer--Pebesma Area of Applicability, and Why Multi-Metal National Risk Extrapolation Fails}
 
-\author[inst1]{Author One\corref{cor1}}
-\ead{author.one@university.edu}
-\author[inst1]{Author Two}
-\author[inst2]{Author Three}
-\author[inst2]{Author Four}
-
-\affiliation[inst1]{organization={Department of Environmental Science and Engineering, University Name},
-            city={Dhaka},
-            country={Bangladesh}}
-\affiliation[inst2]{organization={Center for Geospatial and Water Research, Technical University},
-            city={Dhaka},
-            country={Bangladesh}}
-
-\cortext[cor1]{Corresponding author.}
+\author{Anonymous review copy}
 
 \begin{abstract}
-Literature-compiled trace-metal databases across Bangladesh's river corridors exhibit extreme industrial clustering, unequal element coverage, and strong spatial autocorrelation, causing conventional random $k$-fold machine learning (ML) models to overstate national predictability. Here we stress-test what currently published georeferenced records can---and cannot---support across all $55,668$ national HydroRIVERS reaches projected in UTM Zone 45N (\texttt{EPSG:32645}). We benchmark eleven estimators (baselines, ElasticNet, SVR-RBF, Random Forest, XGBoost, LightGBM, default and nested Optuna-tuned CatBoost, ordinary kriging in UTM Zone 45N, and CatBoost regression-kriging) across $107$ deduplicated bed-sediment observations ($37$ unique coordinates, $8$ rivers, $10$ studies) contrasted against $84$ primary surface-water trace-metal rows ($23$ unique coordinates, $8$ studies) across \MlTotalRows\ model--metal--regime evaluations. Pre-specified validation spans in-corridor coordinate-grouped 5-fold (\texttt{CoordGrouped\_5Fold}), DBSCAN minimum-separation spatial blocks at $10$, $25$, and $50\ \mathrm{km}$ (\texttt{SpatialBlock\_10/25/50km}), leave-one-river-out (\texttt{LORO}), leave-one-study-out (\texttt{LOSO}), and a strictly station-, coordinate-, and study-disjoint forward-time split (\texttt{ForwardTime\_Disjoint}, $\text{pre-}2016 \to \ge 2016$). Under \texttt{CoordGrouped\_5Fold}, bed-sediment skill appears promising for Ni ($R^2_{\log}=\SedNiCoordRtwo$, $\text{CCC}_{\log}=\SedNiCoordCcc$), As ($\SedAsCoordRtwo$), Pb ($\SedPbCoordRtwo$), and Cd ($\SedCdCoordRtwo$). However, enforcing minimum-separation spatial distance blocks ($10\text{--}50\ \mathrm{km}$) collapses out-of-sample $R^2_{\log}$ below zero for As ($\SedAsBlockTenRtwo$ to $\SedAsBlockFiftyRtwo$), Pb ($\SedPbBlockTenRtwo$ at $10\ \mathrm{km}$), Cd ($\SedCdBlockTenRtwo$ at $10\ \mathrm{km}$), and Cu ($-0.4799$), while Cr achieves modest local block skill ($10\text{--}25\ \mathrm{km}$: $\SedCrBlockTenRtwo$) before collapsing at $50\ \mathrm{km}$ ($\SedCrBlockFiftyRtwo$). Similarly, enforcing strict spatial and study disjointness on forward-time evaluation eliminates sediment Cu and Ni (only $5$ disjoint post-2015 rows in $1$ study) and reverses As ($\SedAsDisjointFtRtwo$), Pb ($\SedPbDisjointFtRtwo$), and Cr ($\SedCrDisjointFtRtwo$), leaving only Cd mildly positive ($\SedCdDisjointFtRtwo$). Alone among all six sediment targets, bed-sediment Ni maintains positive transferability across every spatial regime (\texttt{SpatialBlock\_10/25/50km}: $\SedNiBlockTenRtwo$, $\text{CCC}_{\log}=\SedNiBlockCcc$; \texttt{LORO}: $\SedNiLoroRtwo$; \texttt{LOSO}: $\SedNiLosoRtwo$, Random Forest). In the Core-4 surface-water contrast, spatial-block skill collapses across all metals ($\text{Pb } 25\ \mathrm{km} = \WatPbBlockTwentyFiveRtwo$), with Cu and Ni excluded due to small support ($N\le 42$). Canonical Meyer--Pebesma Area of Applicability (AOA) shows that multivariate predictor support covers only \SedAoaReaches\ reaches (\SedAoaPct\%) for six-metal sediment inference and \WatAoaReaches\ reaches (\WatAoaPct\%) for Core-4 water, yet AOA measures predictor proximity rather than predictive accuracy. Under our pre-specified all-metal LORO gate, national multi-metal H{\aa}kanson Risk Index (\textrm{RI}) Monte Carlo extrapolation is deliberately suppressed (\PositiveLoroMetalsCount/\RequiredLoroMetalsCount\ LORO-positive metals; max $\text{LORO } R^2_{\log}=\MaxLoroRtwo$). These results demonstrate that current academic trace-metal compilations cannot support national multi-metal ML risk mapping in either water or sediment, and isolate Ni as the sole out-of-basin transferable target pending expanded national surveillance.
+Prediction in unsampled river corridors requires validation beyond repeated measurements at known locations. We compared ten estimators across coordinate, spatial, river, article and temporal splits using 111 georeferenced sediment observations and a surface-water contrast. We also tested nested tuning in grouped folds. \input{headline.tex} The deployment rule requires positive held-river scores for all six sediment targets using the fitted model family. This condition failed. The resulting applicability map describes predictor similarity only.
 \end{abstract}
 
 \begin{highlights}
-\item Spatial-block CV (10--50 km) exposes overfitting in grouped ML across 55,668 reaches.
-\item Sediment As, Pb, and Cd grouped skill collapses below zero under spatial blocking.
-\item Disjoint temporal splits drop Cu/Ni and reverse As, Pb, and Cr R2 below zero.
-\item Only sediment Ni transfers across 10--50 km blocks (0.387), LORO (0.393) \& LOSO.
-\item Multi-metal Hakanson RI risk mapping is suppressed (only 1/6 metals transfers).
+\item Validation design changes estimates of performance on published observations.
+\item Each validation split addresses a distinct geographic or temporal question.
+\item Copper and nickel lack sufficient disjoint temporal support.
+\item Nickel performance depends on the validation unit and concentration scale.
+\item The fitted national models fail the joint six-metal validation requirement.
 \end{highlights}
 
 \begin{keyword}
@@ -65,57 +56,57 @@ Rapid industrialization along alluvial corridors of the Ganges--Brahmaputra--Meg
 
 However, literature-compiled trace-metal databases violate key assumptions of conventional tabular machine learning \citep{Roberts2017}. First, published sampling sites cluster heavily around known urban-industrial hotspots (Buriganga, Shitalakhya, Turag, Karnaphuli, Korotoa, and Passur corridors), leaving rural tributaries sparse. Evaluating tree ensembles with random $k$-fold or even exact-coordinate-grouped splits allows spatially autocorrelated stations along the same effluent corridor to leak between training and test folds \citep{Roberts2017}. Likewise, temporal splits that fail to remove shared monitoring stations or overlapping publications conflate site memorization with forward-time generalization. Second, multi-metal ecological indices such as H{\aa}kanson's Risk Index ($\mathrm{RI}$) weight Cadmium heavily ($T_r = 30$ over $C_0 = 0.10\ \mathrm{mg\,kg^{-1}}$; \citealp{Hakanson1980,Wedepohl1995}); generating composite multi-metal risk maps when component elements fail out-of-basin cross-validation propagates unvalidated noise. Third, extrapolating black-box predictions across a national hydrographic network without checking multivariate predictor coverage misrepresents empirical support \citep{Meyer2021}.
 
-Following a pre-specified analysis protocol (\texttt{docs/audits/paper5\_analysis\_plan.md}), we stress-test what currently published Bangladesh river trace-metal records can and cannot predict across $55,668$ HydroRIVERS reaches \citep{Lehner2013}, contrasting bed sediment against primary surface water:
+We used the repository analysis plan with post-review amendments to the back-transformation, reporting of uncertainty and deployment gate. The comparisons are exploratory. We examine three aspects of prediction:
 \begin{enumerate}
-    \item \textbf{Multi-Scale Leakage-Free Validation:} We evaluate eleven regression and geostatistical estimators across exact-coordinate 5-fold (\texttt{CoordGrouped\_5Fold}), minimum-separation DBSCAN spatial blocks at $10$, $25$, and $50\ \mathrm{km}$ (\texttt{SpatialBlock\_10/25/50km}), leave-one-river-out (\texttt{LORO}), leave-one-study-out (\texttt{LOSO}), and strictly station-, coordinate-, and study-disjoint forward-time splits (\texttt{ForwardTime\_Disjoint}).
-    \item \textbf{Hydrographic and Industrial Corridor Predictors:} We project reaches into metric UTM Zone 45N (\texttt{EPSG:32645}) combining 10 HydroRIVERS topological descriptors with Euclidean distances to seven canonical industrial hubs and \texttt{min\_dist\_industrial\_km}, interpreted via exact TreeSHAP \citep{Lundberg2020}.
-    \item \textbf{Canonical Meyer--Pebesma Area of Applicability (AOA) \& Strict Per-Metal Gating:} We delineate multivariate training support ($\mathrm{DI} \le \mathrm{DI}_{\mathrm{thr}}$; \citealp{Meyer2021}) strictly as a measure of predictor-space coverage rather than predictive accuracy, and enforce an explicit pre-specified all-metal LORO gate suppressing multi-metal H{\aa}kanson $\mathrm{RI}$ extrapolation whenever any component metal fails out-of-basin skill.
+    \item \textbf{Validation design.} We vary the unit withheld during testing to distinguish interpolation from river, article and temporal transfer.
+    \item \textbf{Hydrographic and Industrial Corridor Predictors:} We project reaches into metric UTM Zone 45N (\texttt{EPSG:32645}) combining 10 HydroRIVERS topological descriptors with Euclidean distances to seven canonical industrial hubs and \texttt{min\_\allowbreak{}dist\_\allowbreak{}industrial\_\allowbreak{}km}, interpreted via exact TreeSHAP \citep{Lundberg2020}.
+    \item \textbf{Canonical Meyer--Pebesma Area of Applicability (AOA) \& Strict Per-Metal Gating:} We delineate multivariate training support ($\mathrm{DI} \le \mathrm{DI}_{\mathrm{thr}}$; \citealp{Meyer2021}) strictly as a measure of predictor-space coverage rather than predictive accuracy, and enforce an explicit documented all-metal LORO gate suppressing multi-metal H{\aa}kanson $\mathrm{RI}$ extrapolation whenever any component metal fails out-of-basin skill.
 \end{enumerate}
 
 \section{Materials and Methods}
 \label{sec:methods}
 
 \subsection{Data Sources, Coordinate Remediation, and Matrix Design}
-Primary georeferenced records were extracted from the audited SQLite geospatial database (\texttt{heavy\_metal.db}) projected in UTM Zone 45N after resolving primary-PDF coordinate and errata provenance (correcting Barishal Kirtankhola coordinates in \citealt{Ali2021}, Paira River bounding boxes, P10 Cd PDF transcription errors, quarantining cross-study duplicate campaigns P21/P25, dropping within-study clone rows, and separating DTPA-extractable Cu/Zn fractions in P17). The active bed-sediment modeling table comprises $107$ deduplicated rows across $62$ physical \texttt{Station\_UID} locations ($37$ unique spatial coordinates, $8$ rivers, $10$ studies): Pb ($N=107$), Cd ($N=107$), Cr ($N=106$), As ($N=102$), Ni ($N=67$), and Cu ($N=66$).
+We retained 111 sediment observations from 66 article-specific station identifiers and 48 coordinates. We used P17 supplementary Tables S1 and S3 for station locations and acid-extracted measurements. We excluded DTPA fractions, the probable repeat P14 and spatially ambiguous P27. These post-review decisions precede the present refit but follow inspection of earlier results.
 
-To evaluate cross-compartment transferability under identical predictors, we included primary georeferenced surface water as a negative-transferability contrast: $84$ metal-bearing rows across $41$ \texttt{Station\_UID} locations ($23$ unique coordinates, $9$ rivers, $8$ studies) providing Core-4 coverage for Pb ($N=82$), Cr ($N=82$), Cd ($N=75$), and As ($N=65$), while Ni ($N=42$, $12$ coords) and Cu ($N=38$, $10$ coords) failed minimum modeling thresholds ($N < 45$ or $<12$ coords) and were excluded.
+We also fit separate surface-water models for Pb, As, Cd and Cr. The water models use the same geographic predictors with three additional season indicators. This comparison does not test transfer of a sediment model to water.
 
 \subsection{HydroRIVERS Network Projection and Industrial Proximity Predictors}
 All stations and the $55,668$ national HydroRIVERS reaches \citep{Lehner2013} were projected to UTM Zone 45N (\texttt{EPSG:32645}). Sediment models used $18$ predictors (and water added $3$ seasonal binary flags):
 \begin{itemize}
-    \item \textbf{Tier-1 Hydrographic Attributes (10 features):} Metric coordinates (\texttt{utm\_x\_km}, \texttt{utm\_y\_km}), $\log_{10}$ upstream drainage area (\texttt{log\_upland\_skm}), average discharge (\texttt{log\_dis\_av\_cms}), sub-catchment area (\texttt{log\_catch\_skm}), downstream/upstream network distances (\texttt{dist\_dn\_km}, \texttt{dist\_up\_km}), reach length (\texttt{length\_km}), Strahler order (\texttt{ord\_stra}), and runoff intensity (\texttt{runoff\_intensity}).
-    \item \textbf{Tier-2 Industrial Proximity Metrics (8 features):} Metric UTM distances (km) to seven major effluent hubs---\texttt{dist\_dhaka\_core\_km}, \texttt{dist\_hazaribagh\_savar\_km}, \texttt{dist\_narayanganj\_km}, \texttt{dist\_chattogram\_km}, \texttt{dist\_sitakunda\_ship\_km}, \texttt{dist\_khulna\_rupsa\_km}, and \texttt{dist\_bogura\_korotoa\_km}---plus \texttt{min\_dist\_industrial\_km}.
+    \item \textbf{Tier-1 Hydrographic Attributes (10 features):} Metric coordinates (\texttt{utm\_\allowbreak{}x\_\allowbreak{}km}, \texttt{utm\_\allowbreak{}y\_\allowbreak{}km}), $\log_{10}$ upstream drainage area (\texttt{log\_\allowbreak{}upland\_\allowbreak{}skm}), average discharge (\texttt{log\_\allowbreak{}dis\_\allowbreak{}av\_\allowbreak{}cms}), sub-catchment area (\texttt{log\_\allowbreak{}catch\_\allowbreak{}skm}), downstream/upstream network distances (\texttt{dist\_\allowbreak{}dn\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}up\_\allowbreak{}km}), reach length (\texttt{length\_\allowbreak{}km}), Strahler order (\texttt{ord\_\allowbreak{}stra}), and runoff intensity (\texttt{runoff\_\allowbreak{}intensity}).
+    \item \textbf{Tier-2 Industrial Proximity Metrics (8 features):} Metric UTM distances (km) to seven major effluent hubs---\texttt{dist\_\allowbreak{}dhaka\_\allowbreak{}core\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}hazaribagh\_\allowbreak{}savar\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}narayanganj\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}chattogram\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}sitakunda\_\allowbreak{}ship\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}khulna\_\allowbreak{}rupsa\_\allowbreak{}km}, and \texttt{dist\_\allowbreak{}bogura\_\allowbreak{}korotoa\_\allowbreak{}km}---plus \texttt{min\_\allowbreak{}dist\_\allowbreak{}industrial\_\allowbreak{}km}.
 \end{itemize}
-Because eight of eighteen predictors encode spatial position directly (projected coordinates plus industrial hub distances), spatially blocked out-of-sample tests are essential to separate genuine hydrographic generalization from coordinate proximity memorization.
+Coordinates and industrial distances both encode position. Adjacent stations can therefore share predictive information even when their identifiers differ.
 
-\subsection{Estimators and Seven Pre-Specified Validation Regimes}
-Concentrations $y$ were log-transformed ($z = \log_{10}(y + \epsilon)$, $\epsilon = 10^{-3}\ \mathrm{mg\,kg^{-1}}$ for sediment, $10^{-4}\ \mathrm{mg\,L^{-1}}$ for water), evaluated via $R^2_{\log}$, $\text{RMSE}_{\log}$, $\text{MAE}_{\log}$, Lin's $\text{CCC}_{\log}$ \citep{Lin1989}, and Spearman $\rho$, and checked for uncertainty calibration using split-conformal $90\%$ prediction interval coverage ($\text{PICP}_{90}$) alongside \citet{Duan1983} back-transformation smearing factors.
+\subsection{Estimators and Seven Revised Validation Regimes}
+We transformed observations as $z=\log_{10}(\max(y,\epsilon))$, with floors of $10^{-3}$ mg/kg for sediment and $10^{-4}$ mg/L for water. We evaluated log and native scores separately. Native predictions use $10^{\hat z}$ multiplied by the corresponding training fold smearing factor \citep{Duan1983}. Ordinary kriging uses a unit factor. In-sample residuals may understate retransformation bias. We omit prediction interval claims because the available groups do not support independent deployment-matched calibration.
 
-Eleven estimators were evaluated identically across all regimes: \texttt{FoldMean}, \texttt{RiverMean}, \texttt{ElasticNet}, \texttt{SVR\_RBF}, \texttt{RandomForest} \citep{Breiman2001}, \texttt{XGBoost} \citep{Chen2016}, \texttt{LightGBM} \citep{Ke2017}, \texttt{CatBoost} \citep{Prokhorenkova2018}, nested 3-fold inner Optuna-tuned \texttt{CatBoost\_Optuna} (10 TPE trials strictly inside \texttt{CoordGrouped\_5Fold} training folds), metric ordinary kriging (\texttt{OrdinaryKriging\_UTM45N}; \citealp{Cressie1993}), and CatBoost regression-kriging (\texttt{RegressionKriging\_CAT}; \citealp{Hengl2004}).
+Ten estimators were evaluated in each eligible regime, with an eleventh tuned variant limited to coordinate-grouped validation: \texttt{FoldMean}, \texttt{RiverMean}, \texttt{ElasticNet}, \texttt{SVR\_RBF}, \texttt{RandomForest} \citep{Breiman2001}, \texttt{XGBoost} \citep{Chen2016}, \texttt{LightGBM} \citep{Ke2017}, \texttt{CatBoost} \citep{Prokhorenkova2018}, nested 3-fold inner Optuna-tuned \texttt{CatBoost\_Optuna} (10 TPE trials strictly inside \texttt{CoordGrouped\_5Fold} training folds), metric ordinary kriging (\texttt{OrdinaryKriging\_UTM45N}; \citealp{Cressie1993}), and CatBoost regression-kriging (\texttt{RegressionKriging\_CAT}; \citealp{Hengl2004}).
 
-Per our pre-specified plan, every metal was tested across seven regimes:
+We considered seven regimes subject to sample support. Spatial, river and article folds each isolate their named unit. Only the temporal design explicitly requires simultaneous disjointness of stations, coordinates and articles.
 \begin{enumerate}
     \item \texttt{CoordGrouped\_5Fold}: In-corridor baseline grouping identical coordinate replicates together.
-    \item \texttt{SpatialBlock\_10km}, \texttt{SpatialBlock\_25km}, and \texttt{SpatialBlock\_50km}: Unique UTM coordinates clustered via \texttt{DBSCAN} ($\varepsilon \in \{10, 25, 50\}\ \mathrm{km}$, $\text{min\_samples}=1$) and partitioned via \texttt{GroupKFold}, guaranteeing strict minimum separation $> \varepsilon$ km between training and test blocks across all $55,668$-reach station footprints.
+    \item We linked locations within each of three distances (10, 25 and 50 km) using DBSCAN with minimum sample size one. We held out groups of connected components and measured the minimum training-to-test distance in each fold.
     \item \texttt{LORO} and \texttt{LOSO}: Leave-one-river-out and leave-one-study-out cross-validation.
-    \item \texttt{ForwardTime\_Disjoint}: Pre-2016 training ($\le 2015$) vs.\ post-2015 testing ($\ge 2016$) after explicitly removing any post-2015 test record sharing a \texttt{Station\_UID}, coordinate group, or \texttt{Study\_ID} with training ($7$ sediment rows including study P05 and $3$ water rows removed), enforcing pre-specified eligibility minimums ($N_{\mathrm{test}} \ge 12$, $\ge 5$ coordinates, $\ge 2$ studies).
+    \item Forward testing uses training years through 2015 and later observations without shared station, coordinate or article identifiers. We required at least 20 training and 12 test rows with five test coordinates and two test articles. Undated observations cannot enter this split.
 \end{enumerate}
 
-\subsection{Meyer--Pebesma AOA and Pre-Specified Multi-Metal RI Suppression Gate}
-Following \citet{Meyer2021}, we computed global TreeSHAP contributions \citep{Lundberg2020} on full-data CatBoost models and evaluated reach-level Dissimilarity Indices ($\mathrm{DI}_k$) across all $55,668$ reaches using linearly mean-normalized TreeSHAP weights, all-pairwise training distance normalization, CV-fold exclusion (`cv\_folds`), and the training upper-whisker threshold ($\mathrm{DI}_{\mathrm{thr}} = \min(\max \mathrm{DI}_{\mathrm{train}}, Q_3 + 1.5\cdot\mathrm{IQR})$). Importantly, AOA quantifies **feature-space extrapolation distance**, not local predictive accuracy.
+\subsection{Meyer--Pebesma AOA and Revised Multi-Metal RI Suppression Gate}
+Following \citet{Meyer2021}, we computed global TreeSHAP contributions \citep{Lundberg2020} on full-data CatBoost models and evaluated reach-level Dissimilarity Indices ($\mathrm{DI}_k$) across all $55,668$ reaches using linearly mean-normalized TreeSHAP weights, all-pairwise training distance normalization, CV-fold exclusion (`cv\_folds`), and the training upper-whisker threshold ($\mathrm{DI}_{\mathrm{thr}} = \min(\max \mathrm{DI}_{\mathrm{train}}, Q_3 + 1.5\cdot\mathrm{IQR})$). Importantly, AOA quantifies \textbf{feature-space extrapolation distance}, not local predictive accuracy.
 
-Rather than permitting composite multi-metal H{\aa}kanson Risk Index ($\mathrm{RI}$) Monte Carlo mapping whenever a single element transfers, our pre-specified gate (\texttt{should\_run\_multimetal\_ri\_mc}) suppresses multi-metal national $\mathrm{RI}$ extrapolation (\texttt{Sediment\_MC\_Risk\_Suppressed = 1}) unless **all** component $\mathrm{RI}$ elements achieve positive out-of-basin skill ($\text{LORO } R^2_{\log} > 0$).
+The revised screening rule requires positive held-river log-scale $R^2$ for each of As, Cd, Cr, Cu, Ni and Pb using the same CatBoost family used for the national fits. This is a necessary condition only. Independent calibration would also be needed for deployment.
 
 \section{Results}
 \label{sec:results}
 
 \subsection{Spatial-Block, Cross-Basin, Cross-Study, and Disjoint Temporal Validation}
-Across \MlTotalRows\ benchmark evaluations (Figure~\ref{fig:cv}; Table~\ref{tab:cv_primary}), removing within-corridor autocorrelation and shared-station leakage fundamentally alters predictive conclusions relative to coordinate-grouped cross-validation:
+The \MlTotalRows\ model evaluations reuse observations and partitions (Figure~\ref{fig:cv}, Table~\ref{tab:cv_primary}). Selecting the highest score across estimators would introduce optimism.
 \begin{itemize}
-    \item \textbf{Collapse of Grouped Sediment Skill Under Spatial Blocking:} Under \texttt{CoordGrouped\_5Fold}, tree ensembles achieved positive in-corridor skill for As ($R^2_{\log}=\SedAsCoordRtwo$, Random Forest), Pb ($\SedPbCoordRtwo$, LightGBM), and Cd ($\SedCdCoordRtwo$, CatBoost). Once test stations were separated by $10\text{--}50\ \mathrm{km}$ DBSCAN spatial blocks, however, $R^2_{\log}$ dropped below zero across every block radius for As ($\SedAsBlockTenRtwo$ at $10\text{--}25\ \mathrm{km}$; $\SedAsBlockFiftyRtwo$ at $50\ \mathrm{km}$), Pb ($\SedPbBlockTenRtwo$ at $10\text{--}25\ \mathrm{km}$; $-0.1330$ at $50\ \mathrm{km}$), Cd ($\SedCdBlockTenRtwo$ at $10\text{--}25\ \mathrm{km}$; $-0.0701$ at $50\ \mathrm{km}$), and Cu ($-0.4799$). Sediment Cr showed modest skill at $10\text{--}25\ \mathrm{km}$ ($\SedCrBlockTenRtwo$, LightGBM) but turned negative at $50\ \mathrm{km}$ ($\SedCrBlockFiftyRtwo$) and under \texttt{LORO} ($-0.0805$).
-    \item \textbf{Removal of Temporal Station Leakage:} Under naive temporal splitting without spatial/study exclusion, overlapping P05 stations artificially inflated forward-time prediction. After excluding overlapping stations and P05, disjoint temporal support dropped to $5$ rows across $1$ study for both sediment Cu and Ni (failing minimum support and omitted), while disjoint \texttt{ForwardTime\_Disjoint} ($N=25$) fell below zero for As ($\SedAsDisjointFtRtwo$), Pb ($\SedPbDisjointFtRtwo$), and Cr ($\SedCrDisjointFtRtwo$), leaving only Cd slightly positive ($\SedCdDisjointFtRtwo$, SVR-RBF).
-    \item \textbf{Nickel as Sole Transferable Target:} Across all six sediment elements, only bed-sediment Ni retained consistent positive generalization across \texttt{CoordGrouped\_5Fold} ($R^2_{\log}=\SedNiCoordRtwo$, $\text{CCC}_{\log}=\SedNiCoordCcc$), all three spatial block radii (\texttt{SpatialBlock\_10/25/50km}: $\SedNiBlockTenRtwo$, $\text{CCC}_{\log}=\SedNiBlockCcc$), unseen rivers (\texttt{LORO}: $\SedNiLoroRtwo$), and unseen publications (\texttt{LOSO}: $\SedNiLosoRtwo$) using Random Forest.
-    \item \textbf{Surface-Water Negative Contrast:} Primary surface water failed across-corridor transfer uniformly (\texttt{SpatialBlock\_25km}: Pb $\WatPbBlockTwentyFiveRtwo$, As $-0.0347$, Cr $-0.0945$, Cd $-0.1950$), and Cu/Ni lacked minimal support ($N \le 42$).
+    \item Fixed models are compared on identical cases within a target and regime. The fitted training mean provides a reference for interpolation and transfer.
+    \item The temporal filter left only five test observations from one article for sediment Cu and Ni. We omitted both temporal estimates.
+    \item \input{nickel.tex}
+    \item Water Pb and Cr each provided 80 observations, Cd provided 74 and As provided 65. Water Cu and Ni fell below the eligibility thresholds. Only two coordinates remained for the later water As test, so we omitted it. We did not estimate exposure from these predictions.
 \end{itemize}
 
 \begin{figure}[!htbp]
@@ -127,69 +118,22 @@ Across \MlTotalRows\ benchmark evaluations (Figure~\ref{fig:cv}; Table~\ref{tab:
 
 \begin{table}[!htbp]
 \centering
-\caption{Top-performing estimators across validation regimes on primary bed sediment ($N=66\text{--}107$) and the Core-4 surface-water contrast ($N=65\text{--}82$). Sediment Cu and Ni failed disjoint forward-time support ($N=5$ in 1 study) and were omitted.}
+\caption{Held-out log-scale $R^2$ for three fixed estimators. Group denotes coordinate groups, Block denotes 25 km separation and Time denotes the disjoint later sample. Dashes indicate insufficient support.}
 \label{tab:cv_primary}
 \scriptsize
-\begin{tabularx}{\textwidth}{lllrrrrrr}
+\begin{tabular}{lllrrrrr}
 \toprule
-Matrix & Metal & Validation Regime & Best Model & $N_{\mathrm{eval}}$ & $R^2_{\log}$ & $\text{RMSE}_{\log}$ & $\text{CCC}_{\log}$ & $\text{PICP}_{90}$ \\
+Matrix & Metal & Model & Group & Block & River & Article & Time \\
 \midrule
-Sediment & Ni & \texttt{CoordGrouped\_5Fold} & RandomForest & 67 & \SedNiCoordRtwo & 0.2631 & \SedNiCoordCcc & 0.7910 \\
-Sediment & Ni & \texttt{SpatialBlock\_25km} & RandomForest & 67 & \SedNiBlockTwentyFiveRtwo & 0.3663 & \SedNiBlockCcc & 0.9254 \\
-Sediment & Ni & \texttt{LORO} & RandomForest & 67 & \SedNiLoroRtwo & 0.3644 & 0.5564 & 0.9403 \\
-Sediment & Ni & \texttt{LOSO} & RandomForest & 67 & \SedNiLosoRtwo & 0.3536 & 0.5757 & 0.9403 \\
-\midrule
-Sediment & As & \texttt{CoordGrouped\_5Fold} & RandomForest & 102 & \SedAsCoordRtwo & 0.4442 & 0.7791 & 0.8333 \\
-Sediment & As & \texttt{SpatialBlock\_25km} & FoldMean & 102 & -0.3545 & 0.8433 & -0.3074 & 0.9020 \\
-Sediment & As & \texttt{ForwardTime\_Disjoint} & RegressionKriging\_CAT & 25 & \SedAsDisjointFtRtwo & 0.2239 & -0.1055 & 0.9200 \\
-Sediment & Pb & \texttt{CoordGrouped\_5Fold} & LightGBM & 107 & \SedPbCoordRtwo & 0.2767 & 0.6199 & 0.9065 \\
-Sediment & Pb & \texttt{SpatialBlock\_25km} & ElasticNet & 107 & -0.1674 & 0.3976 & 0.1528 & 0.8411 \\
-Sediment & Pb & \texttt{ForwardTime\_Disjoint} & OrdinaryKriging\_UTM45N & 25 & \SedPbDisjointFtRtwo & 0.2240 & 0.0016 & 0.9600 \\
-Sediment & Cd & \texttt{CoordGrouped\_5Fold} & CatBoost & 107 & \SedCdCoordRtwo & 0.4154 & 0.5236 & 0.8692 \\
-Sediment & Cd & \texttt{SpatialBlock\_25km} & OrdinaryKriging\_UTM45N & 107 & -0.0209 & 0.5243 & 0.0972 & 0.8972 \\
-Sediment & Cd & \texttt{ForwardTime\_Disjoint} & SVR\_RBF & 25 & \SedCdDisjointFtRtwo & 0.7282 & 0.1591 & 0.8000 \\
-Sediment & Cr & \texttt{SpatialBlock\_25km} & LightGBM & 106 & 0.1666 & 0.2945 & 0.3953 & 0.8962 \\
-Sediment & Cr & \texttt{ForwardTime\_Disjoint} & LightGBM & 25 & \SedCrDisjointFtRtwo & 0.1462 & 0.0175 & 0.9200 \\
-Sediment & Cu & \texttt{SpatialBlock\_25km} & OrdinaryKriging\_UTM45N & 66 & -0.4799 & 0.4785 & -0.0343 & 0.8030 \\
-\midrule
-Water (Contrast) & Pb & \texttt{CoordGrouped\_5Fold} & OrdinaryKriging\_UTM45N & 82 & \WatPbCoordRtwo & 0.4078 & 0.2881 & 0.9024 \\
-Water (Contrast) & Pb & \texttt{SpatialBlock\_25km} & OrdinaryKriging\_UTM45N & 82 & \WatPbBlockTwentyFiveRtwo & 0.4793 & -0.0906 & 0.9024 \\
-Water (Contrast) & Cd & \texttt{SpatialBlock\_25km} & OrdinaryKriging\_UTM45N & 75 & -0.1950 & 0.8195 & -0.1369 & 0.8533 \\
-Water (Contrast) & Cr & \texttt{SpatialBlock\_25km} & RiverMean & 82 & -0.0945 & 0.5333 & -0.0373 & 0.9146 \\
-Water (Contrast) & As & \texttt{SpatialBlock\_25km} & SVR\_RBF & 65 & -0.0347 & 0.4877 & -0.0106 & 0.8923 \\
+\tableinput validation.tex 
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
 
 \subsection{Nested Optuna Regularization Sensitivity}
-Inside nested 3-fold \texttt{CoordGrouped\_5Fold} splits (Table~\ref{tab:optuna_aug}), stronger Bayesian regularization lifted default CatBoost on sediment Ni ($0.4075 \to 0.5356$, $\text{RMSE}_{\log}=0.3600 \to 0.3187$) and reduced Cu error ($-0.3808 \to -0.0518$), while performing comparably on As ($0.4823 \to 0.4735$) and Cd ($0.3590 \to 0.3308$). Across Core-4 water targets, \texttt{CatBoost\_Optuna} remained negative on every metal ($-0.1601$ to $-0.5426$), confirming that poor water predictability reflects data sparsity and rapid hydrologic variance rather than un-tuned hyperparameters.
+Only coordinate-grouped folds include the Optuna variant. Model selection under interpolation provides no independent estimate of performance in new corridors. We release all runs, including failed transfer estimates, in the benchmark CSV.
 
-\begin{table}[!htbp]
-\centering
-\caption{Nested Optuna regularization (\texttt{CatBoost\_Optuna}) vs.\ default \texttt{CatBoost} inside \texttt{CoordGrouped\_5Fold}.}
-\label{tab:optuna_aug}
-\scriptsize
-\begin{tabularx}{\textwidth}{llrrrr}
-\toprule
-Matrix & Metal & Default CatBoost ($R^2_{\log}$) & Tuned CatBoost\_Optuna ($R^2_{\log}$) & Default $\text{RMSE}_{\log}$ & Tuned $\text{RMSE}_{\log}$ \\
-\midrule
-Sediment & Ni & 0.4075 & \textbf{0.5356} & 0.3600 & \textbf{0.3187} \\
-Sediment & As & \textbf{0.4823} & 0.4735 & \textbf{0.5214} & 0.5258 \\
-Sediment & Cd & \textbf{0.3590} & 0.3308 & \textbf{0.4154} & 0.4245 \\
-Sediment & Pb & \textbf{0.0519} & -0.0006 & \textbf{0.3584} & 0.3681 \\
-Sediment & Cu & -0.3808 & \textbf{-0.0518} & 0.4622 & \textbf{0.4034} \\
-Sediment & Cr & \textbf{-0.1186} & -0.2071 & \textbf{0.3411} & 0.3544 \\
-\midrule
-Water (Contrast) & Pb & \textbf{-0.1302} & -0.1927 & \textbf{0.4789} & 0.4920 \\
-Water (Contrast) & Cr & -0.1987 & \textbf{-0.1601} & 0.5581 & \textbf{0.5490} \\
-Water (Contrast) & Cd & -0.3413 & \textbf{-0.2672} & 0.8681 & \textbf{0.8438} \\
-Water (Contrast) & As & \textbf{-0.3383} & -0.5426 & \textbf{0.5547} & 0.5955 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{TreeSHAP Feature Attribution}
-TreeSHAP attributions across full-data CatBoost models (Figure~\ref{fig:shap}; Table~\ref{tab:shap}) confirm why coordinate-grouped validation outperformed spatial blocks: models rely heavily on Euclidean proximity to specific industrial zones (\texttt{dist\_narayanganj\_km}, \texttt{dist\_dhaka\_core\_km}, \texttt{min\_dist\_industrial\_km}, \texttt{dist\_hazaribagh\_savar\_km}, and \texttt{dist\_khulna\_rupsa\_km}) alongside river discharge (\texttt{log\_dis\_av\_cms}) and upstream area (\texttt{log\_upland\_skm}). While physically consistent with effluent point sources \citep{Bhuiyan2015,Pandit2025}, hub-distance features largely encode regional location, explaining why predictive skill decays once test blocks sit $\ge 10\text{--}50\ \mathrm{km}$ away.
+The CatBoost importance summaries in Figure~\ref{fig:shap} describe associations learned in the full data. Correlated geographic variables can exchange importance. These attributions cannot separate industrial sources from the spatial distribution of sampling.
 
 \begin{figure}[!htbp]
     \centering
@@ -198,31 +142,10 @@ TreeSHAP attributions across full-data CatBoost models (Figure~\ref{fig:shap}; T
     \label{fig:shap}
 \end{figure}
 
-\begin{table}[!htbp]
-\centering
-\caption{Top eight global TreeSHAP predictors averaged across six sediment metals and four Core-4 water metals.}
-\label{tab:shap}
-\footnotesize
-\begin{tabularx}{\textwidth}{clrlr}
-\toprule
-Rank & Bed Sediment Feature & Mean $|\phi|$ ($\log_{10}$) & Surface Water Feature (Contrast) & Mean $|\phi|$ ($\log_{10}$) \\
-\midrule
-1 & \texttt{dist\_narayanganj\_km} & 0.0427 & \texttt{min\_dist\_industrial\_km} & 0.0811 \\
-2 & \texttt{dist\_dhaka\_core\_km} & 0.0380 & \texttt{dist\_khulna\_rupsa\_km} & 0.0483 \\
-3 & \texttt{min\_dist\_industrial\_km} & 0.0363 & \texttt{dist\_hazaribagh\_savar\_km} & 0.0385 \\
-4 & \texttt{dist\_hazaribagh\_savar\_km} & 0.0301 & \texttt{dist\_narayanganj\_km} & 0.0378 \\
-5 & \texttt{log\_dis\_av\_cms} & 0.0283 & \texttt{dist\_dhaka\_core\_km} & 0.0291 \\
-6 & \texttt{log\_upland\_skm} & 0.0279 & \texttt{log\_catch\_skm} & 0.0265 \\
-7 & \texttt{dist\_khulna\_rupsa\_km} & 0.0278 & \texttt{length\_km} & 0.0229 \\
-8 & \texttt{ord\_stra} & 0.0222 & \texttt{dist\_dn\_km} & 0.0212 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \subsection{Meyer--Pebesma Area of Applicability and Suppression of National RI Extrapolation}
-Applying canonical Meyer--Pebesma AOA across all $55,668$ reaches (Figure~\ref{fig:aoa}; Table~\ref{tab:aoa_mc}) restricted simultaneous six-metal sediment training-space support to \SedAoaReaches\ reaches (\SedAoaPct\%, masking \SedAoaMaskedPct\% outside empirical training bounds). Per-element predictor support spanned $35.23\%$ (Cd) to $50.51\%$ (Ni), while Core-4 surface water covered \WatAoaReaches\ reaches (\WatAoaPct\%).
+The intersection of predictor support across eligible sediment metals comprised \SedAoaReaches\ of 55,668 reaches (\SedAoaPct\%). The corresponding intersection for eligible water targets comprised \WatAoaReaches\ reaches (\WatAoaPct\%). These intersections depend on the panel of metals available in each matrix (Figure~\ref{fig:aoa}, Table~\ref{tab:aoa_mc}).
 
-Crucially, AOA delineates predictor similarity rather than guaranteed accuracy. Because only \PositiveLoroMetalsCount\ of \RequiredLoroMetalsCount\ sediment elements (Ni, $\text{LORO } R^2_{\log}=\MaxLoroRtwo$) transferred positively across river basins---and Cd (which drives $>80\%$ of H{\aa}kanson $\mathrm{RI}$) failed both spatial blocking ($-0.0209$ to $-0.0701$) and \texttt{LORO} ($-0.0941$)---our pre-specified gate explicitly suppressed national multi-metal H{\aa}kanson $\mathrm{RI}$ Monte Carlo forecasting (\texttt{Sediment\_MC\_Risk\_Suppressed = 1}) alongside water risk forecasting (\texttt{Water\_MC\_Risk\_Suppressed = 1}).
+The CatBoost applicability mask describes predictor similarity. Chromium was the only target with positive held-river skill for CatBoost. Only \PositiveLoroMetalsCount\ of \RequiredLoroMetalsCount\ CatBoost fits passed the held-river threshold. The best score was \MaxLoroRtwo. We therefore withheld composite risk mapping.
 
 \begin{figure}[!htbp]
     \centering
@@ -233,15 +156,15 @@ Crucially, AOA delineates predictor similarity rather than guaranteed accuracy. 
 
 \begin{table}[!htbp]
 \centering
-\caption{Canonical Meyer--Pebesma Area of Applicability (AOA) coverage across $55,668$ HydroRIVERS reaches and outcomes of pre-specified out-of-basin transferability gates.}
+\caption{Canonical Meyer--Pebesma Area of Applicability (AOA) coverage across $55,668$ HydroRIVERS reaches and outcomes of documented out-of-basin transferability gates.}
 \label{tab:aoa_mc}
 \scriptsize
 \begin{tabularx}{\textwidth}{lrrXl}
 \toprule
-Compartment & Covered Reaches & Share (\%) & Gate Status \& Rationale & Transferable Targets \\
+Compartment & Covered Reaches & Share (\%) & Gate Status \& Rationale & Validated targets \\
 \midrule
-Bed Sediment (6 Metals) & \SedAoaReaches & \SedAoaPct\% & \textbf{Multi-Metal RI Suppressed:} Only \PositiveLoroMetalsCount/\RequiredLoroMetalsCount\ elements achieve positive LORO ($R^2_{\log}=\MaxLoroRtwo$); As/Pb/Cd fail $10\text{--}50\ \mathrm{km}$ spatial blocks & Ni only (LORO \SedNiLoroRtwo; Block \SedNiBlockTwentyFiveRtwo) \\
-Surface Water (Core-4) & \WatAoaReaches & \WatAoaPct\% & \textbf{All Water Risk Suppressed:} Cu/Ni excluded ($N \le 42$); Core-4 fails spatial blocking ($R^2_{\log} < 0$) and tree LOSO & None \\
+Bed sediment & \SedAoaReaches & \SedAoaPct\% & Composite risk suppressed & None validated \\
+Surface water & \WatAoaReaches & \WatAoaPct\% & Exposure extrapolation withheld & None validated \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -249,25 +172,25 @@ Surface Water (Core-4) & \WatAoaReaches & \WatAoaPct\% & \textbf{All Water Risk 
 \section{Discussion}
 \label{sec:discussion}
 
-Our stress-test across $107$ sediment rows ($37$ unique coordinates) and $84$ primary water rows ($23$ unique coordinates) delivers a clear methodological warning for data-scarce deltaic basins. When evaluated solely under random or coordinate-grouped cross-validation, gradient-boosted trees appear to predict sediment As ($0.6241$), Pb ($0.4348$), and Cd ($0.3590$) well. Yet TreeSHAP shows those gains rely heavily on proximity to localized manufacturing belts, and imposing $10\text{--}50\ \mathrm{km}$ spatial blocks collapses predictive $R^2_{\log}$ below zero for As, Pb, Cd, and Cu. Likewise, removing overlapping stations from temporal validation eliminates Cu/Ni and reverses As, Pb, and Cr skill, demonstrating how easily ungrouped temporal splits mistake site memorization for temporal forecasting.
+A grouped fold can retain nearby observations from the same corridor. The released manifests report intersection counts, training and evaluation support, and minimum distances for each realized fold. We treat the different holdouts as related sensitivity analyses.
 
-Bed-sediment Ni stands out as the lone target showing consistent out-of-sample skill across spatial blocks ($\SedNiBlockTwentyFiveRtwo$), unseen rivers ($\SedNiLoroRtwo$), and unseen publications ($\SedNiLosoRtwo$), likely reflecting smoother basin-scale alluvial and textile-belt controls captured by stream discharge and catchment size. Even so, predicting Ni across $37$ coordinates cannot justify extrapolating a six-metal H{\aa}kanson $\mathrm{RI}$ score when Cd and Pb lack spatial transferability. Suppressing composite risk maps when component models fail spatial-block and LORO checks prevents publishing authoritative-looking maps backed by noise. Closing these blind spots across the remaining \SedAoaMaskedPct\% of reaches requires synoptic multi-basin sediment and ICP-MS dissolved-water monitoring paired with point-source effluent inventories rather than deeper tree ensembles on $37$ coordinates.
+The available rivers contribute unequal numbers of observations. P17 alone adds 15 Surma sites. Models can capture between-river differences without discriminating sites within a river. The companion results provide river-specific losses and fold membership for this reason.
 
 \section{Conclusions}
 \label{sec:conclusions}
-Evaluating \MlTotalRows\ model--metal--regime combinations across $55,668$ Bengal Delta reaches establishes clear limits on what published academic trace-metal records can predict. While in-corridor coordinate-grouped models yield moderate-to-high skill on four sediment metals, $10\text{--}50\ \mathrm{km}$ spatial blocking and disjoint temporal checks show that As, Pb, Cd, and Cu fail spatial generalization and primary surface water fails across every corridor block. Only bed-sediment Ni generalizes across spatial blocks ($\SedNiBlockTwentyFiveRtwo$), rivers ($\SedNiLoroRtwo$), and publications ($\SedNiLosoRtwo$). Enforcing Meyer--Pebesma AOA bounds (\SedAoaPct\% sediment support) alongside a pre-specified all-metal LORO gate appropriately suppresses national multi-metal H{\aa}kanson $\mathrm{RI}$ extrapolation until wider multi-basin field data exist.
+Holding out entire corridors reduced apparent performance. The exploratory nickel pattern merits a prospective test using matched protocols in previously unsampled rivers and years. Without this evidence the fitted models should not guide national screening or remediation decisions.
 
 \section*{CRediT Authorship Contribution Statement}
-\textbf{Author One:} Conceptualization, Methodology, Software, Formal analysis, Data curation, Writing -- original draft, Visualization. \textbf{Author Two, Author Three, Author Four:} Validation, Writing -- review \& editing.
+Contributor roles are withheld pending author confirmation.
 
 \section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
-During the preparation of this work, the authors used AI coding and editorial assistants to check pipeline reproducibility, enforce automated unit tests, and refine manuscript clarity. After using these tools, all authors reviewed, verified, and edited every analytical calculation and manuscript statement and take full responsibility for the content of the publication.
+AI-assisted tools were used to inspect source tables, develop analysis code and revise the manuscript. Independent author verification is pending.
 
 \section*{Data and Code Availability}
-The harmonized SQLite database (\texttt{heavy\_metal.db}), spatial-block benchmark CSVs, pre-specified analysis protocol, and full reproducible Python workflows are available in the project repository (Zenodo DOI pending release).
+The review materials include the curated tables and their provenance. Public deposition awaits author approval and review of third-party redistribution terms.
 
 \section*{Declaration of Competing Interest}
-The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+Competing interests and funding require author confirmation before release.
 
 \bibliographystyle{elsarticle-harv}
 \bibliography{references}

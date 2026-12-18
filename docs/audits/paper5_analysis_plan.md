@@ -1,3 +1,15 @@
+# Post-results amendment for the source-reviewed edition
+
+The following amendment was written after seeing earlier results. The historical plan below cannot establish prospective registration. Treat all estimates as exploratory.
+
+* Evaluate each target with at least 45 observations, 12 coordinates and five reports. Mark targets with at least 80 observations, 16 coordinates and six reports as having greater support. Publish all fixed estimators. Restrict nested tuning to coordinate grouping.
+* Score each named holdout on the observations actually tested. Audit intersections of station, coordinate, report and river. Only forward testing enforces simultaneous station, coordinate and report separation. Suppress temporal results below the stated sample requirements.
+* Use log10 of the larger of the concentration and the matrix floor. Invert using fold-specific training residual smearing. Report native and log metrics and retain held predictions. Withdraw coverage claims from pooled conformal residuals.
+* Treat nickel as an exploratory case selected after inspecting results. Compare row and river weighting and GPS-only scoring. Do not interpret repeated spatial partitions as independent evidence.
+* Assess transfer for the fitted CatBoost family. Failure of any of six component metals to achieve positive held-river log R² blocks composite risk estimation. Applicability masks measure predictor similarity alone.
+
+## Historical protocol
+
 # Paper 5 Pre-Specified Analysis Plan (Before Execution)
 
 **Manuscript:** `manuscripts/sediment_spatial_ml/main.tex` (*Journal of Hazardous Materials*)  

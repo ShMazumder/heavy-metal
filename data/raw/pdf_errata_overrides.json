@@ -32,27 +32,27 @@
   "p17_dtpa_reclassification": {
     "study_id": "P17",
     "sample_type": "Sediment",
-    "source": "P17 (Acharjee et al., 2022, Table 3, p. 9; Cu and Zn are DTPA-extractable bioavailable fractions, not acid-digested total sediment metals)",
-    "move_to_dtpa_columns": ["Cu", "Zn"]
+    "source": "P17 (Acharjee et al., 2022, supplement p. 1 Tables S1 and S3 supersede Table 6 risk factors. Methods p. 4 distinguish DTPA Cu Zn Fe Mn from acid Ni Pb Cd)",
+    "move_to_dtpa_columns": ["Cu", "Zn", "Fe", "Mn"]
   },
   "p06_table2_fix": {
     "study_id": "P06",
     "sample_type": "Water",
-    "source": "P06 (Baki et al., 2019, Table 2, p. 5; converted from ug/L to mg/L; restores Pb detections in Aug/Dec, fixes March Zn=16.51/16.55 ug/L, and marks <LOD/ND censoring explicitly)",
+    "source": "P06 (Baki et al., 2019, Table 2, p. 5; converted from ug/L to mg/L; restores Pb detections in Aug/Dec, March Zn <8 ug/L, adjacent K values 16.51/16.55 excluded, and marks <LOD/ND censoring explicitly)",
     "rows": [
       {
         "River": "Buriganga", "Station_No": "S1", "Season": "Summer",
-        "values_mg_L": {"Zn": 0.01651},
+        "values_mg_L": {},
         "missing_metals": ["Cr"],
-        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "As": 0.003},
-        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "As": "<0.003"}
+        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "Zn": 0.008, "As": 0.003},
+        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "Zn": "<0.008", "As": "<0.003"}
       },
       {
         "River": "Turag", "Station_No": "S2", "Season": "Summer",
-        "values_mg_L": {"Zn": 0.01655},
+        "values_mg_L": {},
         "missing_metals": ["Cr"],
-        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "As": 0.003},
-        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "As": "<0.003"}
+        "censored_lod_mg_L": {"Pb": null, "Cd": 0.003, "Cu": 0.005, "Ni": 0.008, "Zn": 0.008, "As": 0.003},
+        "censored_labels": {"Pb": "ND", "Cd": "<0.003", "Cu": "<0.005", "Ni": "<0.008", "Zn": "<0.008", "As": "<0.003"}
       },
       {
         "River": "Buriganga", "Station_No": "S1", "Season": "Rainy",
@@ -115,6 +115,12 @@
   },
   "cross_study_campaign_duplicates": [
     {
+      "study_id": "P14",
+      "sample_type": "Sediment",
+      "canonical_study_id": "P13",
+      "reason": "Probable overlap: same 2012 Paira sampling windows, eight sites and pooled concentrations consistent with rounded P13 seasonal averages. Retain seasonal data only."
+    },
+    {
       "study_id": "P21",
       "sample_type": "Water",
       "canonical_study_id": "P20",
@@ -128,7 +134,7 @@
     }
   ],
   "zero_as_left_censored": {
-    "reason": "Numeric 0.0 entries in Final_Data_Table.xlsx represent left-censored non-detects in the primary papers (P08 Karnaphuli Summer Cd=0; P11 Kalurghat S3 As=0).",
+    "reason": "Numeric 0.0 entries in Final_Data_Table.xlsx represent left-censored non-detects in the primary papers (P11 Kalurghat S3 As=0).",
     "apply_to_metals": ["As", "Cr", "Cd", "Pb", "Cu", "Zn", "Ni", "Fe", "Mn", "Co"]
   }
 }

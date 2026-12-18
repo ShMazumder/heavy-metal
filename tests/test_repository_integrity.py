@@ -24,18 +24,34 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         cls.evidence = pd.read_csv(PROCESSED / "study_extraction_evidence.csv")
         cls.prisma = pd.read_csv(PROCESSED / "prisma_screening_records.csv")
 
+    def test_source_corrections(self):
+        delta = pd.read_csv(PROCESSED / "station_value_corrections.csv")
+        self.assertEqual(delta.groupby("Study_ID").size().to_dict(),
+                         {"P08":24, "P09":1, "P13":6, "P19":45, "P22":4})
+        self.assertFalse(delta.duplicated(["Obs_ID", "Metal"]).any())
+        for records, unit in [(self.water,"_mg_L"),(self.sediment,"_mg_kg_dw")]:
+            obs = records.set_index("Obs_ID")
+            for row in delta[delta.Obs_ID.isin(obs.index)].itertuples():
+                self.assertAlmostEqual(obs.at[row.Obs_ID,row.Metal+unit],float(row.Source_value))
+            self.assertTrue(records.loc[records.Study_ID=="P27","Lat_WGS84"].isna().all())
+        self.assertEqual(len(self.sediment.query("Study_ID=='P17'")),15)
+        self.assertFalse(self.sediment.Study_ID.isin(["P14","P21","P25"]).any())
+        self.assertEqual(self.water.Pb_mg_L.count(),133)
+        self.assertEqual((self.water.Pb_mg_L>.010).sum(),117)
+        self.assertEqual(self.water.Zn_mg_L.count(),77)
+
     def test_expected_table_cardinalities(self):
         self.assertEqual(len(self.studies), 28)
-        self.assertEqual(len(self.stations), 211)
-        self.assertEqual(len(self.matched), 88)
+        self.assertEqual(len(self.stations), 203)
+        self.assertEqual(len(self.matched), 92)
         self.assertEqual(len(self.water), 253)
-        self.assertEqual(len(self.sediment), 250)
-        self.assertEqual(len(self.master), 503)
+        self.assertEqual(len(self.sediment), 242)
+        self.assertEqual(len(self.master), 495)
         self.assertEqual(len(self.evidence), 28)
         self.assertEqual(len(self.prisma), 16)
         quarantined = pd.read_csv(PROCESSED / "campaign_duplicates_excluded.csv")
-        self.assertEqual(len(quarantined), 12)
-        self.assertEqual(set(quarantined["Paper_No"].unique()), {"P21", "P25"})
+        self.assertEqual(len(quarantined), 20)
+        self.assertEqual(set(quarantined["Paper_No"].unique()), {"P14", "P21", "P25"})
 
     def test_parquet_exports_exist(self):
         expected = [
@@ -63,9 +79,9 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
 
     def test_georeferenced_station_bounds_and_snapping(self):
         georef = self.stations.dropna(subset=["Lat_WGS84", "Lon_WGS84"])
-        self.assertEqual(len(georef), 88)
+        self.assertEqual(len(georef), 92)
         self.assertEqual(
-            len(georef[["Lat_WGS84", "Lon_WGS84"]].drop_duplicates()), 62
+            len(georef[["Lat_WGS84", "Lon_WGS84"]].drop_duplicates()), 73
         )
         self.assertTrue(((georef["Lat_WGS84"] >= 20.0) & (georef["Lat_WGS84"] <= 27.0)).all())
         self.assertTrue(((georef["Lon_WGS84"] >= 87.5) & (georef["Lon_WGS84"] <= 93.0)).all())
@@ -113,6 +129,12 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         # P17 Cu and Zn are DTPA-extractable only, isolated from total acid digests
         p17 = self.sediment[self.sediment["Study_ID"] == "P17"]
         self.assertEqual(len(p17), 15)
+        supp = pd.read_csv(ROOT / "data/raw/P17_supplement.csv").set_index("Station_No")
+        for el in "Cu Zn Fe Mn Pb Cd Ni".split():
+            key = el + ("_DTPA" if el in ("Cu","Zn","Fe","Mn") else "") + "_mg_kg_dw"
+            self.assertTrue((p17[key] == p17["Station_No"].map(supp[el])).all())
+        self.assertEqual(p17.Lat_WGS84.nunique(), 15)
+        self.assertTrue((self.stations.query("Study_ID == 'P17'").Coord_Status == "RESOLVED").all())
         self.assertTrue(p17["Cu_DTPA_mg_kg_dw"].notna().all())
         self.assertTrue(p17["Zn_DTPA_mg_kg_dw"].notna().all())
         self.assertTrue(p17["Cu_mg_kg_dw"].isna().all())
@@ -127,13 +149,21 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         p06_apr = p06[p06["Season"] == "Summer"]
         self.assertTrue((p06_apr["Pb_Censored"] == 1).all())
 
+        self.assertTrue(p06_apr.Zn_mg_L.isna().all())
+        self.assertTrue((p06_apr.Zn_LOD_mg_L == .008).all())
+        self.assertTrue(self.water.query("Study_ID == 'P02' and Station_No in ['S14','S15']").Pb_mg_L.isna().all())
+        self.assertFalse(self.stations.query("Study_ID == 'P27'").Lat_WGS84.notna().any())
+        self.assertFalse(self.sediment.Study_ID.eq("P14").any())
+        self.assertEqual(self.sediment.query("Study_ID=='P19' and Station_No=='S1' and Season=='Summer'").Cu_mg_kg_dw.item(),21.54)
+        self.assertEqual(self.water.query("Study_ID=='P22' and Station_No=='S7' and Season=='Rainy'").Cd_mg_L.item(),.00123)
+
         # Explicit censoring flags must be active in both matrices
         self.assertGreater(int(self.water["Censored_Flag"].sum()), 0)
         self.assertGreater(int(self.sediment["Censored_Flag"].sum()), 0)
 
         # Quarantined duplicate campaigns must be excluded from active matrices
-        self.assertEqual(set(self.water["Study_ID"].unique()) & {"P21", "P25"}, set())
-        self.assertEqual(set(self.sediment["Study_ID"].unique()) & {"P21", "P25"}, set())
+        self.assertEqual(set(self.water["Study_ID"].unique()) & {"P14", "P21", "P25"}, set())
+        self.assertEqual(set(self.sediment["Study_ID"].unique()) & {"P14", "P21", "P25"}, set())
         q_flag = self.studies.set_index("Study_ID")["Primary_Campaign_Included"]
         self.assertFalse(bool(q_flag.loc["P21"]))
         self.assertFalse(bool(q_flag.loc["P25"]))
@@ -155,16 +185,16 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
             )
             expected_counts = {
                 "studies": 28,
-                "stations": 211,
-                "station_hydrorivers": 88,
+                "stations": 203,
+                "station_hydrorivers": 92,
                 "water_records": 253,
-                "sediment_records": 250,
-                "master_harmonized": 503,
+                "sediment_records": 242,
+                "master_harmonized": 495,
                 "study_extraction_evidence": 28,
                 "prisma_screening_records": 16,
-                "campaign_duplicates_excluded": 12,
+                "campaign_duplicates_excluded": 20,
                 "v_water_topological": 253,
-                "v_sediment_topological": 250,
+                "v_sediment_topological": 242,
             }
             for name, expected in expected_counts.items():
                 self.assertIn(name, objs)
@@ -188,11 +218,11 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         wat_25_sw = float(cov_sens.loc[25, "Covered_Length_Pct"])
         self.assertAlmostEqual(wat_25_sw, wat_25_sem, places=1)
 
-        # 2. Tier 1 (49) + Tier 2 (39) snapping offset disaggregation
+        # 2. Tier 1 (64) + Tier 2 (28) snapping offset disaggregation
         snap_t = pd.read_csv(sem_dir / "snapping_tier_summary.csv").set_index("Precision_Group")
-        self.assertEqual(int(snap_t.loc["Tier_1_Exact_GPS", "N_Stations"]), 49)
-        self.assertEqual(int(snap_t.loc["Tier_2_Proxy_Box_Centroid", "N_Stations"]), 39)
-        self.assertEqual(int(snap_t.loc["All_Georeferenced_Combined", "N_Stations"]), 88)
+        self.assertEqual(int(snap_t.loc["Tier_1_Exact_GPS", "N_Stations"]), 64)
+        self.assertEqual(int(snap_t.loc["Tier_2_Proxy_Box_Centroid", "N_Stations"]), 28)
+        self.assertEqual(int(snap_t.loc["All_Georeferenced_Combined", "N_Stations"]), 92)
 
         # 3. ECR 2023 Inland Surface Water Schedule 2 Ka-1 presence
         exceed = pd.read_csv(sw_dir / "who_ecr_exceedance_summary.csv").set_index("Element")
@@ -205,9 +235,9 @@ class TestProcessedDatabaseIntegrity(unittest.TestCase):
         small_k = mreg[(mreg["K_Studies"] < 10) | (mreg["K_Exposed_Studies"] < 4) | (mreg["K_Reference_Studies"] < 4)]
         self.assertFalse(small_k.empty)
         self.assertTrue((small_k["Inference_Mode"] == "Descriptive_Only_Small_K").all())
-        self.assertTrue(small_k["Bootstrap_P_Val"].isna().all())
+        self.assertTrue(small_k["Wald_P_Val"].isna().all())
 
-        # 5. Sediment SQGs (MacDonald TEC/PEC) and Fe-EF sensitivity (n=35, Al=0/250)
+        # 5. Sediment SQGs (MacDonald TEC/PEC) and Fe-EF sensitivity (n=35, Al=0/242)
         sed_enr = pd.read_csv(sem_dir / "sediment_enrichment_summary.csv")
         self.assertTrue({"TEC_mg_kg", "PEC_mg_kg", "Pct_Above_TEC", "Pct_Above_PEC"}.issubset(set(sed_enr.columns)))
         fe_ef = pd.read_csv(sem_dir / "sediment_fe_ef_sensitivity_n35.csv")
@@ -310,7 +340,7 @@ class TestManuscriptConsistency(unittest.TestCase):
         p4_tex = (MANUSCRIPTS / "geospatial_data_descriptor" / "main.tex").read_text(encoding="utf-8")
         self.assertIn("water_records w", p4_tex)
         self.assertIn("station_hydrorivers m", p4_tex)
-        self.assertIn("N=82", p4_tex)
+        self.assertIn("N=80", p4_tex)
         # Enforce Data in Brief banned-prose-word policy outside code/SQL/citation/LaTeX-macro tokens
         p4_prose = re.sub(r"\\texttt\{[^}]*\}", " ", p4_tex)
         p4_prose = re.sub(r"\\url\{[^}]*\}", " ", p4_prose)

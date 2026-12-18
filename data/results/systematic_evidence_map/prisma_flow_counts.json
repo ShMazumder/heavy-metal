@@ -6,14 +6,14 @@
   "FullText_Articles_Retrieved": 74,
   "Excluded_Methodological_Deficits": 46,
   "Included_Studies_Total": 28,
-  "Included_Unique_Primary_Campaigns": 26,
+  "Included_Unique_Primary_Campaigns": 25,
   "Included_Sediment_Only_Studies": 11,
   "Included_Bulk_Physchem_Studies": 5,
   "Included_Surface_Water_Metals_Studies": 11,
-  "Total_Sediment_Assays": 250,
+  "Total_Sediment_Assays": 242,
   "Total_Water_Assays": 253,
   "Total_Water_Metal_Assays": 147,
   "Total_Water_Bulk_Assays": 106,
-  "Total_Combined_Records": 503,
-  "Screening_Provenance_Note": "Identification-to-eligibility counts are retrospective audit estimates; included corpus reflects direct primary-PDF audit with 2 cross-study duplicates quarantined."
+  "Total_Combined_Records": 495,
+  "Screening_Provenance_Note": "Identification-to-eligibility counts are retrospective audit estimates; included corpus reflects direct primary-PDF audit with three campaign overlaps quarantined, including one probable match."
 }

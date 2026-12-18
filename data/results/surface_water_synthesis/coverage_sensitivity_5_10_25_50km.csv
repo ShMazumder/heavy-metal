@@ -1,5 +1,5 @@
 Buffer_km,Metric_Type,Covered_Length_km,Covered_Length_Pct,Uncovered_Length_km,Uncovered_Length_Pct,Covered_Reaches,Total_Major_Reaches
-5,Haversine_Straight_Line,85.8,1.9,4513.3,98.1,39,2224
-10,Haversine_Straight_Line,219.5,4.8,4379.7,95.2,98,2224
-25,Haversine_Straight_Line,778.0,16.9,3821.2,83.1,340,2224
-50,Haversine_Straight_Line,1941.3,42.2,2657.8,57.8,813,2224
+5,Haversine_Straight_Line,68.3,1.5,4530.8,98.5,34,2224
+10,Haversine_Straight_Line,184.6,4.0,4414.5,96.0,87,2224
+25,Haversine_Straight_Line,649.6,14.1,3949.5,85.9,306,2224
+50,Haversine_Straight_Line,1709.0,37.2,2890.1,62.8,743,2224

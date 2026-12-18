@@ -51,7 +51,7 @@ def build_flagship_macros() -> dict[str, str]:
         "PrimaryCampaignsCount": str(prisma["Included_Unique_Primary_Campaigns"]),
         "CombinedAssaysCount": str(prisma["Total_Combined_Records"]),
         "SedimentAssaysCount": str(prisma["Total_Sediment_Assays"]),
-        "SedimentCampaignsCount": str(16),
+        "SedimentCampaignsCount": str(pd.read_csv(ROOT / "data/processed/sediment_data.csv").Study_ID.nunique()),
         "TotalStationsCount": str(int(tiers.loc[tiers["Tier"].str.startswith("Total"), "Count"].iloc[0])),
         "GeoreferencedStationsCount": str(int(snap.loc["All_Georeferenced_Combined", "N_Stations"])),
         "TierOneCount": str(int(tier1["Count"])),
@@ -79,7 +79,7 @@ def build_flagship_macros() -> dict[str, str]:
         "SedimentCovTwentyFiveKmPct": f"{float(cov.loc['Bed Sediment Trace Metals', 'Cov_25km_Pct']):.1f}",
         "CrUrbanOr": f"{float(cr_urb['Odds_Ratio']):.2f}",
         "CrUrbanCi": str(cr_urb["OR_95_CI"]),
-        "CrUrbanP": f"{float(cr_urb['Bootstrap_P_Val']):.3f}",
+        "CrUrbanP": f"{float(cr_urb['Wald_P_Val']):.3f}",
         "CdUrbanDescOr": f"{float(cd_urb['Odds_Ratio']):.2f}",
         "CdUrbanDescCi": str(cd_urb["OR_95_CI"]),
         "NiAbovePecPct": f"{float(sed_enr.loc['Ni', 'Pct_Above_PEC']):.1f}",
@@ -109,39 +109,8 @@ def build_paper5_macros() -> dict[str, str]:
     aoa = pd.read_csv(ml_dir / "aoa_coverage_summary.csv").set_index("Matrix")
     mc = pd.read_csv(ml_dir / "sediment_mc_aoa_summary.csv").iloc[0]
 
-    def _best(matrix: str, metal: str, regime: str, col: str = "R2_log") -> str:
-        sub = cv[(cv["Matrix"] == matrix) & (cv["Metal"] == metal) & (cv["CV_Regime"] == regime)]
-        best = sub.sort_values("R2_log", ascending=False).iloc[0]
-        if col == "Model":
-            return str(best["Model"]).replace("_", r"\_")
-        return f"{float(best[col]):.4f}"
-
     macros = {
         "MlTotalRows": str(len(cv)),
-        "SedNiCoordRtwo": _best("Sediment", "Ni", "CoordGrouped_5Fold"),
-        "SedNiCoordCcc": _best("Sediment", "Ni", "CoordGrouped_5Fold", "CCC_log"),
-        "SedNiBlockTenRtwo": _best("Sediment", "Ni", "SpatialBlock_10km"),
-        "SedNiBlockTwentyFiveRtwo": _best("Sediment", "Ni", "SpatialBlock_25km"),
-        "SedNiBlockFiftyRtwo": _best("Sediment", "Ni", "SpatialBlock_50km"),
-        "SedNiBlockCcc": _best("Sediment", "Ni", "SpatialBlock_25km", "CCC_log"),
-        "SedNiLoroRtwo": _best("Sediment", "Ni", "LORO"),
-        "SedNiLosoRtwo": _best("Sediment", "Ni", "LOSO"),
-        "SedAsCoordRtwo": _best("Sediment", "As", "CoordGrouped_5Fold"),
-        "SedAsBlockTenRtwo": _best("Sediment", "As", "SpatialBlock_10km"),
-        "SedAsBlockFiftyRtwo": _best("Sediment", "As", "SpatialBlock_50km"),
-        "SedAsDisjointFtRtwo": _best("Sediment", "As", "ForwardTime_Disjoint"),
-        "SedPbCoordRtwo": _best("Sediment", "Pb", "CoordGrouped_5Fold"),
-        "SedPbBlockTenRtwo": _best("Sediment", "Pb", "SpatialBlock_10km"),
-        "SedPbDisjointFtRtwo": _best("Sediment", "Pb", "ForwardTime_Disjoint"),
-        "SedCdCoordRtwo": _best("Sediment", "Cd", "CoordGrouped_5Fold"),
-        "SedCdBlockTenRtwo": _best("Sediment", "Cd", "SpatialBlock_10km"),
-        "SedCdDisjointFtRtwo": _best("Sediment", "Cd", "ForwardTime_Disjoint"),
-        "SedCrCoordRtwo": _best("Sediment", "Cr", "CoordGrouped_5Fold"),
-        "SedCrBlockTenRtwo": _best("Sediment", "Cr", "SpatialBlock_10km"),
-        "SedCrBlockFiftyRtwo": _best("Sediment", "Cr", "SpatialBlock_50km"),
-        "SedCrDisjointFtRtwo": _best("Sediment", "Cr", "ForwardTime_Disjoint"),
-        "WatPbCoordRtwo": _best("Water", "Pb", "CoordGrouped_5Fold"),
-        "WatPbBlockTwentyFiveRtwo": _best("Water", "Pb", "SpatialBlock_25km"),
         "SedAoaReaches": f"{int(aoa.loc['Sediment', 'Within_AOA_Reaches']):,}",
         "SedAoaPct": f"{float(aoa.loc['Sediment', 'Within_AOA_Pct']):.2f}",
         "SedAoaMaskedPct": f"{float(aoa.loc['Sediment', 'Outside_AOA_Masked_Pct']):.2f}",

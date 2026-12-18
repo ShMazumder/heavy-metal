@@ -17,49 +17,32 @@
 
 \journal{Environmental Research}
 
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\let\tableinput\@@input
+\makeatother
 \begin{document}
 
 \begin{frontmatter}
 
-\title{What Published River Metal Data in Bangladesh Can and Cannot Support: Systematic Evidence Appraisal, Statutory Screening Under ECR 2023, and Hydrographic Deficits}
+\title{River metals in Bangladesh across 28 published articles: measurement comparability, benchmark sensitivity and spatial gaps}
 
-\author[inst1]{Author One\corref{cor1}}
-\ead{author.one@university.edu}
-\author[inst1,inst2]{Author Two}
-\ead{author.two@institution.org}
-\author[inst2]{Author Three}
-\ead{author.three@research.org}
-\author[inst1]{Author Four}
-\ead{author.four@university.edu}
-
-\cortext[cor1]{Corresponding author.}
-
-\affiliation[inst1]{organization={Department of Environmental Science and Engineering},
-            addressline={University Name},
-            city={Dhaka},
-            postcode={1000},
-            country={Bangladesh}}
-
-\affiliation[inst2]{organization={Institute of Water and Flood Management},
-            addressline={Technical University},
-            city={Dhaka},
-            postcode={1205},
-            country={Bangladesh}}
+\author{Anonymous review copy}
 
 \begin{abstract}
-Surface waters and bed sediments in the Ganges--Brahmaputra--Meghna (GBM) delta sustain drinking-water abstraction, irrigation, and fisheries for over 170 million people, yet published heavy metal surveys remain fragmented across incompatible protocols, shifting statutory baselines, and localized hotspots. Rather than treating literature compilations as nationally representative, we conduct a PRISMA~2020 and ROSES critical evidence synthesis auditing \AuditedArticlesCount\ peer-reviewed articles (2010--2025), yielding \PrimaryCampaignsCount\ unique primary campaigns and \CombinedAssaysCount\ deduplicated assays (\SedimentAssaysCount\ bed sediment; \TotalMetalRecords\ surface-water trace-metal assays across \TotalMetalStudies\ campaigns plus \TotalPhyschemRecords\ bulk water-quality rows) after quarantining two cross-study duplicates (P21, P25) and removing 42 within-study clones. Across eight CEE appraisal domains, 60.7\% of studies omit numerical detection limits (LOD/LOQ) and only \ConfirmedDissolvedStudies\ campaigns (\ConfirmedDissolvedRecords/\TotalMetalRecords\ water metal rows, 51.0\%) confirmed pre-acidification 0.45~$\mu\text{m}$ filtration. Restricting statutory screening to high-sensitivity (GF-AAS/HG-AAS/ICP-MS) and confirmed 0.45~$\mu\text{m}$ dissolved water records nevertheless demonstrates genuine urban-corridor metal pressure: Lead exceeds the WHO drinking guideline (0.010~mg/L) in \LeadHighSensExceedPct\% of high-sensitivity assays (median \LeadHighSensMedian~mg/L) and \LeadConfirmedDissolvedWhoPct\% of pre-acid 0.45~$\mu\text{m}$ assays (\LeadConfirmedDissolvedMedian~mg/L). Realignment from Bangladesh's repealed ECR~1997 rules to ECR~2023 raises domestic potable Pb exceedance from \LeadBdNineteenNinetySevenExceedPct\% to \LeadBdTwentyTwentyThreeExceedPct\% (while Inland Surface Water Schedule~2 Part~Ka Class~a exceedance reaches \ChromiumBdIswClassAPct\% for Cr and \LeadBdIswClassAPct\% for Pb). Cluster-robust GEE models identify urban corridors as statistically robust exceedance drivers for Cr (OR = \CrUrbanOr, 95\% CI: \CrUrbanCi, $p = \CrUrbanP$), whereas sparse-cluster covariates ($K_{\mathrm{studies}} < 10$ or $K_{\mathrm{exposed}} < 4$, e.g.\ Cd urban OR = \CdUrbanDescOr) and HKSJ paired seasonal contrasts ($k=3\text{--}5$, 95\% CIs spanning unity) remain strictly hypothesis-generating. In bed sediments, MacDonald consensus Probable Effect Concentrations (PECs) are exceeded most frequently for Ni (\NiAbovePecPct\%), Cr (\CrAbovePecPct\%), and Cd (\CdAbovePecPct\%), while zero studies measure Al ($0/250$) and Fe exists in only two non-random Buriganga studies ($N=35$). Spatially, 58.3\% (\TierThreeCount/\TotalStationsCount) of stations lack coordinates; separating the \GeoreferencedStationsCount\ snapped sites reveals mean UTM Zone~45N offsets of \TierOneMeanOffsetM~m for Tier~1 exact GPS ($n=\TierOneCount$) versus \TierTwoMeanOffsetM~m for Tier~2 box/centroid proxies ($n=\TierTwoCount$). Even across \CombinedCovTwentyFiveKmPct\% (combined) and \WaterCovTwentyFiveKmPct\% (water) of major river length within 25~km (sensitivity: \WaterCovFiveKmPct\% at 5~km to \WaterCovFiftyKmPct\% at 50~km), \textbf{over three-quarters of major reaches remain unrepresented in indexed international peer-reviewed studies}. We establish what existing data can support (corridor hazard pressure under ECR~2023) versus what requires institutional DoE/BWDB mainstem surveillance.
+How consistently can published river measurements describe metal concentrations in Bangladesh? We examined 28 articles, of which 25 contributed retained observations. Among 495 observation rows, 253 described surface water and 242 described sediment. Lead exceeded a reference concentration of 0.010 mg/L in 66 of 73 water records filtered before acidification, 33 of 38 coarse or unfiltered records and 18 of 22 post-digestion records. The pooled proportion (117/133) depends on the mix of methods and sampled corridors. For the selected major river network, \WaterCovTwentyFiveKmPct\% of length was assigned to reaches with vertex means within 25 km of a georeferenced water trace-metal observation. The corpus cannot establish national prevalence. Future sampling should pair explicit fraction definitions with station-level coordinates and analytical detection limits.
 \end{abstract}
 
 \begin{highlights}
-\item PRISMA 2020 \& ROSES audit across 28 studies (503 primary assays; 2 duplicates removed).
-\item High-sensitivity \& 0.45 um dissolved water confirm 86.6--90.7\% WHO Pb exceedance.
-\item ECR 2023 raises potable Pb exceedance to 88.1\% (ISW Class a: 90.2\% Cr, 51.9\% Pb).
-\item Separates 49 Tier 1 GPS sites (222.9 m snap) from 39 Tier 2 box proxies (749.2 m).
-\item Indexed studies cover only 23.8\% combined (16.9\% water) of major rivers at 25 km.
+\item The curated corpus contains 495 observation rows from 25 contributing reports.
+\item Pb exceeded 0.010 mg/L in 66 of 73 quantified, pre-acid filtered records.
+\item Applying different thresholds to the same records changes screening fractions.
+\item Reported point coordinates and spatial proxies have different matching errors.
+\item Water observations are near \WaterCovTwentyFiveKmPct\% of selected network length at 25 km.
 \end{highlights}
 
 \begin{keyword}
-Heavy metals \sep Systematic evidence map \sep Bengal Delta \sep Bangladesh ECR 2023 \sep Analytical comparability \sep HydroRIVERS
+Heavy metals \sep Curated evidence map \sep Bengal Delta \sep Bangladesh ECR 2023 \sep Analytical comparability \sep HydroRIVERS
 \end{keyword}
 
 \end{frontmatter}
@@ -72,12 +55,12 @@ The Bengal Delta, shaped by the Ganges, Brahmaputra, and Meghna (GBM) rivers, su
 
 Recent literature compilations \citep[e.g.,][]{Bilal2023,Pandit2025,Proshad2025} aggregate concentration tables across Bangladesh rivers to summarize national pollution levels and health risks. However, pooling heterogeneous primary literature implicitly treats published studies as an interchangeable, spatially representative monitoring network. When investigations differ sharply in spectrometry detection limits, pre-acidification filtration, non-detect reporting, coordinate fidelity, and statutory compliance benchmarks, naive pooling confuses methodological artifacts and hotspot clustering with national environmental baselines \citep{Jarup2003,Tchounwou2012}.
 
-Rather than making six disconnected arguments, this manuscript addresses one central governance question: \textbf{what can the published 2010--2025 Bangladesh river trace-metal record rigorously support, and where does existing evidence fail?} We organize this assessment around five specific research questions:
+We ask how measurement protocols and site selection constrain interpretation of the published river record. Five questions guide this assessment.
 \begin{enumerate}
-    \item \textbf{RQ1 (Evidence Landscape \& Methodological Quality):} How are the \AuditedArticlesCount\ indexed field investigations (\PrimaryCampaignsCount\ non-duplicate campaigns, \CombinedAssaysCount\ deduplicated assays) distributed temporally and geographically across the eight CEE critical appraisal domains?
+    \item \textbf{RQ1 (Evidence Landscape \& Methodological Quality):} How are the \AuditedArticlesCount\ indexed field investigations (\PrimaryCampaignsCount\ contributing reports, \CombinedAssaysCount\ retained records) distributed temporally and geographically across the eight CEE critical appraisal domains?
     \item \textbf{RQ2 (Analytical \& Phase Comparability):} To what extent do detection-limit reporting gaps, spectrometry class (Flame-AAS vs.\ GF-AAS/HG-AAS/ICP-MS), and filtration timing (0.45~$\mu\text{m}$ pre-acidification dissolved vs.\ total-recoverable or unfiltered digests) confound cross-study medians and meta-regression inference?
     \item \textbf{RQ3 (Coordinate Precision \& Spatial Coverage Sensitivity):} Separating verifiable GPS sites (Tier~1) from proxy boxes/centroids (Tier~2), what proportion of Bangladesh's \TotalMajorLengthKm~km major HydroRIVERS network lies within 5, 10, 25, and 50~km (plus 25~km topological stream distance) of sites documented in indexed international studies?
-    \item \textbf{RQ4 (Statutory Realignment, Seasonality \& Ecological Benchmarks):} What exceedance rates hold in quality-filtered water subsets under WHO guidelines \citep{WHO2022}, FAO irrigation criteria \citep{FAO1985}, repealed ECR~1997 \citep{ECR1997}, and both ECR~2023 Drinking Water (\textit{Schedule~2 Kha}) and Inland Surface Water (\textit{Schedule~2 Ka-1}) tiers \citep{ECR2023}? How do paired seasonal contrasts compare with pooled patterns, why does HPI weighting collapse onto Cd and Pb, and what do consensus freshwater sediment toxicity thresholds (TEC/PEC; \citealp{MacDonald2000}) reveal relative to Upper Continental Crust baselines \citep{Wedepohl1995}?
+    \item \textbf{RQ4 (Benchmark Realignment, Seasonality \& Ecological Benchmarks):} What exceedance rates hold in quality-filtered water subsets under WHO guidelines \citep{WHO2022}, FAO irrigation criteria \citep{FAO1985}, repealed ECR~1997 \citep{ECR1997}, and both ECR~2023 Drinking Water (\textit{Schedule~2 Kha}) and Inland Surface Water (\textit{Schedule~2 Ka-1}) tiers \citep{ECR2023}? How do paired seasonal contrasts compare with pooled patterns, why does HPI weighting collapse onto Cd and Pb, and what do consensus freshwater sediment toxicity thresholds (TEC/PEC; \citealp{MacDonald2000}) reveal relative to Upper Continental Crust baselines \citep{Wedepohl1995}?
     \item \textbf{RQ5 (Surveillance Priorities):} What minimum analytical, geospatial, and local/agency data integrations (DoE, BWDB, BanglaJOL) are required before national-scale monitoring claims are defensible?
 \end{enumerate}
 
@@ -85,45 +68,38 @@ Extended mathematical derivations (the algebraic decomposition of $\mathrm{HPI}$
 
 \section{Materials and Methods}
 
-\subsection{PRISMA 2020, ROSES Screening, and Primary-PDF Deduplication}
-Literature screening followed PRISMA~2020 \citep{Page2021} and ROSES \citep{Haddaway2018ROSES} across Web of Science Core Collection, Scopus, PubMed/MEDLINE, and Google Scholar (January 2010--March 2025; Fig.~\ref{fig:prisma}). Note that this indexed search excludes unpublished monitoring databases maintained by Bangladesh's Department of Environment (DoE) or Bangladesh Water Development Board (BWDB) and unindexed local Bangla-language grey reports; consequently, spatial shortfalls reported here measure representation in \textit{indexed peer-reviewed literature}. A targeted local-journal (BanglaJOL) and agency grey-literature check is integrated into ongoing co-author verification alongside independent screening and appraisal concordance.
+\subsection{Corpus boundaries and deduplication}
+We used a fixed collection of 28 published articles on flowing rivers in Bangladesh with numerical measurements, identifiable locations and analytical methods. The original query exports and record-level screening decisions were unavailable. We excluded retrospective search-count estimates from inference and make no claim of exhaustive retrieval. Selection may favour accessible publications and intensively monitored corridors.
 
-Eligibility required field sampling in flowing Bangladeshi river corridors, numerical elemental reporting with sample sizes, verifiable locations or coordinates, and stated analytical instrumentation. Retrospectively reconstructed screening counts of 1,420 records (838 post-deduplication abstracts; 74 full-text evaluations) yielded \AuditedArticlesCount\ eligible articles (Table~\ref{tab:studies}). Direct auditing against source PDFs quarantined two cross-study duplicate campaigns (\texttt{P21} duplicate of \texttt{P20}; \texttt{P25} duplicate of \texttt{P28}; 12 quarantined rows) and removed 42 within-study clone rows across \texttt{P14}, \texttt{P18}, \texttt{P20}, and \texttt{P24}, leaving \PrimaryCampaignsCount\ unique primary campaigns and \CombinedAssaysCount\ deduplicated assays (\SedimentAssaysCount\ sediment; \TotalWaterRecords\ water = \TotalMetalRecords\ trace-metal assays across \TotalMetalStudies\ studies + \TotalPhyschemRecords\ bulk water-quality rows across \TotalPhyschemStudies\ studies). Primary-PDF errata (e.g.\ \texttt{P10} Cd transcribed from Cr, \texttt{P17} DTPA-extractable Cu/Zn separation, \texttt{P06} $\mu\text{g/L}$ Pb restoration, \texttt{P18}/\texttt{P26} coordinates, \texttt{P22} Agilent~7700 ICP-MS classification, and 23 water / 2 sediment explicit censoring flags) were enforced declaratively in \texttt{heavy\_metal.db}.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{fig1_prisma.png}
-\caption{PRISMA 2020 and ROSES systematic review flow across 1,420 candidate records yielding 28 audited articles (26 unique non-duplicate primary campaigns, 503 deduplicated analytical assays).}
-\label{fig:prisma}
-\end{figure}
+We linked repeated reports P21 and P25 to P20 and P28. We conservatively excluded P14 as probable overlap with P13 because sampling windows, sites and concentrations coincide in the 2012 Paira surveys. The pipeline separated 20 cross-report rows and 42 within-report repeats. The retained observations include published means and individual station measurements. We analyzed reported values without assuming that each represents an independent field replicate.
 
 \subsection{Eight-Domain CEE Critical Appraisal Framework}
 Each of the \AuditedArticlesCount\ articles was evaluated against primary PDF methods and data tables across eight Collaboration for Environmental Evidence domains \citep{CEE2018}: (1) Sampling Design, (2) Temporal Resolution, (3) Geographical Provenance, (4) Sample Handling (requiring 0.45~$\mu\text{m}$ pre-acidification filtration for High in water), (5) Analytical Instrumentation, (6) Analytical QA/QC (international matrix CRMs vs.\ blanks/local checks), (7) Numerical LOD/Non-Detect Reporting, and (8) Assay Granularity. Currently, appraisal reflects a single-curator audit reconciled declaratively against primary PDFs, with independent second-reviewer dual scoring flagged prior to final acceptance.
 
 \subsection{Analytical Comparability and Small-Sample Meta-Regression Guardrails}
-Water trace-metal assays ($N=\TotalMetalRecords$) were stratified into High-Sensitivity spectrometry (GF-AAS, HG-AAS, ICP-MS; $n=82\text{--}88$ for Pb, Cr, Cd, As; $n=42$ for Ni, respecting \texttt{P11}'s split of GF-AAS Cr/Cd vs.\ Flame-AAS Cu/Zn) versus Flame-AAS, and into three verified handling classes (\texttt{Pre\_Acid\_045um\_Dissolved}, \texttt{Post\_Digest\_Total}, \texttt{Unfiltered\_or\_Coarse}). Because instrument tier is collinear with study, river, sampling year, and site selection, Flame-AAS versus High-Sensitivity comparisons are presented descriptively as confounded cross-study patterns rather than unclustered causal $p$-values.
+We stratified records by reported instrumentation and filtration phase. For each metal, point estimates use quantified values. The main denominator excludes censored observations. We tested substitutions in sensitivity analyses and compared report-weighted and row-weighted proportions. We also omitted one report at a time for lead.
 
-For WHO drinking exceedance odds across covariates (\texttt{Is\_Urban\_Corridor}, \texttt{Is\_High\_Sens}, \texttt{Season\_Dry}, \texttt{Season\_Premonsoon}), Binomial GEE models grouped by \texttt{Study\_ID} with Haldane--Anscombe separation fallbacks were explicitly gated: confirmatory GEE inference is restricted strictly to models with $K_{\mathrm{studies}} \ge 10$ and $\min(K_{\mathrm{exposed}}, K_{\mathrm{reference}}) \ge 4$. All smaller-cluster combinations (e.g.\ $K_{\mathrm{exposed}} = 3$ for Cd urban corridors) are flagged as \texttt{Descriptive\_Only\_Small\_K} without inferential $p$-values \citep{Wilson1927}.
+We fit separate exploratory binomial generalized estimating equations for each covariate with article-clustered sandwich errors. We display nominal Wald tests only with at least ten articles and four per exposure group when fitting was stable. These cutoffs do not ensure reliable small-sample inference. For sparse or unstable fits we added 0.5 to each cell and multiplied the conventional log odds ratio standard error by the square root of mean cluster size. Those intervals are heuristic. We interpret no contrast as adjusted for other covariates or multiple testing.
 
-\subsection{Statutory Screening, Seasonality, HPI Summary, and Sediment Benchmarks}
-Water compliance was evaluated across all records alongside sensitivity strata (\texttt{Pre\_Acid\_045um\_Dissolved}, High-Sensitivity, and Non-Dhaka reaches) against WHO \citep{WHO2022}, FAO irrigation \citep{FAO1985}, repealed Bangladesh ECR~1997 \citep{ECR1997}, and both ECR~2023 \citep{ECR2023} frameworks: **Drinking Water (\texttt{Schedule 2 Kha})** (raw intake screening burden for municipal treatment plants; \citealp{Li2018,DWASA2020}) and **Inland Surface Water (\texttt{Schedule 2 Ka-1 Class a})** (explicitly setting ambient standards of Pb = $0.030\ \text{mg/L}$ and Cr = $0.020\ \text{mg/L}$, while lacking numeric ambient thresholds for As, Cd, Ni, Cu, Zn). Cluster-robust intervals used 5,000-resample study bootstraps alongside logit random-effects meta-analytic pooling (noting small-$k$ bounds cleanly).
+\subsection{Benchmark Screening, Seasonality, HPI Summary, and Sediment Benchmarks}
+We used the numerical thresholds in the analysis repository as screening scenarios drawn from drinking-water, irrigation and surface-water references \citep{WHO2022,FAO1985,ECR1997,ECR2023}. For each metal we divided the count strictly above a threshold by the number of quantified values. We resampled reports with replacement 5,000 times to form percentile intervals. Raw river samples differ from treated water, and the original articles do not consistently specify the fraction or species required by each standard. We therefore make no determination of legal compliance or individual exposure.
 
 For seasonality, pooled dry vs.\ wet comparisons and a tripartite hydroclimatic breakdown (winter, pre-monsoon, monsoon; Holm-Bonferroni corrected, \citealp{Holm1979}) were evaluated strictly alongside paired within-study Hartung--Knapp--Sidik--Jonkman (HKSJ) log-ratio meta-analyses ($k = 3\text{--}5$). Standard Core-4 Fixed-Panel $\mathrm{HPI}$ ($\mathrm{As, Cd, Cr, Pb}$, $N=\HpiCoreFourN$) and unweighted $\mathrm{HEI}$ \citep{Mohan1996,Prasad2001,Edet2002} were computed with exact $1/S_i^2$ algebraic decomposition detailed in Supplementary Note~S1.
 
-For bed sediments ($N=\SedimentAssaysCount$), we benchmarked concentrations against **MacDonald et al.\ (2000) consensus freshwater Sediment Quality Guidelines** (Threshold Effect Concentration [TEC] and Probable Effect Concentration [PEC]; \citealp{MacDonald2000}) alongside \citet{Hakanson1980} and Wedepohl Upper Continental Crust (UCC; \citealp{Wedepohl1995}) ratios to quantify Cd crustal sensitivity. Because Al was absent from all 250 sediment rows and Fe was measured in only two non-random Buriganga studies ($N=35$, \texttt{P02} and \texttt{P04}), Fe-normalized Enrichment Factors are reported solely as a non-random sensitivity check in Supplementary Note~S2 rather than extrapolated corpus-wide.
+For sediment we report the fraction of quantified observations above the threshold and probable effect concentrations in \citet{MacDonald2000}. These freshwater values provide screening comparisons, particularly uncertain for estuarine sites. We also compare concentrations with crustal reference values. Neither comparison establishes biological effects. P27 has an ambiguous sediment unit heading. We show sensitivity to its exclusion in the released tables.
 
 \subsection{Tier-Stratified Snapping and Unrounded Network Coverage Sensitivity}
-All \TotalStationsCount\ physical sampling stations were classified into Tier~1 exact GPS (\TierOneCount), Tier~2 coarse reach bounding-box/district centroid proxies (\TierTwoCount), and Tier~3 unreferenced gazetteer names (\TierThreeCount). All \GeoreferencedStationsCount\ coordinate-bearing stations (\texttt{Tier 1 + Tier 2}, 62 unique coordinates) were projected to metric UTM Zone~45N (\texttt{EPSG:32645}) and snapped to HydroSHEDS HydroRIVERS \citep{Lehner2013}. Straight-line Haversine distances inside the clipped Bangladesh polygon (\TotalMajorReachesCount\ major reaches, Strahler $\ge 4$, $Q \ge 50\ \text{m}^3/\text{s}$, \TotalMajorLengthKm~km) were evaluated **strictly unrounded** prior to thresholding across a **5, 10, 25, and 50~km** sensitivity ladder, paired with 25~km along-network Dijkstra routing and a 1,000-iteration spatial Monte Carlo null model.
+We matched coordinate-bearing identifiers to HydroRIVERS in UTM Zone 45N (EPSG:32645) \citep{Lehner2013}. For the proximity analysis we classified major reaches (Strahler order at least four and mean discharge at least 50 cubic metres per second) by the Haversine distance from their vertex mean to the nearest observation. We report sensitivity at 5, 10, 25 and 50 km. The companion data descriptor uses the entire network and a reach-intersection rule, which yields a different denominator.
 
 \section{Results}
 
 \subsection{RQ1: Spatio-Temporal Evidence Landscape and Eight-Domain CEE Appraisal}
-Across \AuditedArticlesCount\ papers (\PrimaryCampaignsCount\ active campaigns, \CombinedAssaysCount\ assays; Table~\ref{tab:studies}), \textbf{52.7\% of assays} ($265/503$) originate from Greater Dhaka (Buriganga, Turag) and Chattogram (Karnaphuli) industrial corridors, whereas the Padma, Jamuna, and Lower Meghna mainstems represent just 4.8\% ($24/503$). Only six campaigns sampled water and sediment concurrently at matching stations.
+Table~\ref{tab:studies} identifies the 28 source articles and retained row counts. Five reports contributed physicochemical observations without quantified metals. We retained those rows in the geographic inventory but excluded them from metal-specific statistics.
 
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Audited 2010--2025 peer-reviewed investigations ($k=28$ articles; 26 active campaigns after quarantining duplicate campaigns P21 and P25).}
+\caption{Source articles and retained observations after excluding three overlapping reports, one provisionally.}
 \label{tab:studies}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllccl}
@@ -143,7 +119,7 @@ P10 & \citet{NurEAlam2022} & Karnaphuli & Sediment & 15 & Flame-AAS (AAS unspeci
 P11 & \citet{Khatun2021} & Karnaphuli & Water & 6 & GF-AAS (Cr/Cd) / Flame-AAS (Cu/Zn) \\
 P12 & \citet{Ahmed2025} & Karnaphuli & Sediment & 6 & Flame-AAS (PerkinElmer Analyst 700) \\
 P13 & \citet{Islam2015paira} & Paira & Sediment & 16 & ICP-MS (Agilent 7700) \\
-P14 & \citet{Islam2017paira} & Paira & Sediment & 8 & ICP-MS (Agilent 7700) \\
+P14$^\dagger$ & \citet{Islam2017paira} & Paira & Sediment & 0 & Probable overlap with P13 \\
 P15 & \citet{Dey2017} & Karnaphuli & Water (Bulk) & 12 & Standard Titrimetric / Probes \\
 P16 & \citet{Uddin2020} & Karnaphuli & Water (Bulk) & 60 & Standard Methods / Probes \\
 P17 & \citet{Acharjee2022} & Surma & Sediment & 15 & Flame-AAS (Shimadzu AA7000) \\
@@ -159,12 +135,12 @@ P26 & \citet{Haque2018} & Padma & Water (Bulk) & 12 & Standard Methods / Probes 
 P27 & \citet{Mortuza2024} & Padma & Water, Sediment & 6 & Flame-AAS (AAS unspecified) \\
 P28 & \citet{Islam2015kor} & Korotoa & Water, Sediment & 40 & ICP-MS (Agilent 7700 series) \\
 \bottomrule
-\multicolumn{6}{l}{\footnotesize $^\dagger$Cross-study duplicates quarantined (\texttt{P21->P20}, \texttt{P25->P28}); 42 within-study clones removed in P14, P18, P20, P24.}
+\multicolumn{6}{l}{\footnotesize $^\dagger$Excluded from quantitative analysis.} \\
 \end{tabular}%
 }
 \end{table}
 
-Methodological scoring (Fig.~\ref{fig:quality_heatmap}; Table~\ref{tab:appraisal_summary}) shows that \textbf{60.7\% of studies} ($17/28$) omit numerical LOD/LOQ tables, 46.4\% rely on single-campaign grab samples, 42.9\% ($12/28$) lack international matrix CRMs, and 49.0\% of surface-water trace-metal assays ($72/147$) omit confirmed pre-acidification 0.45~$\mu\text{m}$ filtration.
+The appraisal in Figure~\ref{fig:quality_heatmap} and Table~\ref{tab:appraisal_summary} describes reporting across the 28 articles. Of 147 water rows with metal information, 72 lacked confirmation of filtration before acidification. In P17 we used the supplementary station coordinates and concentrations (Tables S1 and S3). Table 6 reports risk factors and cannot be used as concentration data.
 
 \begin{figure}[htbp]
 \centering
@@ -178,109 +154,99 @@ Methodological scoring (Fig.~\ref{fig:quality_heatmap}; Table~\ref{tab:appraisal
 \small
 \caption{Summary of eight-domain CEE methodological quality ratings ($k=28$ studies).}
 \label{tab:appraisal_summary}
-\begin{tabular}{lcccc}
+\begin{tabular}{lrrr}
 \toprule
-Methodological Domain & High / Robust (\%) & Moderate / Partial (\%) & Low / Deficient (\%) & Primary Deficit \\
+Domain & High & Moderate & Low \\
 \midrule
-Sampling Design & 25.0\% ($n=7$) & \textbf{39.3\%} ($n=11$) & 35.7\% ($n=10$) & Single-box pooling / low site counts \\
-Temporal Resolution & 25.0\% ($n=7$) & 28.6\% ($n=8$) & \textbf{46.4\%} ($n=13$) & Single cross-sectional grab surveys \\
-Spatial Provenance & 28.6\% ($n=8$) & \textbf{39.3\%} ($n=11$) & 32.1\% ($n=9$) & Unreferenced names or coarse proxies \\
-Sample Handling & \textbf{53.6\%} ($n=15$) & 25.0\% ($n=7$) & 21.4\% ($n=6$) & Unfiltered / post-digestion water \\
-Analytical Method & \textbf{50.0\%} ($n=14$) & 35.7\% ($n=10$) & 14.3\% ($n=4$) & Elevated-LOD Flame-AAS \\
-Analytical QA/QC & \textbf{57.1\%} ($n=16$) & 28.6\% ($n=8$) & 14.3\% ($n=4$) & Absence of international matrix CRMs \\
-LOD / Non-Detects & 17.9\% ($n=5$) & 21.4\% ($n=6$) & \textbf{60.7\%} ($n=17$) & Omitted numerical LOD/LOQ tables \\
-Granular Reporting & \textbf{71.4\%} ($n=20$) & 28.6\% ($n=8$) & 0.0\% ($n=0$) & Basin-aggregated means only \\
+\tableinput appraisal.tex 
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{RQ2: Analytical Comparability, Filtration Confounding, and Meta-Regression}
-Across the \TotalMetalRecords\ water trace-metal records, Flame-AAS studies report higher medians than High-Sensitivity (GF-AAS/HG-AAS/ICP-MS) studies by factors of $1.4\times$ to $15.6\times$ (Pb: 0.1400 [$N=53$] vs.\ \LeadHighSensMedian~mg/L [$N=\LeadHighSensN$]; Cr: 0.1000 vs.\ 0.0701~mg/L; Cd: 0.0250 vs.\ 0.0016~mg/L; As: 0.1300 vs.\ 0.0194~mg/L; Ni: 0.2000 vs.\ 0.0486~mg/L). Because WHO Pb (0.010~mg/L) and Cd (0.003~mg/L) lie near or below typical Flame-AAS detection limits (0.005--0.050~mg/L) and instrument choice correlates closely with corridor and year, pooled Flame-AAS rates cannot support causal attribution or clean exceedance inference. Consequently, statutory screening prioritizes High-Sensitivity and confirmed 0.45~$\mu\text{m}$ pre-acid dissolved strata ($k=\ConfirmedDissolvedStudies$, $N=\ConfirmedDissolvedRecords$).
+The lead median in high-sensitivity records was \LeadHighSensMedian~mg/L ($n=\LeadHighSensN$). Differences between instrument strata may also reflect sampling location, year, fraction and detection limits. Reported instrument type alone cannot establish measurement bias.
 
-In separation-guarded cluster GEE models (Fig.~\ref{fig:meta_reg}), only four covariate--element combinations met minimum sample requirements ($K_{\mathrm{studies}} \ge 10$, $\min(K_{\mathrm{exp}}, K_{\mathrm{ref}}) \ge 4$): urban-industrial corridors significantly elevated WHO Cr exceedance (OR = \CrUrbanOr, 95\% CI: \CrUrbanCi, $p = \CrUrbanP$; $k=11$), whereas \texttt{Is\_High\_Sens} on Pb and Cr and \texttt{Is\_Urban\_Corridor} on Pb spanned unity ($p \ge 0.660$). All 16 remaining sparse combinations ($K_{\mathrm{studies}} = 6\text{--}9$ or $K_{\mathrm{exposed}} = 3$, such as Cd urban corridor OR = \CdUrbanDescOr, 95\% CI: \CdUrbanDescCi) are presented descriptively without confirmatory $p$-values.
+The Cr urban corridor contrast in Figure~\ref{fig:meta_reg} had an odds ratio of \CrUrbanOr\ (nominal interval \CrUrbanCi). Selection, geography, phase and laboratory protocols may all contribute. Sparse contrasts are descriptive.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_meta_regression_forest_plot.png}
-\caption{Cluster-robust GEE univariable odds ratios (95\% CI, log scale) for WHO drinking exceedance. Solid markers indicate models passing $K_{\mathrm{studies}}\ge 10$ and $\min(K_{\mathrm{exposed}}, K_{\mathrm{ref}})\ge 4$; hollow dashed markers denote sparse-cluster descriptive estimates without inferential $p$-values.}
+\caption{Exploratory univariable odds ratios for exceeding the drinking-water reference. Nominal article-clustered intervals are shown for stable fits with at least ten articles and four in each exposure group. The accompanying table of model results includes the sparse contrasts.}
 \label{fig:meta_reg}
 \end{figure}
 
 \subsection{RQ3: Tier-Disaggregated Coordinate Accuracy and Coverage Sensitivity}
-Of \TotalStationsCount\ registered physical stations, \TierOneCount\ (\TierOnePct\%) provide verifiable exact GPS coordinates (Tier~1), \TierTwoCount\ (\TierTwoPct\%) represent coarse reach bounding-box midpoints ($n=28$) or district centroids ($n=11$) (Tier~2), and \TierThreeCount\ (\TierThreePct\%) lack numeric coordinates altogether (Tier~3). Snapping the \GeoreferencedStationsCount\ coordinate-bearing sites (\texttt{49 Tier 1 + 39 Tier 2}) in UTM Zone~45N yields a combined mean offset of \AllSnapMeanOffsetM~m (median \AllSnapMedianOffsetM~m), yet disaggregating precision tiers reveals a critical distinction: **Tier~1 GPS sites snap tightly (mean \TierOneMeanOffsetM~m, median \TierOneMedianOffsetM~m, \TierOneWithinFiveHundredPct\% $\le 500\ \text{m}$, \TierOneWithinOneKmPct\% $\le 1\ \text{km}$)**, whereas **Tier~2 proxies carry inflated offsets (mean \TierTwoMeanOffsetM~m, median \TierTwoMedianOffsetM~m, 35.9\% $\le 500\ \text{m}$, max 1,854.4~m)** because snapping a reach box or centroid measures polygon centering rather than field GPS accuracy.
+Among 203 station records, 64 had GPS coordinates, 28 had proxies and 111 remained unresolved. Median offsets were \TierOneMedianOffsetM~m for GPS points and \TierTwoMedianOffsetM~m for proxies. P27 had conflicting location labels and was excluded from spatial matching.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.94\textwidth]{fig3_evidence_map.png}
-\caption{Indexed literature surveillance density across 12 river basins (A) and HydroSHEDS HydroRIVERS coverage sensitivity (B) across 2,224 major river reaches (4,599.1~km).}
+\caption{Geographic distribution of the corpus (A) and coverage across 2,224 selected river reaches (B).}
 \label{fig:spatial}
 \end{figure}
 
-Using unrounded Haversine distances across the \texttt{5, 10, 25, and 50 km} buffer ladder (Table~\ref{tab:coverage}; Fig.~\ref{fig:spatial}), combined indexed literature ($62$ unique coordinates) covers \CombinedCovFiveKmPct\%, \CombinedCovTenKmPct\%, \CombinedCovTwentyFiveKmPct\%, and \CombinedCovFiftyKmPct\% of major river length, while water trace-metal stations ($23$ unique coordinates) cover exactly \WaterCovFiveKmPct\%, \WaterCovTenKmPct\%, \WaterCovTwentyFiveKmPct\% (\ObservedCoveredLengthKm~km; \UnsampledPctLengthNetworkTwentyFiveKm\% uncovered along-network Dijkstra), and \WaterCovFiftyKmPct\%. Random placement of 23 points yields \NullModelMeanCoveragePct\% coverage at 25~km (95\% CI: \NullModelCiLoPct--\NullModelCiHiPct\%, $p \NullModelPvalFormatted$), confirming strong clustering around urban corridors in indexed academic publications.
+We assigned the entire length of each selected reach according to its vertex mean distance (Table~\ref{tab:coverage}). The water estimate at 25 km was \WaterCovTwentyFiveKmPct\% (\ObservedCoveredLengthKm~km). Straight-line proximity does not establish flow connectivity or representative sampling. The hydrographic denominator is restricted to the major network subset.
+\input{reach_check.tex}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Unrounded HydroRIVERS coverage sensitivity at 5, 10, 25, and 50~km (plus 25~km Dijkstra stream distance) across 2,224 reaches (4,599.1~km).}
+\caption{Percentage of selected river length assigned by vertex mean proximity across 2,224 major reaches.}
 \label{tab:coverage}
 \begin{tabular}{llcccc}
 \toprule
-Monitoring Population & Unique Coords & 5~km (\%) & 10~km (\%) & 25~km Haversine (\%) & 50~km (\%) \\
+Monitoring population & Locations & 5 km (\%) & 10 km (\%) & 25 km (\%) & 50 km (\%) \\
 \midrule
-All Indexed Literature Combined & 62 & \CombinedCovFiveKmPct\% & \CombinedCovTenKmPct\% & \CombinedCovTwentyFiveKmPct\% (15.2\% Dijkstra) & \CombinedCovFiftyKmPct\% \\
-Surface Water Trace Metals & 23 & \WaterCovFiveKmPct\% & \WaterCovTenKmPct\% & \WaterCovTwentyFiveKmPct\% (11.0\% Dijkstra) & \WaterCovFiftyKmPct\% \\
-Bed Sediment Trace Metals & 37 & 2.5\% & 4.5\% & \SedimentCovTwentyFiveKmPct\% (10.2\% Dijkstra) & 51.0\% \\
+\tableinput coverage.tex 
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{RQ4: Statutory Screening Under ECR 2023, Seasonality, HPI \& Sediment Toxicity}
-Screening primary surface-water records (Table~\ref{tab:exceedance}) demonstrates severe exceedance across quality-filtered strata: under WHO drinking guidelines, Lead exceeds 0.010~mg/L in \LeadWhoExceedPct\% of all records (\LeadWhoClusterCi), \textbf{\LeadHighSensExceedPct\% of High-Sensitivity records} (median \LeadHighSensMedian~mg/L), and \textbf{\LeadConfirmedDissolvedWhoPct\% of pre-acidification 0.45~$\mu\text{m}$ dissolved records} (median \LeadConfirmedDissolvedMedian~mg/L; Cr \ChromiumConfirmedDissolvedMedian~mg/L; As \ArsenicConfirmedDissolvedMedian~mg/L).
+\subsection{RQ4: Benchmark Screening Under ECR 2023, Seasonality, HPI \& Sediment Toxicity}
+The WHO provisional drinking-water guideline for lead is 0.010 mg/L \citep{WHO2022}. The proportion above 0.010 mg/L among quantified Pb records was \LeadWhoExceedPct\% (article-cluster interval \LeadWhoClusterCi). Among pre-acid filtered records the proportion was \LeadConfirmedDissolvedWhoPct\%. P02 reported two values below 0.020 mg/L. Their relation to 0.010 mg/L is unknown.
+The quantified count consists of 66/73 pre-acid filtered, 33/38 coarse or unfiltered and 18/22 post-digestion records. Table~\ref{tab:exceedance} uses metal-specific denominators. Threshold changes compare scenarios applied to the same historical measurements.
+\input{lead_sensitivity.tex}
 
-Under Bangladesh's regulatory shift from repealed ECR~1997 to **ECR~2023 Drinking Water (\texttt{Schedule 2 Kha})**, domestic potable Lead exceedance jumps from \LeadBdNineteenNinetySevenExceedPct\% to \LeadBdTwentyTwentyThreeExceedPct\% (Cd: \CadmiumBdNineteenNinetySevenExceedPct\% $\to$ \CadmiumBdTwentyTwentyThreeExceedPct\%; Ni: \NickelBdNineteenNinetySevenExceedPct\% $\to$ \NickelBdTwentyTwentyThreeExceedPct\%). Evaluated directly against **ECR~2023 Inland Surface Water (\texttt{Schedule 2 Ka-1 Class a}, raw source after disinfection)**, ambient surface waters exceed Cr (0.020~mg/L) in \textbf{\ChromiumBdIswClassAPct\%} and Pb (0.030~mg/L) in \textbf{\LeadBdIswClassAPct\%} of records. Note that ECR~2023 \texttt{Ka-1} sets numeric ambient surface-water limits only for Pb, Cr, and Hg among heavy metals, leaving As, Cd, Ni, Cu, and Zn reliant on potable intake screening or effluent discharge rules.
+\input{campaign_sensitivity.tex}
 
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Surface-water trace-metal exceedance against WHO \citep{WHO2022}, repealed ECR~1997, contemporary ECR~2023 Drinking Water (\texttt{Sched.~2 Kha}), ECR~2023 Inland Surface Water (\texttt{Sched.~2 Ka-1 Class a}), and confirmed pre-acid 0.45~$\mu\text{m}$ dissolved strata.}
+\caption{Surface-water observations above selected reference scenarios. The first reference column uses mg/L. The WHO column includes the 3 mg/L zinc acceptability scenario. ECR labels identify the threshold sets used in the analysis. These comparisons cannot establish regulatory compliance.}
 \label{tab:exceedance}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
-Element & $N$ ($k$) & WHO Limit & WHO All (\%) & 0.45~$\mu\text{m}$ Diss. WHO (\%) & ECR 1997 (\%) & ECR 2023 Drink (\%) & ECR 2023 ISW Class~a (\%) \\
+Element & $N$ ($k$) & Reference & WHO All (\%) & 0.45~$\mu\text{m}$ Diss. WHO (\%) & ECR 1997 (\%) & ECR 2023 Drink (\%) & ECR 2023 ISW Class~a (\%) \\
 \midrule
-\textbf{Pb} & 135 (10) & 0.010 & \LeadWhoExceedPct\% & \LeadConfirmedDissolvedWhoPct\% & \LeadBdNineteenNinetySevenExceedPct\% & \LeadBdTwentyTwentyThreeExceedPct\% & \LeadBdIswClassAPct\% (0.030) \\
+\textbf{Pb} & 133 (10) & 0.010 & \LeadWhoExceedPct\% & \LeadConfirmedDissolvedWhoPct\% & \LeadBdNineteenNinetySevenExceedPct\% & \LeadBdTwentyTwentyThreeExceedPct\% & \LeadBdIswClassAPct\% (0.030) \\
 \textbf{Cr} & 143 (11) & 0.050 & \ChromiumWhoExceedPct\% & \ChromiumConfirmedDissolvedWhoPct\% & \ChromiumBdNineteenNinetySevenExceedPct\% & \ChromiumBdTwentyTwentyThreeExceedPct\% & \ChromiumBdIswClassAPct\% (0.020) \\
-\textbf{As} & 101 (8) & 0.010 & \ArsenicWhoExceedPct\% & \ArsenicConfirmedDissolvedWhoPct\% & \ArsenicBdNineteenNinetySevenExceedPct\% & \ArsenicBdTwentyTwentyThreeExceedPct\% & --- \\
+\textbf{As} & 99 (8) & 0.010 & \ArsenicWhoExceedPct\% & \ArsenicConfirmedDissolvedWhoPct\% & \ArsenicBdNineteenNinetySevenExceedPct\% & \ArsenicBdTwentyTwentyThreeExceedPct\% & --- \\
 \textbf{Ni} & 95 (8) & 0.070 & \NickelWhoExceedPct\% & \NickelConfirmedDissolvedWhoPct\% & \NickelBdNineteenNinetySevenExceedPct\% & \NickelBdTwentyTwentyThreeExceedPct\% & --- \\
-\textbf{Cd} & 110 (8) & 0.003 & \CadmiumWhoExceedPct\% & \CadmiumConfirmedDissolvedWhoPct\% & \CadmiumBdNineteenNinetySevenExceedPct\% & \CadmiumBdTwentyTwentyThreeExceedPct\% & --- \\
+\textbf{Cd} & 107 (8) & 0.003 & \CadmiumWhoExceedPct\% & \CadmiumConfirmedDissolvedWhoPct\% & \CadmiumBdNineteenNinetySevenExceedPct\% & \CadmiumBdTwentyTwentyThreeExceedPct\% & --- \\
 \textbf{Cu} & 94 (8) & 2.000 & \CopperWhoExceedPct\% & --- & \CopperBdNineteenNinetySevenExceedPct\% & \CopperBdTwentyTwentyThreeExceedPct\% & --- \\
-\textbf{Zn} & 79 (6) & 3.000 & \ZincWhoExceedPct\% & --- & \ZincBdNineteenNinetySevenExceedPct\% & \ZincBdTwentyTwentyThreeExceedPct\% & --- \\
+\textbf{Zn} & 77 (6) & 3.000 & \ZincWhoExceedPct\% & --- & \ZincBdNineteenNinetySevenExceedPct\% & \ZincBdTwentyTwentyThreeExceedPct\% & --- \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-On **seasonality**, paired within-study HKSJ meta-analyses ($k=3\text{--}5$) yielded 95\% confidence intervals spanning unity for all seven metals (e.g.\ Pb \LeadWithinStudyRatio$\times$ [\LeadWithinStudyHksjCi]; As \ArsenicWithinStudyRatio$\times$ [\ArsenicWithinStudyHksjCi]), showing insufficient within-study power to claim a significant seasonal effect. Apparent pooled differences (pre-monsoon As median \ArsenicPremonsoonMedian~mg/L [$N=\ArsenicPremonsoonN$] vs.\ wet \ArsenicWetMedian~mg/L) remain confounded by river and study composition and should be treated strictly as a hypothesis for synoptic longitudinal sampling rather than evidence of groundwater irrigation pumping.
+The paired seasonal contrasts are based on small sets of reports. For lead the dry-to-wet ratio was \LeadWithinStudyRatio\ with interval \LeadWithinStudyHksjCi. We do not infer a common dilution effect across rivers.
 
-On **multi-metal indices**, mathematical decomposition (Supplementary Note~S1) confirms that because Prasad and Bose's $\mathrm{HPI}$ sets both sub-indices ($Q_i \propto 1/S_i$) and weights ($W_i = 1/S_i$) inversely with standards, contributions scale as $M_i/S_i^2$, concentrating \HpiCdPbWeightSharePct\% of Core-4 weight and \HpiCdPbRealizedSharePct\% of median realized index scores (median \HpiCoreFourMedian, $N=\HpiCoreFourN$) onto Cd and Pb while suppressing Cu and Zn by $10^6\times$ and inducing artificial panel invariance ($N=35$ subset: \HpiCommonSubsetCoreFourMedian/\HpiCommonSubsetCoreFiveMedian/\HpiCommonSubsetAllSevenMedian). Similarly, in **bed sediments** ($N=\SedimentAssaysCount$; Table~\ref{tab:sediment_sqg}), benchmarking against global Wedepohl UCC ($C_0 = 0.10\ \text{mg/kg}$ Cd) labels \CdUccExceedPct\% of Cd assays as "enriched" ($CF > 1$) and causes Cd to drive $>80\%$ of H{\aa}kanson $\mathrm{RI}$ scores despite unverified Himalayan alluvial baselines \citep{Datta1998}. Evaluated instead against \citet{MacDonald2000} consensus freshwater **Probable Effect Concentrations (PECs)**, biological toxicity thresholds are exceeded across \textbf{\NiAbovePecPct\% of Ni, \CrAbovePecPct\% of Cr, and \CdAbovePecPct\% of Cd assays} (with \CdAboveTecPct\% exceeding Cd TEC). Crucially, \textbf{0 of 250 sediment rows report Al}, preventing corpus-wide normalization; on the non-random Buriganga-only Fe subset ($N=\FeSensitivityMaxN$, \texttt{P02} + \texttt{P04}, Supplementary Note~S2), median Fe-normalized Enrichment Factors remain elevated (Cr \FeSensitivityCrMedEf, Cd \FeSensitivityCdMedEf, $n=15$).
+Under the zero-ideal index definition, each metal contributes in proportion to $M_i/S_i^2$ (Supplementary Note~S1). Cadmium and lead accounted for \HpiCdPbWeightSharePct\% of linear weights. Across the same \HpiCommonThreeFiveN\ complete records, the median index changed from \HpiCommonSubsetCoreFourMedian\ for four metals to \HpiCommonSubsetAllSevenMedian\ for seven. Similar values across panels therefore provide limited independent evidence of water quality.
+
+Sediment screening depended on the reference selected (Table~\ref{tab:sediment_sqg}). For cadmium, \CdUccExceedPct\% exceeded the upper continental crust value of 0.10 mg/kg, whereas \CdAbovePecPct\% exceeded the probable effect concentration. The two references address different questions. Our extraction lacks aluminium and only \FeSensitivityMaxN\ observations in P02 and P04 have comparable iron measurements. Local sediment background remains uncertain \citep{Datta1998}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Bed-sediment trace-metal screening ($N=250$ primary assays) against \citet{MacDonald2000} freshwater Sediment Quality Guidelines (TEC/PEC) contrasted with Wedepohl Upper Continental Crust ratios ($CF > 1$).}
+\caption{Bed-sediment trace-metal screening ($N=242$ observation rows) against \citet{MacDonald2000} freshwater Sediment Quality Guidelines (TEC/PEC) contrasted with Wedepohl Upper Continental Crust ratios ($CF > 1$).}
 \label{tab:sediment_sqg}
-\begin{tabular}{lccccccc}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{lccccccc}
 \toprule
 Element & $N$ & Median (mg/kg) & TEC / PEC & $> \text{TEC}$ (\%) & $> \text{PEC}$ (\%) & UCC $C_0$ & $CF > 1$ (\%) \\
 \midrule
-Ni & 209 & 39.40 & 22.7 / 48.6 & 71.3\% & \textbf{\NiAbovePecPct\%} & 20.0 & 72.7\% \\
-Cr & 235 & 47.08 & 43.4 / 111.0 & 53.6\% & \textbf{\CrAbovePecPct\%} & 35.0 & 66.4\% \\
-Cd & 230 & 1.60 & 0.99 / 4.98 & \CdAboveTecPct\% & \textbf{\CdAbovePecPct\%} & 0.10 & \CdUccExceedPct\% \\
-Cu & 194 & 51.59 & 31.6 / 149.0 & 67.0\% & 13.4\% & 25.0 & 70.1\% \\
-Pb & 250 & 30.73 & 35.8 / 128.0 & 44.8\% & 7.2\% & 20.0 & 60.8\% \\
-As & 189 & 11.56 & 9.79 / 33.0 & 54.0\% & \AsAbovePecPct\% & 1.50 & \AsUccExceedPct\% \\
-Zn & 73 & 35.29 & 121.0 / 459.0 & 9.6\% & 0.0\% & 71.0 & 15.1\% \\
+\tableinput sediment.tex 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -288,14 +254,14 @@ Zn & 73 & 35.29 & 121.0 / 459.0 & 9.6\% & 0.0\% & 71.0 & 15.1\% \\
 \section{Discussion and RQ5 Blueprint}
 
 \subsection{What Existing Academic Data Can and Cannot Support}
-Auditing 28 studies (\PrimaryCampaignsCount\ unique campaigns) yields a clear distinction for researchers and water regulators:
+The 25 contributing reports support two conclusions.
 \begin{enumerate}
-    \item \textbf{Supported:} Urban-industrial corridors (Greater Dhaka, Chattogram/Karnaphuli, Rupsa, Korotoa) exhibit severe dissolved and bioavailable trace-metal pressure verified even in high-sensitivity GF-AAS/ICP-MS and pre-acid 0.45~$\mu\text{m}$ filtered water records (\LeadConfirmedDissolvedWhoPct\% WHO Pb exceedance; \ChromiumBdIswClassAPct\% ECR~2023 ISW Class~a Cr exceedance), paired with frequent MacDonald PEC sediment exceedances for Ni, Cr, and Cd. Unweighted indices ($\mathrm{HEI}$ or $\mathrm{HQ}_{\mathrm{mean}}$) avoid the $1/S_i^2$ weighting distortion of $\mathrm{HPI}$.
-    \item \textbf{Not Supported:} Existing compilations cannot sustain national-baseline compliance claims, pooled causal claims on Flame-AAS truncation, sparse-cluster GEE $p$-values ($K_{\mathrm{exposed}} < 4$), within-study seasonal dilution proof ($k=3\text{--}5$ HKSJ CIs span unity), Al-normalized crustal enrichment ($0/250$ Al rows), or biological validity of uncalibrated H{\aa}kanson $\mathrm{RI}$. Furthermore, because over 76\% of major river length lies $> 25\ \text{km}$ from any coordinate-bearing site in indexed studies, out-of-basin spatial ML extrapolation fails for most metals.
+    \item Among 201 quantified nickel observations, \NiAbovePecPct\% exceeded the probable effect concentration. The corresponding proportions were \CrAbovePecPct\% for chromium and \CdAbovePecPct\% for cadmium. These comparisons motivate paired chemical and biological sampling.
+    \item Sampling was concentrated in a few corridors. The data cannot establish national prevalence, causal effects of laboratory methods, or biological injury. Sparse regression contrasts and seasonal differences need replication.
 \end{enumerate}
 
 \subsection{Operational Evidence-Readiness Blueprint (RQ5)}
-To bridge the gap between opportunistic academic studies and national river governance under ECR~2023, future DoE/BWDB and academic surveillance should enforce six criteria (Table~\ref{tab:blueprint}): exact handheld GPS logging (eliminating the 58.3\% Tier~3 gap), mandatory on-site 0.45~$\mu\text{m}$ filtration before acidification, sub-$\mu\text{g/L}$ ICP-MS/GF-AAS limits below ECR~2023 thresholds, international CRM reporting plus grain-size/Al/Fe co-measurement in sediments, synchronized multi-season repeat sampling at identical stations, and transparent integration of local BanglaJOL and government agency monitoring onto mainstem rivers (Padma, Jamuna, Lower Meghna).
+Future surveys should document station locations, sampling fractions and detection limits, then revisit the same stations in contrasting seasons. Table~\ref{tab:blueprint} sets out the proposed design.
 
 \begin{table}[htbp]
 \centering
@@ -306,33 +272,33 @@ To bridge the gap between opportunistic academic studies and national river gove
 \toprule
 Dimension & Observed Deficit in Indexed Literature & Surveillance Standard Required \\
 \midrule
-\textbf{Coordinates} & 58.3\% Tier~3 unnamed sites; 44.3\% of snapped sites are Tier~2 proxies & Exact handheld GPS ($\pm 5\ \text{m}$) snapped to HydroSHEDS reach IDs \\
-\textbf{Water Phase} & 49.0\% post-digestion or unfiltered water digests & On-site 0.45~$\mu\text{m}$ filtration prior to acidification \\
-\textbf{Detection Limits} & 60.7\% omit numerical LODs; Flame-AAS truncated near WHO limits & ICP-MS / GF-AAS with $\text{LOD} < 0.001\ \text{mg/L}$ + explicit censoring logs \\
-\textbf{QA/QC \& Baselines} & 42.9\% lack international CRMs; 0/250 report Al in sediment & Matrix CRMs (e.g.\ NIST~1640a, DORM-4) + Al/Fe \& grain-size co-measurement \\
-\textbf{Seasonality} & 46.4\% single-grab cross-sections; HKSJ $k=3\text{--}5$ inconclusive & Paired repeat stations across winter baseflow, pre-monsoon, and monsoon \\
-\textbf{Spatial \& Grey Scope} & 76.2\% of major rivers $>25\ \text{km}$ from indexed sites & Open DoE/BWDB/BanglaJOL integration on Padma, Jamuna, Lower Meghna \\
+\textbf{Coordinates} & 111 unresolved identifiers and 28 proxies & Record point coordinates and uncertainty at collection \\
+\textbf{Water phase} & 72 of 147 lack confirmed pre-acid filtration & Record filtration timing and pore size \\
+\textbf{Detection limits} & Incomplete numerical reporting & Record analyte-specific limits and censoring qualifiers \\
+\textbf{Quality assurance} & Incomplete reference material reporting & Record matrix-specific recovery and grain size \\
+\textbf{Seasonality} & Limited paired campaigns & Repeat stations across hydrological seasons \\
+\textbf{Spatial scope} & Sparse coverage outside published corridors & Extend sampling to underrepresented mainstems \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Conclusions}
-Auditing \AuditedArticlesCount\ peer-reviewed articles (\PrimaryCampaignsCount\ unique campaigns, \CombinedAssaysCount\ primary assays) proves that published Bangladesh river trace-metal records cannot be pooled as a homogeneous national baseline. Quality-verified high-sensitivity and 0.45~$\mu\text{m}$ dissolved water subsets confirm severe urban-corridor metal pressure under WHO guidelines and Bangladesh's tightened ECR~2023 Drinking and Inland Surface Water standards, while MacDonald PEC guidelines highlight localized Ni, Cr, and Cd sediment hazards. At the same time, 60.7\% omitted LODs, small-$k$ meta-regression limits, inconclusive paired seasonal power, absent sediment Al ($0/250$), and \CombinedCovTwentyFiveKmPct\% combined 25~km network coverage in indexed studies underscore the necessity of standardized, agency-integrated mainstem surveillance before national extrapolation is defensible.
+Reported Pb concentrations frequently exceeded the selected reference even within the filtered subset. The distribution of available locations and analytical protocols limits geographic inference. Priorities are independent sampling in poorly represented corridors, paired measurements of different fractions and transparent reporting of quantification limits. Applying a different standard to historical values changes the screening definition without measuring environmental change.
 
 \section*{CRediT Authorship Contribution Statement}
-\textbf{Author One:} Conceptualization, Methodology, Software, Formal analysis, Data curation, Writing -- original draft, Visualization. \textbf{Author Two, Author Three, Author Four:} Validation, Writing -- review \& editing.
+Contributor roles are withheld pending author confirmation.
 
 \section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
-During the preparation of this work, the authors used AI coding and editorial assistants to verify reproducibility scripts, enforce automated unit tests, and refine manuscript text. After using these tools, all authors reviewed, verified, and edited all calculations and text and take full responsibility for the publication.
+AI-assisted tools were used to inspect source tables, develop analysis code and revise the manuscript. Independent author verification is pending.
 
 \section*{Data Availability}
-All curated datasets, SQLite schema, audit overrides, and Python pipelines are openly archived in the project repository (Zenodo DOI pending release).
+The review materials include the curated tables and their provenance. Public deposition awaits author approval and review of third-party redistribution terms.
 
 \section*{Declaration of Competing Interest}
-The authors declare no known competing financial interests or personal relationships that could influence this work.
+Competing interests and funding require author confirmation before release.
 
 \section*{Related Work Disclosure}
-This manuscript represents the merged synthesis and systematic evidence appraisal of the project's 2010--2025 database. Companion manuscripts strictly address non-overlapping scopes: (1) a geospatial relational data descriptor detailing database engineering and schema invariants, and (2) a machine-learning spatial-block generalization stress-test across 55,668 HydroRIVERS reaches.
+Two companion manuscripts use the same records. One describes the database and station linkage. The other evaluates machine learning under spatial and temporal holdouts. These analyses share evidence and cannot independently replicate this synthesis.
 
 \bibliographystyle{elsarticle-harv}
 \bibliography{references}

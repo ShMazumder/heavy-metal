@@ -41,7 +41,7 @@ def evaluate_predictions(
     y_true_native: np.ndarray,
     y_pred_log: np.ndarray,
     eps: float = 1e-4,
-    smear_factor: float = 1.0,
+    smear_factor: float | np.ndarray = 1.0,
 ) -> dict[str, float]:
     """Compute comprehensive dual-scale regression accuracy metrics."""
     y_t = np.asarray(y_true_native, dtype=float)
@@ -49,7 +49,7 @@ def evaluate_predictions(
     y_log_p = np.asarray(y_pred_log, dtype=float)
 
     # Back-transform to native concentration scale with training-fold Duan smearing
-    y_native_p = np.clip((10.0 ** np.clip(y_log_p, -6.0, 6.0)) * smear_factor - eps, 0.0, None)
+    y_native_p = np.clip((10.0 ** np.clip(y_log_p, -6.0, 6.0)) * smear_factor, 0.0, None)
 
     if np.std(y_native_p) < 1e-12 or np.std(y_t) < 1e-12:
         rho = 0.0

@@ -29,5 +29,9 @@
   "literature/primary/P25_Islam_et_al_2017_Korotoa.pdf": "97014a206afd46314c8dc3d3dcd975332b0d8475a1decefb3a6799ebbb085ce8",
   "literature/primary/P26_Haque_et_al_2018_Padma.pdf": "2113adf7ceb0adca58b29649d5413f534d76c50ba262fb87656d3be8950c3408",
   "literature/primary/P27_Mortuza_2024_Padma.pdf": "de06e7b2db77654698abb38c0bed8dd7e7ed02865f26ffe522095a31e76d40f4",
-  "literature/primary/P28_Islam_et_al_2015_Korotoa.pdf": "730030877370a4cbaaae9a61dbd7aa2e8222c80b25f85d5f06f50a3d0eaf0c28"
+  "literature/primary/P28_Islam_et_al_2015_Korotoa.pdf": "730030877370a4cbaaae9a61dbd7aa2e8222c80b25f85d5f06f50a3d0eaf0c28",
+  "literature/supplements/P17_S1.pdf": "a334e1caa2d0d8b8c2165ded6be767e71e594099337b9cb6791edcdca02fabdb",
+  "data/raw/P17_supplement.csv": "57c8a990337bc6fec4c0a844ff7a922a1df3a3989975b2e44cc33f250e93da63",
+  "data/raw/pdf_errata_overrides.json": "6cc67c918e8f90972f46996632bff9509044d8f12dad267c61b3b7c8d4ff6af3",
+  "data/raw/pdf_station_values.csv": "31813e99523259d6ad6b36036d515794bc5a5287eb6992ea78ff2ba161d73cf5"
 }

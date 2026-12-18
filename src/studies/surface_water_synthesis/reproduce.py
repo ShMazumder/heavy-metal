@@ -47,7 +47,6 @@ RNG_SEED = 42
 rng = np.random.default_rng(RNG_SEED)
 
 os.makedirs('data/results/surface_water_synthesis', exist_ok=True)
-os.makedirs('manuscripts/surface_water_synthesis', exist_ok=True)
 
 print("=" * 75)
 print("STARTING PAPER 2 MASTER REPRODUCIBILITY PIPELINE (ROUND 3 AUDIT & SYNTHESIS)")
@@ -78,7 +77,7 @@ elements = ['As', 'Cd', 'Cr', 'Cu', 'Ni', 'Pb', 'Zn']
 metal_cols = [f"{el}_mg_L" for el in elements]
 
 # Identify heavy metal measuring records vs physicochemical records
-df_water['Has_Metals'] = df_water[metal_cols].notna().any(axis=1)
+df_water['Has_Metals'] = (df_water[metal_cols].notna().any(axis=1) | df_water.Censored_Flag.eq(1))
 n_total_records = len(df_water)
 n_metal_records = int(df_water['Has_Metals'].sum())
 n_physchem_records = n_total_records - n_metal_records
@@ -116,12 +115,9 @@ def cluster_bootstrap_ci(df, col, thresh, B=5000):
     if k_studies <= 1:
         exc = (valid[col] > thresh).mean()
         return exc, exc
-    by_study = {s: (grp[col] > thresh).values for s, grp in valid.groupby('Study_ID')}
-    boot_rates = []
-    for _ in range(B):
-        samp = rng.choice(studies, size=k_studies, replace=True)
-        cat_vals = np.concatenate([by_study[s] for s in samp])
-        boot_rates.append(cat_vals.mean())
+    counts = valid.assign(event=valid[col] > thresh).groupby("Study_ID", sort=False).event.agg(["sum","size"])
+    draws = rng.integers(0, k_studies, size=(B,k_studies))
+    boot_rates = counts["sum"].to_numpy()[draws].sum(axis=1) / counts["size"].to_numpy()[draws].sum(axis=1)
     return float(np.percentile(boot_rates, 2.5)), float(np.percentile(boot_rates, 97.5))
 
 def rma_proportions_logit(df, col, thresh):
@@ -1088,7 +1084,6 @@ ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=True,
 plt.tight_layout()
 
 fig.savefig('data/results/surface_water_synthesis/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/surface_water_synthesis/fig1_exceedance.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig1_exceedance.png (legend outside, ylim=110)")
 
@@ -1120,7 +1115,6 @@ axes[7].legend(handles=handles, loc='center', frameon=True, fontsize=11, title='
 plt.suptitle('Seasonal Contrast Dynamics of Heavy Metals in Bangladesh River Waters', fontsize=13, fontweight='bold', y=0.98)
 plt.tight_layout()
 fig.savefig('data/results/surface_water_synthesis/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/surface_water_synthesis/fig2_dilution.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig2_dilution.png")
 
@@ -1211,7 +1205,6 @@ ax.grid(linestyle=':', alpha=0.4)
 plt.tight_layout()
 
 fig.savefig('data/results/surface_water_synthesis/spatial_coverage_map.png', dpi=300, bbox_inches='tight')
-fig.savefig('manuscripts/surface_water_synthesis/fig3_spatial_coverage_map.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 print("Saved fig3_spatial_coverage_map.png (clean polygon clip with 15 candidate stations)")
 
@@ -1287,7 +1280,6 @@ ax_d.grid(axis='y', linestyle='--', alpha=0.5)
 
 plt.tight_layout()
 fig_ga.savefig('data/results/surface_water_synthesis/graphical_abstract.png', dpi=300, bbox_inches='tight')
-fig_ga.savefig('manuscripts/surface_water_synthesis/graphical_abstract.png', dpi=300, bbox_inches='tight')
 plt.close(fig_ga)
 print("Saved graphical_abstract.png (4 panels)")
 
@@ -1478,8 +1470,6 @@ def make_macro_file(filepath):
     with open(filepath, 'w') as f:
         f.write('\n'.join(lines) + '\n')
 
-make_macro_file('manuscripts/surface_water_synthesis/results_macros.tex')
-print("Saved manuscripts/surface_water_synthesis/results_macros.tex")
 
 print("=" * 75)
 print("PAPER 2 REPRODUCIBILITY PIPELINE COMPLETED SUCCESSFULLY!")

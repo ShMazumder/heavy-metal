@@ -12,11 +12,12 @@
 \input{results_macros.tex}
 
 \title{\textbf{Supplementary Information}\\[0.4em]
-\large What Published River Metal Data in Bangladesh Can and Cannot Support: Systematic Evidence Appraisal, Statutory Screening Under ECR 2023, and Hydrographic Deficits}
+\large River metals in Bangladesh across 28 published articles: measurement comparability, benchmark sensitivity and spatial gaps}
 
-\author{Author One, Author Two, Author Three, Author Four}
+\author{Anonymous review copy}
 \date{}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 
@@ -26,14 +27,14 @@ Prasad and Bose's Heavy Metal Pollution Index ($\mathrm{HPI}$) defines unit weig
 \begin{equation}
 \mathrm{HPI} = \frac{\sum_{i=1}^n W_i Q_i}{\sum_{i=1}^n W_i} = \frac{100 \sum_{i=1}^n (M_i / S_i^2)}{\sum_{i=1}^n (1 / S_i)}.
 \end{equation}
-Because both weight and sub-index scale inversely with the statutory limit $S_i$, each metal's numerator contribution scales quadratically with $M_i / S_i^2$. Under WHO limits (Cd = 0.003~mg/L, Pb = 0.010~mg/L, As = 0.010~mg/L, Cr = 0.050~mg/L), Core-4 linear weight shares are Cd (\HpiCdWeightSharePct\%), Pb (\HpiPbWeightSharePct\%), As (\HpiAsWeightSharePct\%), and Cr (\HpiCrWeightSharePct\%), placing \textbf{\HpiCdPbWeightSharePct\% of linear weight} and \textbf{\HpiCdPbRealizedSharePct\% of median realized score} on Cd and Pb (full Core-4 $N=\HpiCoreFourN$ median: \HpiCoreFourMedian, IQR \HpiCoreFourIqr, \HpiCoreFourShareAboveHundred\% $> 100$; Spearman $\rho = \HpiHeiSpearmanRho$ against unweighted $\mathrm{HEI}$ median \HeiMedian). Adding Cu ($S=2.0\text{ mg/L}, 1/S^2=0.25$) or Zn ($S=3.0\text{ mg/L}, 1/S^2=0.11$) suppresses their numerator scaling by roughly $10^6\times$ relative to Cd ($1/S^2 = 111{,}111$), demonstrating why median scores across identical $N=\HpiCommonThreeFiveN$ subsets remain virtually unchanged between Core-4 (\HpiCommonSubsetCoreFourMedian), Core-5 (\HpiCommonSubsetCoreFiveMedian), and All-7 (\HpiCommonSubsetAllSevenMedian).
+Because both weight and sub-index scale inversely with the reference value $S_i$, each metal's numerator contribution is proportional to $M_i / S_i^2$. Under WHO limits (Cd = 0.003~mg/L, Pb = 0.010~mg/L, As = 0.010~mg/L, Cr = 0.050~mg/L), Core-4 linear weight shares are Cd (\HpiCdWeightSharePct\%), Pb (\HpiPbWeightSharePct\%), As (\HpiAsWeightSharePct\%), and Cr (\HpiCrWeightSharePct\%), placing \textbf{\HpiCdPbWeightSharePct\% of linear weight} and \textbf{\HpiCdPbRealizedSharePct\% of median realized score} on Cd and Pb (full Core-4 $N=\HpiCoreFourN$ median: \HpiCoreFourMedian, IQR \HpiCoreFourIqr, \HpiCoreFourShareAboveHundred\% $> 100$; Spearman $\rho = \HpiHeiSpearmanRho$ against unweighted $\mathrm{HEI}$ median \HeiMedian). Adding Cu ($S=2.0\text{ mg/L}, 1/S^2=0.25$) or Zn ($S=3.0\text{ mg/L}, 1/S^2=0.11$) suppresses their numerator scaling by roughly $10^6\times$ relative to Cd ($1/S^2 = 111{,}111$), demonstrating why median scores across identical $N=\HpiCommonThreeFiveN$ subsets remain virtually unchanged between Core-4 (\HpiCommonSubsetCoreFourMedian), Core-5 (\HpiCommonSubsetCoreFiveMedian), and All-7 (\HpiCommonSubsetAllSevenMedian).
 
 \section*{Supplementary Note S2: Censoring Sensitivity, HydroRIVERS Gap Reaches, and Non-Random Fe Normalization}
 
 \begin{itemize}
-    \item \textbf{Non-Detect Censoring Handling:} Twenty-three surface-water rows and two bed-sediment rows carry explicit left-censoring flags (\texttt{Censored\_Flag = 1}, with numerical LODs tracked per element). Complete sensitivity sweeps comparing Complete-Case Detection against Zero, $\mathrm{LOD}/2$, $\mathrm{LOD}/\sqrt{2}$, and $\mathrm{LOD}$ substitutions are distributed in \texttt{data/results/surface\_water\_synthesis/censored\_sensitivity\_summary.csv}.
-    \item \textbf{Non-Random Fe-Normalized Sediment Enrichment Sensitivity ($N=\FeSensitivityMaxN$):} Across all 250 deduplicated bed-sediment records, Al was reported in $0/250$ records and Fe was reported in only two Buriganga-corridor studies (\texttt{P02}: $n=15$, median Fe $12{,}885\ \text{mg/kg}$; \texttt{P04}: $n=20$, median Fe $4{,}265\ \text{mg/kg}$). Because these two studies are non-randomly situated inside Greater Dhaka's most polluted corridor, Fe-normalized Enrichment Factors ($\mathrm{EF} = (M_i / \mathrm{Fe}_i)/(M_{\mathrm{UCC}} / 30{,}890)$) reflect severe localized contamination (\texttt{P02/P04}: Cr median EF = \FeSensitivityCrMedEf, Pb = 7.67, Ni = 9.80, Cu = 8.19, Zn = 2.45; \texttt{P02}-only $n=15$: Cd = \FeSensitivityCdMedEf, As = 32.11) rather than national sediment background enrichment.
-    \item \textbf{Supporting Machine-Readable CSV Supplements:} Full study reconciliation (\texttt{supplement\_s0\_study\_reconciliation.csv}), active water metadata (\texttt{supplement\_s1\_studies.csv}), site provenance (\texttt{supplement\_s2\_site\_provenance.csv}), seasonal contrasts (\texttt{seasonal\_within\_study\_contrasts.csv}), 15 priority gap HydroRIVERS coordinates (\texttt{priority\_future\_monitoring\_stations.csv}), and full 5--50~km coverage tables are archived in \texttt{data/results/surface\_water\_synthesis/} and \texttt{data/results/systematic\_evidence\_map/}.
+    \item \textbf{Censoring.} Twenty-six water and four sediment rows carry censoring flags. We excluded censored points from quantified denominators. Two reported upper limits for lead (0.020 mg/L) exceed the 0.010 mg/L reference. Counting both observations as below or above the reference gives 117/135 to 119/135 for this particular sensitivity. Other missing measurements remain excluded.
+    \item \textbf{Iron normalization.} Only P02 and P04 provided comparable sediment iron values ($N=\FeSensitivityMaxN$). We divided each metal-to-iron ratio by the corresponding crustal ratio. Median enrichment factors were \FeSensitivityCrMedEf\ for chromium and \FeSensitivityCdMedEf\ for cadmium. Cadmium was available only in P02 in this subset. These two surveys cannot establish a national background.
+    \item \textbf{Supporting files.} The accompanying CSV tables give study and site provenance, seasonal comparisons, panel membership, candidate monitoring locations and network proximity. The proposed sites have not been field validated.
 \end{itemize}
 
 \end{document}
