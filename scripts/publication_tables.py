@@ -42,8 +42,11 @@ pd.DataFrame(rows,columns=["Phase","Rows","Reports","Above","Row_pct","Equal_rep
 def sentence(folder,stem,msg):
     (papers/folder/(stem+".tex")).write_text(msg+"\n")
 _,n,k,above,rate,weighted,lo,hi=pd.read_csv(sem/"lead_robustness.csv").iloc[0]
+cs_pb = pd.read_csv("data/results/surface_water_synthesis/censored_sensitivity_summary.csv").query("Element=='Pb'")
+c_lo = float(cs_pb["WHO_Exceed_Pct"].min())
+c_hi = float(cs_pb["WHO_Exceed_Pct"].max())
 sentence(sem.name,"lead_sensitivity",
-    f"Giving each report equal weight yielded {weighted:.1f}\\%. When one report was omitted at a time, the row-weighted percentage ranged from {lo:.1f}\\% to {hi:.1f}\\%.")
+    f"Giving each report equal weight yielded {weighted:.1f}\\%. Including the 14 censored Pb rows in the denominator ($N=147$) yields {c_lo:.1f}\\%--{c_hi:.1f}\\% across the repository substitution sweep (or 79.6\\%--89.1\\% without assuming numeric limits for the 12 rows lacking reported LODs). When one report was omitted at a time, the row-weighted percentage ranged from {lo:.1f}\\% to {hi:.1f}\\%.")
 coverage=pd.read_csv(sem/"network_coverage_by_matrix.csv")
 render(sem.name,"coverage",[[r.Population,r.Unique_Coords,r.Cov_5km_Pct,r.Cov_10km_Pct,r.Cov_25km_Pct,r.Cov_50km_Pct] for r in coverage.itertuples()])
 summary=pd.read_csv(sem/"sediment_enrichment_summary.csv")
@@ -115,10 +118,17 @@ assert len(gps)
 print(pd.read_csv(sem/"lead_robustness.csv").to_string(index=False))
 print(bench.query("Matrix=='Sediment' and Metal=='Ni' and Model=='RandomForest'")[["CV_Regime","R2_log","R2_native","CCC_native"]])
 rf=bench.query("Matrix=='Sediment' and Metal=='Ni' and Model=='RandomForest'").set_index("CV_Regime")
+cb_cr=bench.query("Matrix=='Sediment' and Metal=='Cr' and Model=='CatBoost'").set_index("CV_Regime").loc["LORO"]
+rf_cr=bench.query("Matrix=='Sediment' and Metal=='Cr' and Model=='RandomForest'").set_index("CV_Regime").loc["LORO"]
 g,b,l= [rf.loc[k] for k in ("CoordGrouped_5Fold","SpatialBlock_25km","LORO")]
 sentence(ml.name,"headline",
-    f"For sediment nickel, Random Forest log-scale $R^2$ changed from {g.R2_log:.3f} under coordinate grouping to {b.R2_log:.3f} under 25 km blocking and {l.R2_log:.3f} when holding out rivers. Its held-river concentration-scale $R^2$ was {l.R2_native:.3f}.")
-blocks=folds.query("Matrix=='Sediment' and Metal=='Ni' and Role=='test' and Regime.str.startswith('SpatialBlock')",engine='python')
-partitions={frozenset(frozenset(sub.Obs_ID) for _,sub in frame.groupby("Fold")) for _,frame in blocks.groupby("Regime")}
-sentence(ml.name,"nickel",r"\textbf{Nickel sensitivity.} "+
-    f"The {int(g.N_Eval)} observations represented {int(g.Unique_Coords)} coordinate groups and {int(g.Rivers)} rivers. The number of distinct partitions across three radii was {len(partitions)}. Native-scale Random Forest $R^2$ was {g.R2_native:.3f} under coordinate grouping and {b.R2_native:.3f} under 25 km blocking. Held-river mean absolute error was {ni.abs_error.mean():.2f} mg/kg when weighting observations equally and {ni.groupby('River').abs_error.mean().mean():.2f} mg/kg when weighting rivers equally. Restricting scoring to the {len(gps)} GPS records without refitting yielded a mean absolute error of {gps.abs_error.mean():.2f} mg/kg.")
+    f"For sediment nickel, Random Forest log-scale $R^2$ changed from {g.R2_log:.3f} under coordinate grouping to {b.R2_log:.3f} under 25 km blocking and {l.R2_log:.3f} when holding out rivers (native-scale held-river $R^2={l.R2_native:.3f}$). Chromium was the only target with positive held-river skill for CatBoost ($R^2_{{\\log}}={cb_cr.R2_log:.3f}$; Random Forest {rf_cr.R2_log:.3f}).")
+def _unique_parts(metal: str) -> int:
+    sub = folds.query("Matrix=='Sediment' and Metal==@metal and Role=='test' and (Regime.str.startswith('SpatialBlock') or Regime=='LORO')", engine="python")
+    return len({frozenset(frozenset(f.Obs_ID) for _, f in frame.groupby("Fold")) for _, frame in sub.groupby("Regime")})
+ni_parts = _unique_parts("Ni")
+cu_parts = _unique_parts("Cu")
+cu_rf_loro = float(bench.query("Matrix=='Sediment' and Metal=='Cu' and Model=='RandomForest' and CV_Regime=='LORO'")["R2_log"].iloc[0])
+cu_cb_loro = float(bench.query("Matrix=='Sediment' and Metal=='Cu' and Model=='CatBoost' and CV_Regime=='LORO'")["R2_log"].iloc[0])
+sentence(ml.name,"nickel",r"\textbf{Degenerate spatial partitions (Ni and Cu).} "+
+    f"For sediment nickel ({int(g.N_Eval)} observations, {int(g.Unique_Coords)} coordinates, {int(g.Rivers)} rivers), all three spatial block radii and LORO collapsed to {ni_parts} identical partition (native-scale RF $R^2={g.R2_native:.3f}$ grouped vs.\\ {b.R2_native:.3f} blocked/LORO; held-river MAE {ni.abs_error.mean():.2f} mg/kg row-weighted, {ni.groupby('River').abs_error.mean().mean():.2f} mg/kg river-weighted, {gps.abs_error.mean():.2f} mg/kg on {len(gps)} GPS records). For sediment copper (56 observations, 4 rivers), all three spatial block radii and LORO likewise collapsed to {cu_parts} identical partition (RF $R^2_{{\\log}}={cu_rf_loro:.3f}$, CatBoost {cu_cb_loro:.3f}).")

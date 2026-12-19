@@ -1,5 +1,8 @@
 # Supplementary Table S1: Master Catalog of 28 Audited Historical Peer-Reviewed Studies
 
+> [!WARNING]
+> **HISTORICAL PRE-AUDIT SNAPSHOT (557 obs / 222 stations / 85 georeferenced):** Superseded at commit `3664121`. Current authoritative tables are [studies.csv](../../data/processed/studies.csv), [study_extraction_evidence.csv](../../data/processed/study_extraction_evidence.csv), and [source_crosswalk.csv](../../docs/audits/source_crosswalk.csv).
+
 **Project:** National Heavy Metal Geochemical & Water Quality Assessment of Bangladesh  
 **Synthesis Scope:** 557 verified observations (289 sediment assays, 268 water assays) across 12 major river systems  
 **Publication Period:** 2010–2024 (Primary focus: 2010–2022)  

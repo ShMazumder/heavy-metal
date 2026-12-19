@@ -1,5 +1,8 @@
 # Brutal Forensic Audit, Comparative Literature Study, Candidate Eligibility Ranking & Publication Roadmap (Verified & Remediated)
 
+> [!WARNING]
+> **HISTORICAL / SUPERSEDED (predates commit `3664121`):** Counts (`503`, `211`, `88`, `26` campaigns, `Ni 0.3865–0.4283`, `26.55%` AOA) describe a pre-audit snapshot and are **superseded**. See [REVIEW_STATUS.md](REVIEW_STATUS.md), [RELEASE_NOTES.md](RELEASE_NOTES.md), and [PHASE_1_AUTHOR_TASKS.md](../PHASE_1_AUTHOR_TASKS.md) for current authoritative status.
+
 **Repository:** `ShMazumder/heavy-metal` (Base commit audited: `4ded1eb` / `48c8a6f`; Phase 0–4 remediated workspace: `2026-12-15`)  
 **Scope:** End-to-end verification and remediation across primary source PDFs (`P01.pdf`–`P28.pdf`), SQLite/CSV/Parquet databases (`heavy_metal.db`), HydroSHEDS snapping (`hydrorivers_bangladesh.gpkg`), all reproduction & ML pipelines, active vs. retired manuscripts, BibTeX metadata against Crossref/Web/Google Scholar/Scopus, and submission ZIP archives.
 

@@ -27,16 +27,22 @@ cp data/processed/studies.parquet data/processed/stations.parquet data/processed
 
 cp data/processed/station_value_corrections.csv docs/audits/additional_table_checks.csv docs/audits/source_crosswalk.csv docs/audits/RELEASE_NOTES.md "$OUTDIR/"
 
-# GIS layers
-# Exclude the legacy prediction layer in the input GeoPackage.
+# GIS layers (mask raw bounding-box clip strictly to Bangladesh polygon & strip legacy prediction layer)
 .venv/bin/python - "$OUTDIR" <<'PYGIS'
+import json
 from pathlib import Path
 import sys
 import geopandas as gpd
+import shapely
+from shapely.geometry import shape
 layer="hydrorivers_bangladesh"
 r=gpd.read_file("data/raw/"+layer+".gpkg",layer=layer)
 assert len(r)==55668
-r.to_file(Path(sys.argv[1])/(layer+".gpkg"),layer=layer,driver="GPKG",index=False)
+bd_geom = shape(json.loads(Path("data/raw/bangladesh_boundary.geojson").read_text(encoding="utf-8"))["geometry"])
+pts = r.geometry.representative_point()
+r_bd = r.loc[shapely.contains_xy(bd_geom, pts.x.to_numpy(), pts.y.to_numpy())].copy().reset_index(drop=True)
+assert 23800 <= len(r_bd) <= 24000, len(r_bd)
+r_bd.to_file(Path(sys.argv[1])/(layer+".gpkg"),layer=layer,driver="GPKG",index=False)
 PYGIS
 cp data/raw/bangladesh_boundary.geojson "$OUTDIR/"
 

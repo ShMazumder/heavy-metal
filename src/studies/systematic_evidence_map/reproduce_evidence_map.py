@@ -339,11 +339,8 @@ ax.annotate("", xy=(5.3, 5.8), xytext=(4.8, 5.8), arrowprops=arrow)
 ax.annotate("", xy=(3, 2.8), xytext=(4.0, 2.2), arrowprops=arrow)
 ax.annotate("", xy=(5.3, 3.6), xytext=(4.8, 3.6), arrowprops=arrow)
 
-plt.tight_layout()
-fig.savefig(f"{FIG_DIR}/fig1_prisma.png", dpi=300)
-fig.savefig(f"{OUT_DIR}/fig1_prisma_roses.png", dpi=300)
-plt.close()
-print("Saved fig1_prisma.png (PRISMA 2020 / ROSES flow diagram with 2010–2025 search window)")
+# Note: Reconstructed PRISMA flow estimates are archived historically (not emitted into active manuscript).
+print("Skipping active PRISMA flow diagram export (fixed-corpus edition; original screening logs unavailable).")
 
 # Figure 2: 8-Domain Quality Appraisal Matrix Heatmap
 fig, ax = plt.subplots(figsize=(12, 10), dpi=300)
@@ -373,7 +370,7 @@ ax.set_yticklabels([f"{r['Study_ID']} ({r['Author_Year'].split(',')[0]})" for _,
 
 cbar = fig.colorbar(cax, ticks=[0.33, 1.0, 1.66], fraction=0.03, pad=0.04)
 cbar.ax.set_yticklabels(['Low / Unstated', 'Moderate / Partial', 'High / Robust'], fontsize=10, fontweight='bold')
-ax.set_title("8-Domain CEE / ROSES Critical Appraisal Matrix Across All 28 Studies", fontsize=13, fontweight='bold', pad=40)
+ax.set_title("8-Domain CEE Critical Appraisal Matrix Across All 28 Source Articles", fontsize=13, fontweight='bold', pad=40)
 
 plt.tight_layout()
 fig.savefig(f"{FIG_DIR}/fig2_quality_heatmap.png", dpi=300)
@@ -424,19 +421,22 @@ bar_colors = [colors[m] for m in df_riv['Matrix_Type']]
 bars = ax1.barh(y_pos, df_riv['Studies_Count'], color=bar_colors, edgecolor='black', linewidth=0.8, height=0.65)
 ax1.set_yticks(y_pos)
 ax1.set_yticklabels(df_riv['River'], fontsize=11, fontweight='bold')
-ax1.set_xlabel('Number of Independent Published Investigations (k)', fontsize=11, fontweight='bold')
-ax1.set_title('(A) Literature Surveillance Density by River Basin\n(Extreme Hyper-Clustering in Industrial Dhaka Corridor)', fontsize=12, fontweight='bold')
-ax1.set_xlim(0, max(df_riv['Studies_Count']) + 1.5)
+ax1.set_xlabel('Retained Reports Appearing in River (k)', fontsize=11, fontweight='bold')
+ax1.set_title('(A) Retained Reports and Station Records by River\n(Multi-river reports counted in each sampled river)', fontsize=12, fontweight='bold')
+ax1.set_xlim(0, max(df_riv['Studies_Count']) + 4.2)
 ax1.grid(axis='x', linestyle='--', alpha=0.5)
 
 # Annotate bars with physical station counts
 for i, bar in enumerate(bars):
+    k_rep = int(bar.get_width())
     stn_tot = df_riv.iloc[i]['Physical_Stations']
     geo = df_riv.iloc[i]['Georeferenced_Stations']
     desc = df_riv.iloc[i]['Descriptive_Stations']
+    rep_lbl = "report" if k_rep == 1 else "reports"
+    site_lbl = "site" if stn_tot == 1 else "sites"
     ax1.text(bar.get_width() + 0.15, bar.get_y() + bar.get_height()/2.0,
-             f"{int(bar.get_width())} studies ({stn_tot} sites: {geo} geo, {desc} desc)",
-             va='center', fontsize=8.5, fontweight='bold', color='#263238')
+             f"{k_rep} {rep_lbl} ({stn_tot} {site_lbl}: {geo} geo, {desc} desc)",
+             va='center', fontsize=8.3, fontweight='bold', color='#263238')
 
 # Custom legend for Panel A
 legend_elements = [
@@ -502,9 +502,9 @@ c_sed = compute_cov_stats(coords_sed_m)
 c_all = compute_cov_stats(coords_all_m)
 
 populations = [
-    f'Surface Water Trace Metals\n(N={len(coords_water_m)} unique coords)',
-    f'Bed Sediment Trace Metals\n(N={len(coords_sed_m)} unique coords)',
-    f'All Compiled Literature\n(N={len(coords_all_m)} unique coords)'
+    f'Surface Water\nMetals (N={len(coords_water_m)})',
+    f'Bed Sediment\nMetals (N={len(coords_sed_m)})',
+    f'All Compiled\nLiterature (N={len(coords_all_m)})'
 ]
 
 cov_10km = [c_wat[1], c_sed[1], c_all[1]]
@@ -546,11 +546,11 @@ autolabel(rects1)
 autolabel(rects2)
 autolabel(rects3)
 
-# Highlight surveillance gap annotation
-unmon_25 = round(100.0 - c_all[2], 1)
-unmon_10 = round(100.0 - c_all[1], 1)
-ax2.text(2, 63, f"{unmon_25:.1f}% Major Network\nUNREPORTED at 25 km\n({unmon_10:.1f}% Unreported at 10 km)",
-         ha='center', va='bottom', fontsize=9.5, fontweight='bold', color='#B71C1C',
+# Highlight surveillance gap annotation (water headline + all-literature context)
+unmon_wat_25 = round(100.0 - c_wat[2], 1)
+unmon_all_25 = round(100.0 - c_all[2], 1)
+ax2.text(1.92, 62, f"Unreported at 25 km:\nWater: {unmon_wat_25:.1f}%\nAll literature: {unmon_all_25:.1f}%",
+         ha='center', va='bottom', fontsize=9.2, fontweight='bold', color='#B71C1C',
          bbox=dict(boxstyle="round,pad=0.4", fc="#FFEBEE", ec="#B71C1C", lw=1.2))
 
 ax2.legend(loc='upper left', fontsize=9, frameon=True)

@@ -68,7 +68,7 @@ River networks of developing deltaic nations face acute environmental pressures 
 Despite substantial empirical monitoring on heavy metal pollution in Bangladeshi rivers published between 2010 and 2025, existing datasets suffer from severe fragmentation and usability barriers:
 \begin{enumerate}
     \item \textbf{Isolated Static Formats:} Concentration measurements are locked within unstructured tables in supplementary PDFs, preventing automated ingestion, meta-analysis, or large-scale machine learning.
-    \item \textbf{Inconsistent Georeferencing \& Cross-Basin Collisions:} Published sampling locations often lack verified coordinates or reuse identical local station identifiers across distinct rivers (e.g., station identifiers P08\_S1 through S5 recycled across five separate rivers in one article). Unchecked string joins cause artificial data conflation across geographically disparate basins.
+    \item \textbf{Inconsistent Georeferencing \& Cross-Basin Collisions:} Published sampling locations often lack verified coordinates or reuse identical local station identifiers across distinct rivers (e.g., station identifier \texttt{P08\_S1} recycled across five separate rivers in one article). Unchecked string joins cause artificial data conflation across geographically disparate basins.
     \item \textbf{Absence of Fluvial Topological Routing:} Conventional environmental mapping investigations typically interpolate river water and sediment metals using two-dimensional planar Euclidean methods (such as Ordinary Kriging or Inverse Distance Weighting). However, rivers are directed dendritic networks governed by upstream flow accumulation, catchment topography, and stream order \citep{Lehner2013}. Planar interpolation creates severe boundary artifacts across dry landmasses and between hydrologically disconnected basins.
     \item \textbf{Fraction Confounding, Duplicate Campaigns, and Censoring:} Existing literature frequently fails to distinguish between dissolved aqueous fractions ($<0.45\ \mu\text{m}$ filtered) and total recoverable digestions, mixes DTPA-extractable fractions with total acid-digested sediment concentrations, replicates identical campaign matrices across papers, or coerces below-detection-limit (\texttt{BDL}) strings to silent missing values or unflagged zeros.
 \end{enumerate}
@@ -139,7 +139,7 @@ The primary files and structured relational tables are summarized in Table~\ref{
 \caption{Primary data files and database tables provided in the heavy metal repository.}
 \label{tab:manifest}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllp{7cm}}
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{6.8cm}}
 \toprule
 File Path & Format & Records & Description \\
 \midrule
@@ -152,9 +152,9 @@ File Path & Format & Records & Description \\
 \texttt{data/processed/station\_hydrorivers\_matched.csv} & CSV / Parquet & 92 rows, 20 cols & Metric UTM 45N topological reach join table with \texttt{HYRIV\_ID} and snapping distances \\
 \texttt{data/processed/study\_extraction\_evidence.csv} & CSV / Parquet & 28 rows, 28 cols & CEE 8-domain evidence extraction matrix with station counts, unique coords, and QA/QC fields \\
 \texttt{data/processed/prisma\_screening\_records.csv} & CSV / Parquet & 16 rows, 6 cols & Retrospective estimates with explicit \texttt{Provenance\_Type} attribution \\
-\texttt{campaign\_duplicates\_excluded.csv} & CSV / Parquet & 20 rows, 87 cols & Cross-article exclusions with retained identifiers \\
-\texttt{within\_study\_clones\_excluded.csv} & CSV & 42 rows, 86 cols & Within-article exclusions \\
-\texttt{data/raw/hydrorivers\_bangladesh.gpkg} & GeoPackage & 55,668 reaches & Clipped national HydroRIVERS v1.0 stream network (containing 2,224 major reaches with Strahler $\ge 4$, $Q \ge 50\text{ m}^3/\text{s}$) \\
+\texttt{data/processed/campaign\_duplicates\_excluded.csv} & CSV / Parquet & 20 rows, 87 cols & Cross-article exclusions with retained identifiers \\
+\texttt{data/processed/within\_study\_clones\_excluded.csv} & CSV & 42 rows, 86 cols & Within-article exclusions \\
+\texttt{data/raw/hydrorivers\_bangladesh.gpkg} & GeoPackage & 55,668 bbox (23,828--23,841 BD) & HydroRIVERS v1.0 bounding-box source (masked inside Bangladesh: 23,828 by vertex mean for ML/AOA, 23,841 by representative point for Fig.~1 and Zenodo; 2,224 major reaches with Strahler $\ge 4$, $Q \ge 50\text{ m}^3/\text{s}$) \\
 \bottomrule
 \end{tabular}%
 }
@@ -174,6 +174,7 @@ Table~\ref{tab:summary} provides summary statistics across all target trace meta
 Element & Medium & Unit & $N$ & Median & Mean & IQR & Min & Max \\
 \midrule
 \tableinput concentrations.tex 
+\multicolumn{9}{l}{\footnotesize Note: Water Cd minimum displays 0.0000 at four decimals; exact reported minimum is 0.00001~mg/L (P18 S1/S2 Summer), not zero.} \\
 \bottomrule
 \end{tabular}%
 }
@@ -244,7 +245,7 @@ print(pb_summary)
 The accompanying Python scripts build the database, check the exported tables and reproduce the summaries.
 
 \section*{Data Availability}
-The review materials include the curated tables and their provenance. Public deposition awaits author approval and review of third-party redistribution terms.
+The review materials include the curated tables and their provenance. Public deposition awaits author approval and review of third-party redistribution terms. Note: the included \texttt{main.docx} is a working Pandoc export; final submission to \textit{Data in Brief} requires pasting into Elsevier's mandatory Word template (\textit{Specifications Table}, \textit{Value of the Data}, \textit{Data Description}, \textit{Experimental Design, Materials and Methods}, and \textit{Limitations}).
 
 \section*{CRediT Authorship Contribution Statement}
 Contributor roles are withheld pending author confirmation.

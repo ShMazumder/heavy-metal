@@ -1,0 +1,32 @@
+name: Reproducibility Checks
+
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Smoke-check required imports and scikit-learn API
+        run: |
+          python -c "import numpy, pandas, scipy, geopandas, shapely, pyproj, sklearn, catboost, xgboost, lightgbm, shap, openpyxl, pypdf, statsmodels, pykrige, optuna, yaml, PIL; from sklearn.metrics import root_mean_squared_error; print('Imports OK')"
+
+      - name: Run unit tests (no copyrighted PDFs required)
+        run: python -m unittest discover -s tests -v

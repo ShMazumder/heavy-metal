@@ -1,8 +1,9 @@
 export OMP_NUM_THREADS := 1
 export OPENBLAS_NUM_THREADS := 1
 export MPLBACKEND := Agg
-PYTHON := .venv/bin/python
-TEX_PATH := PATH="/Library/TeX/texbin:$(PATH)"
+PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; elif command -v python3 >/dev/null 2>&1; then command -v python3; else command -v python; fi)
+PDFLATEX ?= $(shell command -v pdflatex || if [ -x /Library/TeX/texbin/pdflatex ]; then echo /Library/TeX/texbin/pdflatex; else echo pdflatex; fi)
+BIBTEX ?= $(shell command -v bibtex || if [ -x /Library/TeX/texbin/bibtex ]; then echo /Library/TeX/texbin/bibtex; else echo bibtex; fi)
 
 .PHONY: help db studies pdfs bundles test all
 
@@ -25,9 +26,9 @@ studies:
 pdfs:
 	$(PYTHON) scripts/descriptor_word.py
 	set -e; for dir in systematic_evidence_map geospatial_data_descriptor sediment_spatial_ml; do \
-		(cd manuscripts/$$dir && $(TEX_PATH) pdflatex -halt-on-error -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) bibtex main > /dev/null && $(TEX_PATH) pdflatex -halt-on-error -interaction=nonstopmode main.tex > /dev/null && $(TEX_PATH) pdflatex -halt-on-error -interaction=nonstopmode main.tex > /dev/null); \
+		(cd manuscripts/$$dir && $(PDFLATEX) -halt-on-error -interaction=nonstopmode main.tex > /dev/null && $(BIBTEX) main > /dev/null && $(PDFLATEX) -halt-on-error -interaction=nonstopmode main.tex > /dev/null && $(PDFLATEX) -halt-on-error -interaction=nonstopmode main.tex > /dev/null); \
 	done
-	(cd manuscripts/systematic_evidence_map && $(TEX_PATH) pdflatex -halt-on-error -interaction=nonstopmode supplement.tex > /dev/null && $(TEX_PATH) pdflatex -halt-on-error -interaction=nonstopmode supplement.tex > /dev/null)
+	(cd manuscripts/systematic_evidence_map && $(PDFLATEX) -halt-on-error -interaction=nonstopmode supplement.tex > /dev/null && $(PDFLATEX) -halt-on-error -interaction=nonstopmode supplement.tex > /dev/null)
 
 bundles:
 	bash scripts/package_submissions.sh

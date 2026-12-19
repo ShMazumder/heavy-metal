@@ -372,6 +372,49 @@ class TestManuscriptConsistency(unittest.TestCase):
                 expected_tex = str(v).replace("%", r"\%").replace("–", "--")
                 self.assertEqual(parsed[k], expected_tex, f"Macro mismatch for {folder}.{k}")
 
+    def test_active_docs_and_env_consistency(self):
+        import json
+
+        stale_patterns = [
+            r"\b503(?!\.\d)\b",
+            r"\b211(?!\.\d)\b",
+            r"88 georeferenced",
+            r"26 unique",
+            r"0\.3865",
+            r"26\.55%",
+            r"P08\\_S1 through S5",
+            r"`cv\\_folds`",
+            r"\bROSES\b",
+        ]
+        active_files = [
+            ROOT / "README.md",
+            ROOT / "docs" / "PHASE_1_AUTHOR_TASKS.md",
+            MANUSCRIPTS / "shared" / "submission_and_venue_guide.md",
+            MANUSCRIPTS / "systematic_evidence_map" / "main.tex",
+            MANUSCRIPTS / "geospatial_data_descriptor" / "main.tex",
+            MANUSCRIPTS / "sediment_spatial_ml" / "main.tex",
+        ]
+        for path in active_files:
+            txt = path.read_text(encoding="utf-8")
+            for pat in stale_patterns:
+                self.assertIsNone(re.search(pat, txt), f"Stale pattern {pat!r} found in {path}")
+
+        prisma = json.loads((ROOT / "data" / "results" / "systematic_evidence_map" / "prisma_flow_counts.json").read_text(encoding="utf-8"))
+        self.assertEqual(prisma["Included_Unique_Primary_Campaigns"], 25)
+        self.assertEqual(prisma["Included_Sediment_Only_Studies"], 9)
+
+        sem_res = json.loads((ROOT / "data" / "results" / "systematic_evidence_map" / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(sem_res["StudyWindowYears"], "2010--2025")
+
+        self.assertFalse((PROCESSED / "sediment_features_hydro.csv").exists())
+        self.assertFalse((PROCESSED / "water_features_hydro.csv").exists())
+
+        env_txt = (ROOT / "environment.yml").read_text(encoding="utf-8")
+        req_txt = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("python=3.12", env_txt)
+        self.assertIn("scikit-learn>=1.4.0", env_txt)
+        self.assertIn("scikit-learn>=1.4.0", req_txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

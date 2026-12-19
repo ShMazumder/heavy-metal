@@ -4,7 +4,7 @@ import subprocess, re, zipfile, xml.etree.ElementTree as ET
 base=Path("manuscripts/geospatial_data_descriptor")
 s=(base/"main.tex").read_text().replace(r"\tableinput concentrations.tex",(base/"concentrations.tex").read_text().strip())
 s=s.replace(r"\resizebox{\textwidth}{!}{%","").replace("\\end{tabular}%\n}","\\end{tabular}")
-s=s.replace(r"\begin{tabular}{lllp{7cm}}",r"\begin{tabular}{llll}")
+s=s.replace(r"\begin{tabular}{lll>{\raggedright\arraybackslash}p{6.8cm}}",r"\begin{tabular}{llll}")
 s=re.sub(r'\\(?:makeatletter|makeatother|let\\tableinput.*|setlength\{\\emergencystretch\}.*)','',s)
 s=s.replace(r'\ref{tab:manifest}','1').replace(r'\ref{tab:summary}','2')
 subprocess.run(["pandoc","-f","latex","--citeproc","--bibliography=references.bib","-o","main.docx"],cwd=base,input=s,text=True,check=True)

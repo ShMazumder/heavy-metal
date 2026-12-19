@@ -92,7 +92,8 @@ n_elig = int(df_prisma[df_prisma['Stage'] == 'Eligibility']['Records_Identified'
 n_excl_ft = int(df_prisma[df_prisma['Stage'] == 'Exclusion_Full_Text']['Records_Identified'].sum())
 n_incl = int(df_prisma[df_prisma['Stage'] == 'Included']['Records_Identified'].sum())
 
-n_sed_only_studies = int((df_ev['Sample_Types'].str.strip() == 'Sediment').sum())
+active_ev = df_ev[df_ev['Primary_Campaign_Included'].astype(bool)] if 'Primary_Campaign_Included' in df_ev.columns else df_ev
+n_sed_only_studies = int((active_ev['Sample_Types'].str.strip() == 'Sediment').sum())
 n_wat_metal_mask = df_water[['As_mg_L', 'Cr_mg_L', 'Cd_mg_L', 'Pb_mg_L', 'Cu_mg_L', 'Zn_mg_L', 'Ni_mg_L']].notna().any(axis=1)
 n_wat_metal_mask |= df_water.Censored_Flag.eq(1)
 n_wat_metal_assays = int(n_wat_metal_mask.sum())
@@ -168,7 +169,7 @@ df_sed_summary = pd.DataFrame(sed_results)
 df_sed_summary.to_csv(f"{OUT_DIR}/sediment_enrichment_summary.csv", index=False)
 print("Saved sediment_enrichment_summary.csv (with MacDonald et al. 2000 TEC/PEC SQGs)")
 
-# Non-random Fe-normalized Enrichment Factor sensitivity analysis (P02 & P04 Buriganga only; Al=0/250)
+# Non-random Fe-normalized Enrichment Factor sensitivity analysis (P02 & P04 Buriganga only; Al=0/242)
 fe_sub = df_sediment[df_sediment['Fe_mg_kg_dw'].notna() & (df_sediment['Fe_mg_kg_dw'] > 0)].copy()
 fe_ef_rows = []
 for el, b_val in SEDIMENT_UCC.items():
@@ -369,10 +370,8 @@ ax_p.annotate("", xy=(0.27, 0.53), xytext=(0.27, 0.61), arrowprops=arrow_kw)
 ax_p.annotate("", xy=(0.46, 0.47), xytext=(0.54, 0.47), arrowprops=arrow_kw)
 ax_p.annotate("", xy=(0.50, 0.33), xytext=(0.27, 0.41), arrowprops=arrow_kw)
 
-plt.tight_layout()
-fig_p.savefig(f"{OUT_DIR}/fig_prisma_2020_flow_diagram.png", dpi=300, bbox_inches='tight')
 plt.close(fig_p)
-print("Saved fig_prisma_2020_flow_diagram.png")
+print("Skipping fig_prisma_2020_flow_diagram.png export (fixed-corpus edition; archived in archive/legacy_figures/).")
 
 # Figure 2: Meta-Regression Odds Ratio Forest Plot
 stable = df_meta_reg.loc[df_meta_reg.Wald_P_Val.notna()].copy()

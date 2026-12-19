@@ -11,7 +11,6 @@ assert not db.execute("pragma foreign_key_check").fetchall()
 assert db.execute("pragma integrity_check").fetchone()[0]=="ok"
 tables={"water_data":"water_records","sediment_data":"sediment_records","station_hydrorivers_matched":"station_hydrorivers"}
 for path in base.glob("*.parquet"):
-    if path.stem.endswith("features_hydro"):continue
     name=tables.get(path.stem,path.stem)
     t=pd.read_parquet(path)
     sql=pd.read_sql_query(f'SELECT * FROM "{name}"',db)

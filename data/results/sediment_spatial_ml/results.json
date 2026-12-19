@@ -1,10 +1,10 @@
 {
   "MlTotalRows": "680",
-  "SedAoaReaches": "13,212",
-  "SedAoaPct": "23.73",
-  "SedAoaMaskedPct": "76.27",
-  "WatAoaReaches": "20,755",
-  "WatAoaPct": "37.28",
+  "SedAoaReaches": "11,513",
+  "SedAoaPct": "48.32",
+  "SedAoaMaskedPct": "51.68",
+  "WatAoaReaches": "17,195",
+  "WatAoaPct": "72.16",
   "PositiveLoroMetalsCount": "1",
   "RequiredLoroMetalsCount": "6",
   "MaxLoroRtwo": "0.206"

@@ -1,5 +1,8 @@
 # Comprehensive Guide: Training a Publication-Grade Heavy Metal Prediction Model
 
+> [!WARNING]
+> **HISTORICAL / SUPERSEDED (predates commit `3664121`):** This guide reflects an earlier multi-track plan and mentions *Hasi et al. (2025)*, barred journals (*STOTEN*, *Chemosphere*), and unmasked 10,000-iteration national risk forecasting. Do **not** cite metrics or venues from this file. For current status and rules, see [REVIEW_STATUS.md](../audits/REVIEW_STATUS.md), [paper5_analysis_plan.md](../audits/paper5_analysis_plan.md), and [PHASE_1_AUTHOR_TASKS.md](../PHASE_1_AUTHOR_TASKS.md).
+
 **Repository:** `ShMazumder/heavy-metal`  
 **Reference Literature:** [Hasi et al. (2025)](../../literature/comparative/Hasi_2025_Waste_Mgmt_Bull_Bangladesh_HM.pdf) (*Waste Management Bulletin*, 3, 100266; 2010–2024 multi-compartment synthesis of soil, water, crops, and sediments) and [Pandit et al. (2025)](../../literature/comparative/Pandit_2025_ESPR_Bangladesh_Rivers_Review.pdf) (*Environ. Sci. Pollut. Res.*, 32:10240–10257; 2001–2020 PRISMA review of 18 rivers).
 

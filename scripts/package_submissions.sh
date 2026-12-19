@@ -34,7 +34,7 @@ echo "Updated geospatial_data_descriptor_submission.zip"
 (
   cd manuscripts/sediment_spatial_ml
   zip -q -r ../submissions/sediment_spatial_ml_submission.zip \
-    main.pdf main.docx main.tex references.bib results_macros.tex \
+    main.pdf main.tex references.bib results_macros.tex \
     elsarticle.cls elsarticle-harv.bst \
     headline.tex nickel.tex validation.tex fig_cv_transferability.png fig_shap_drivers.png fig_aoa_coverage.png \
     cover_letter_jhm.md

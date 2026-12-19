@@ -1,5 +1,8 @@
 # Author onboarding guide and pre-submission workflow
 
+> [!IMPORTANT]
+> **SUPERSEDED BY [PHASE_1_AUTHOR_TASKS.md](PHASE_1_AUTHOR_TASKS.md) for current tasks.** Sample counts and ML numbers below (`503`, `211`, `88`, `26` campaigns, `Ni 0.3865–0.4283`) reflect pre-audit commit `6975e38` before source verification at `3664121` (`495` rows, `25` contributing reports, `203` station IDs, `92` matched / `73` coords; `Ni` collapsed to `-0.679` RF / `-0.095` CatBoost; composite risk suppressed). Use [PHASE_1_AUTHOR_TASKS.md](PHASE_1_AUTHOR_TASKS.md) for all author assignments.
+
 Repo: `ShMazumder/heavy-metal` (work branch for review: tag `v0.9-pre-audit` before edits)
 
 Welcome to the project. Before we finalize numbers or proofread text, we need to fix two things at once:

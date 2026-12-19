@@ -1295,7 +1295,7 @@ res_dict = {
     'TotalMetalStudies': str(n_studies_metal),
     'TotalPhyschemRecords': str(n_physchem_records),
     'TotalPhyschemStudies': str(n_studies_physchem),
-    'StudyWindowYears': '2010--2024',
+    'StudyWindowYears': '2010--2025',
     
     # Lead (Pb) Headline
     'LeadWhoExceedPct': str(df_exceed[df_exceed['Element']=='Pb']['WHO_Exceed_Pct'].values[0]),

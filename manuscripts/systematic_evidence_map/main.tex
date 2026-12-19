@@ -30,7 +30,7 @@
 \author{Anonymous review copy}
 
 \begin{abstract}
-How consistently can published river measurements describe metal concentrations in Bangladesh? We examined 28 articles, of which 25 contributed retained observations. Among 495 observation rows, 253 described surface water and 242 described sediment. Lead exceeded a reference concentration of 0.010 mg/L in 66 of 73 water records filtered before acidification, 33 of 38 coarse or unfiltered records and 18 of 22 post-digestion records. The pooled proportion (117/133) depends on the mix of methods and sampled corridors. For the selected major river network, \WaterCovTwentyFiveKmPct\% of length was assigned to reaches with vertex means within 25 km of a georeferenced water trace-metal observation. The corpus cannot establish national prevalence. Future sampling should pair explicit fraction definitions with station-level coordinates and analytical detection limits.
+How consistently can published river measurements describe metal concentrations in Bangladesh? Using a fixed corpus of 28 articles (25 contributing retained observations; 253 surface-water and 242 sediment rows), we examined measurement comparability, benchmark sensitivity, and spatial gaps. Among quantified lead records, 117 of 133 (88.0\%; report-equal weight 74.4\%) exceeded 0.010~mg/L, comprising 66/73 pre-acid filtered, 33/38 coarse or unfiltered, and 18/22 post-digestion records; retaining 14 censored rows in the denominator ($N=147$) yields 79.6\%--81.0\% across substitution scenarios (79.6\%--89.1\% without assuming numeric limits for 12 rows lacking reported LODs). Across the Bangladesh-masked major river network, \WaterCovTwentyFiveKmPct\% of length lay on reaches with vertex means within 25~km of a georeferenced water trace-metal observation. This fixed corpus cannot establish exhaustive retrieval or national prevalence. Future sampling should pair explicit fraction definitions with station coordinates and analytical detection limits.
 \end{abstract}
 
 \begin{highlights}
@@ -42,7 +42,7 @@ How consistently can published river measurements describe metal concentrations 
 \end{highlights}
 
 \begin{keyword}
-Heavy metals \sep Curated evidence map \sep Bengal Delta \sep Bangladesh ECR 2023 \sep Analytical comparability \sep HydroRIVERS
+Heavy metals \sep Fixed-corpus evidence map \sep Bengal Delta \sep Bangladesh ECR 2023 \sep Analytical comparability \sep HydroRIVERS
 \end{keyword}
 
 \end{frontmatter}
@@ -58,8 +58,8 @@ Recent literature compilations \citep[e.g.,][]{Bilal2023,Pandit2025,Proshad2025}
 We ask how measurement protocols and site selection constrain interpretation of the published river record. Five questions guide this assessment.
 \begin{enumerate}
     \item \textbf{RQ1 (Evidence Landscape \& Methodological Quality):} How are the \AuditedArticlesCount\ indexed field investigations (\PrimaryCampaignsCount\ contributing reports, \CombinedAssaysCount\ retained records) distributed temporally and geographically across the eight CEE critical appraisal domains?
-    \item \textbf{RQ2 (Analytical \& Phase Comparability):} To what extent do detection-limit reporting gaps, spectrometry class (Flame-AAS vs.\ GF-AAS/HG-AAS/ICP-MS), and filtration timing (0.45~$\mu\text{m}$ pre-acidification dissolved vs.\ total-recoverable or unfiltered digests) confound cross-study medians and meta-regression inference?
-    \item \textbf{RQ3 (Coordinate Precision \& Spatial Coverage Sensitivity):} Separating verifiable GPS sites (Tier~1) from proxy boxes/centroids (Tier~2), what proportion of Bangladesh's \TotalMajorLengthKm~km major HydroRIVERS network lies within 5, 10, 25, and 50~km (plus 25~km topological stream distance) of sites documented in indexed international studies?
+    \item \textbf{RQ2 (Analytical \& Phase Comparability):} To what extent do detection-limit reporting gaps, spectrometry class (Flame-AAS vs.\ GF-AAS/HG-AAS/ICP-MS), and filtration timing (0.45~$\mu\text{m}$ pre-acidification dissolved vs.\ total-recoverable or unfiltered digests) confound cross-study medians and exploratory univariable GEE contrasts?
+    \item \textbf{RQ3 (Coordinate Precision \& Spatial Coverage Sensitivity):} Separating verifiable GPS sites (Tier~1) from proxy boxes/centroids (Tier~2), what proportion of Bangladesh's \TotalMajorLengthKm~km major HydroRIVERS network lies within 5, 10, 25, and 50~km of sites documented in the fixed corpus?
     \item \textbf{RQ4 (Benchmark Realignment, Seasonality \& Ecological Benchmarks):} What exceedance rates hold in quality-filtered water subsets under WHO guidelines \citep{WHO2022}, FAO irrigation criteria \citep{FAO1985}, repealed ECR~1997 \citep{ECR1997}, and both ECR~2023 Drinking Water (\textit{Schedule~2 Kha}) and Inland Surface Water (\textit{Schedule~2 Ka-1}) tiers \citep{ECR2023}? How do paired seasonal contrasts compare with pooled patterns, why does HPI weighting collapse onto Cd and Pb, and what do consensus freshwater sediment toxicity thresholds (TEC/PEC; \citealp{MacDonald2000}) reveal relative to Upper Continental Crust baselines \citep{Wedepohl1995}?
     \item \textbf{RQ5 (Surveillance Priorities):} What minimum analytical, geospatial, and local/agency data integrations (DoE, BWDB, BanglaJOL) are required before national-scale monitoring claims are defensible?
 \end{enumerate}
@@ -84,7 +84,7 @@ We fit separate exploratory binomial generalized estimating equations for each c
 \subsection{Benchmark Screening, Seasonality, HPI Summary, and Sediment Benchmarks}
 We used the numerical thresholds in the analysis repository as screening scenarios drawn from drinking-water, irrigation and surface-water references \citep{WHO2022,FAO1985,ECR1997,ECR2023}. For each metal we divided the count strictly above a threshold by the number of quantified values. We resampled reports with replacement 5,000 times to form percentile intervals. Raw river samples differ from treated water, and the original articles do not consistently specify the fraction or species required by each standard. We therefore make no determination of legal compliance or individual exposure.
 
-For seasonality, pooled dry vs.\ wet comparisons and a tripartite hydroclimatic breakdown (winter, pre-monsoon, monsoon; Holm-Bonferroni corrected, \citealp{Holm1979}) were evaluated strictly alongside paired within-study Hartung--Knapp--Sidik--Jonkman (HKSJ) log-ratio meta-analyses ($k = 3\text{--}5$). Standard Core-4 Fixed-Panel $\mathrm{HPI}$ ($\mathrm{As, Cd, Cr, Pb}$, $N=\HpiCoreFourN$) and unweighted $\mathrm{HEI}$ \citep{Mohan1996,Prasad2001,Edet2002} were computed with exact $1/S_i^2$ algebraic decomposition detailed in Supplementary Note~S1.
+For seasonality, paired within-study Hartung--Knapp--Sidik--Jonkman (HKSJ) log-ratio meta-analyses ($k = 3\text{--}5$) summarize dry-to-wet contrasts (full seasonal tables remain in the companion CSV exports). Standard Core-4 Fixed-Panel $\mathrm{HPI}$ ($\mathrm{As, Cd, Cr, Pb}$, $N=\HpiCoreFourN$) and unweighted $\mathrm{HEI}$ \citep{Mohan1996,Prasad2001,Edet2002} were computed with exact $1/S_i^2$ algebraic decomposition detailed in Supplementary Note~S1.
 
 For sediment we report the fraction of quantified observations above the threshold and probable effect concentrations in \citet{MacDonald2000}. These freshwater values provide screening comparisons, particularly uncertain for estuarine sites. We also compare concentrations with crustal reference values. Neither comparison establishes biological effects. P27 has an ambiguous sediment unit heading. We show sensitivity to its exclusion in the released tables.
 
@@ -145,7 +145,7 @@ The appraisal in Figure~\ref{fig:quality_heatmap} and Table~\ref{tab:appraisal_s
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig2_quality_heatmap.png}
-\caption{Eight-domain CEE / ROSES methodological quality appraisal across all 28 audited peer-reviewed studies.}
+\caption{Eight-domain CEE methodological quality appraisal across all 28 source articles.}
 \label{fig:quality_heatmap}
 \end{figure}
 
@@ -204,7 +204,7 @@ Monitoring population & Locations & 5 km (\%) & 10 km (\%) & 25 km (\%) & 50 km 
 
 \subsection{RQ4: Benchmark Screening Under ECR 2023, Seasonality, HPI \& Sediment Toxicity}
 The WHO provisional drinking-water guideline for lead is 0.010 mg/L \citep{WHO2022}. The proportion above 0.010 mg/L among quantified Pb records was \LeadWhoExceedPct\% (article-cluster interval \LeadWhoClusterCi). Among pre-acid filtered records the proportion was \LeadConfirmedDissolvedWhoPct\%. P02 reported two values below 0.020 mg/L. Their relation to 0.010 mg/L is unknown.
-The quantified count consists of 66/73 pre-acid filtered, 33/38 coarse or unfiltered and 18/22 post-digestion records. Table~\ref{tab:exceedance} uses metal-specific denominators. Threshold changes compare scenarios applied to the same historical measurements.
+The quantified count consists of 66/73 pre-acid filtered, 33/38 coarse or unfiltered and 18/22 post-digestion records; 14 additional Pb rows are left-censored (12 lacking numeric LODs, 2 reported below 0.020~mg/L in P02). Table~\ref{tab:exceedance} uses quantified metal-specific denominators. Threshold changes compare scenarios applied to the same historical measurements (collected 2010--2022, largely before ECR~2023 took effect).
 \input{lead_sensitivity.tex}
 
 \input{campaign_sensitivity.tex}
@@ -268,7 +268,7 @@ Future surveys should document station locations, sampling fractions and detecti
 \small
 \caption{Operational surveillance blueprint transitioning from fragmented academic surveys to ECR~2023-ready national monitoring.}
 \label{tab:blueprint}
-\begin{tabularx}{\textwidth}{lXX}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
 Dimension & Observed Deficit in Indexed Literature & Surveillance Standard Required \\
 \midrule

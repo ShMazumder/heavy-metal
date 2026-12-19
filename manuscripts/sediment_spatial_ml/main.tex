@@ -72,7 +72,7 @@ We retained 111 sediment observations from 66 article-specific station identifie
 We also fit separate surface-water models for Pb, As, Cd and Cr. The water models use the same geographic predictors with three additional season indicators. This comparison does not test transfer of a sediment model to water.
 
 \subsection{HydroRIVERS Network Projection and Industrial Proximity Predictors}
-All stations and the $55,668$ national HydroRIVERS reaches \citep{Lehner2013} were projected to UTM Zone 45N (\texttt{EPSG:32645}). Sediment models used $18$ predictors (and water added $3$ seasonal binary flags):
+All stations and the $23,828$ Bangladesh-masked HydroRIVERS reaches \citep{Lehner2013} (vertex means strictly inside \texttt{bangladesh\_boundary.geojson}; the raw bounding-box clip held $55,668$ reaches including adjacent territory outside Bangladesh) were projected to UTM Zone 45N (\texttt{EPSG:32645}). Sediment models used $18$ predictors (and water added $3$ seasonal binary flags):
 \begin{itemize}
     \item \textbf{Tier-1 Hydrographic Attributes (10 features):} Metric coordinates (\texttt{utm\_\allowbreak{}x\_\allowbreak{}km}, \texttt{utm\_\allowbreak{}y\_\allowbreak{}km}), $\log_{10}$ upstream drainage area (\texttt{log\_\allowbreak{}upland\_\allowbreak{}skm}), average discharge (\texttt{log\_\allowbreak{}dis\_\allowbreak{}av\_\allowbreak{}cms}), sub-catchment area (\texttt{log\_\allowbreak{}catch\_\allowbreak{}skm}), downstream/upstream network distances (\texttt{dist\_\allowbreak{}dn\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}up\_\allowbreak{}km}), reach length (\texttt{length\_\allowbreak{}km}), Strahler order (\texttt{ord\_\allowbreak{}stra}), and runoff intensity (\texttt{runoff\_\allowbreak{}intensity}).
     \item \textbf{Tier-2 Industrial Proximity Metrics (8 features):} Metric UTM distances (km) to seven major effluent hubs---\texttt{dist\_\allowbreak{}dhaka\_\allowbreak{}core\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}hazaribagh\_\allowbreak{}savar\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}narayanganj\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}chattogram\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}sitakunda\_\allowbreak{}ship\_\allowbreak{}km}, \texttt{dist\_\allowbreak{}khulna\_\allowbreak{}rupsa\_\allowbreak{}km}, and \texttt{dist\_\allowbreak{}bogura\_\allowbreak{}korotoa\_\allowbreak{}km}---plus \texttt{min\_\allowbreak{}dist\_\allowbreak{}industrial\_\allowbreak{}km}.
@@ -80,7 +80,7 @@ All stations and the $55,668$ national HydroRIVERS reaches \citep{Lehner2013} we
 Coordinates and industrial distances both encode position. Adjacent stations can therefore share predictive information even when their identifiers differ.
 
 \subsection{Estimators and Seven Revised Validation Regimes}
-We transformed observations as $z=\log_{10}(\max(y,\epsilon))$, with floors of $10^{-3}$ mg/kg for sediment and $10^{-4}$ mg/L for water. We evaluated log and native scores separately. Native predictions use $10^{\hat z}$ multiplied by the corresponding training fold smearing factor \citep{Duan1983}. Ordinary kriging uses a unit factor. In-sample residuals may understate retransformation bias. We omit prediction interval claims because the available groups do not support independent deployment-matched calibration.
+We transformed observations as $z=\log_{10}(\max(y,\epsilon))$, with floors of $10^{-3}$ mg/kg for sediment and $10^{-4}$ mg/L for water. We evaluated log and native scores separately. Native predictions use $10^{\hat z}$ multiplied by a training-fold \citet{Duan1983} smearing factor estimated via inner \texttt{Coord\_Group}-grouped 5-fold cross-fitting strictly inside each outer training set (for baselines, ML estimators, regression kriging, and the full-data CatBoost reach model). Ordinary kriging uses a unit factor. Calibration provenance is exported in the benchmark and prediction CSVs. We omit prediction interval claims because the available groups do not support independent deployment-matched calibration.
 
 Ten estimators were evaluated in each eligible regime, with an eleventh tuned variant limited to coordinate-grouped validation: \texttt{FoldMean}, \texttt{RiverMean}, \texttt{ElasticNet}, \texttt{SVR\_RBF}, \texttt{RandomForest} \citep{Breiman2001}, \texttt{XGBoost} \citep{Chen2016}, \texttt{LightGBM} \citep{Ke2017}, \texttt{CatBoost} \citep{Prokhorenkova2018}, nested 3-fold inner Optuna-tuned \texttt{CatBoost\_Optuna} (10 TPE trials strictly inside \texttt{CoordGrouped\_5Fold} training folds), metric ordinary kriging (\texttt{OrdinaryKriging\_UTM45N}; \citealp{Cressie1993}), and CatBoost regression-kriging (\texttt{RegressionKriging\_CAT}; \citealp{Hengl2004}).
 
@@ -93,7 +93,7 @@ We considered seven regimes subject to sample support. Spatial, river and articl
 \end{enumerate}
 
 \subsection{Meyer--Pebesma AOA and Revised Multi-Metal RI Suppression Gate}
-Following \citet{Meyer2021}, we computed global TreeSHAP contributions \citep{Lundberg2020} on full-data CatBoost models and evaluated reach-level Dissimilarity Indices ($\mathrm{DI}_k$) across all $55,668$ reaches using linearly mean-normalized TreeSHAP weights, all-pairwise training distance normalization, CV-fold exclusion (`cv\_folds`), and the training upper-whisker threshold ($\mathrm{DI}_{\mathrm{thr}} = \min(\max \mathrm{DI}_{\mathrm{train}}, Q_3 + 1.5\cdot\mathrm{IQR})$). Importantly, AOA quantifies \textbf{feature-space extrapolation distance}, not local predictive accuracy.
+Following \citet{Meyer2021}, we computed global TreeSHAP contributions \citep{Lundberg2020} on full-data CatBoost models and evaluated reach-level Dissimilarity Indices ($\mathrm{DI}_k$) across the $23,828$ Bangladesh-masked reaches using linearly mean-normalized TreeSHAP weights, all-pairwise training distance normalization, CV-fold exclusion (\texttt{cv\_folds}), and the training upper-whisker threshold ($\mathrm{DI}_{\mathrm{thr}} = \min(\max \mathrm{DI}_{\mathrm{train}}, Q_3 + 1.5\cdot\mathrm{IQR})$). Importantly, AOA quantifies \textbf{feature-space extrapolation distance}, not local predictive accuracy. Because eight of the eighteen predictors encode spatial position or distance to seven selected industrial hubs, concentric non-AOA rings around Dhaka reflect predictor geometry rather than river hydrology.
 
 The revised screening rule requires positive held-river log-scale $R^2$ for each of As, Cd, Cr, Cu, Ni and Pb using the same CatBoost family used for the national fits. This is a necessary condition only. Independent calibration would also be needed for deployment.
 
@@ -143,20 +143,20 @@ The CatBoost importance summaries in Figure~\ref{fig:shap} describe associations
 \end{figure}
 
 \subsection{Meyer--Pebesma Area of Applicability and Suppression of National RI Extrapolation}
-The intersection of predictor support across eligible sediment metals comprised \SedAoaReaches\ of 55,668 reaches (\SedAoaPct\%). The corresponding intersection for eligible water targets comprised \WatAoaReaches\ reaches (\WatAoaPct\%). These intersections depend on the panel of metals available in each matrix (Figure~\ref{fig:aoa}, Table~\ref{tab:aoa_mc}).
+The intersection of predictor support across eligible sediment metals comprised \SedAoaReaches\ of 23,828 Bangladesh-masked reaches (\SedAoaPct\%). The corresponding intersection for eligible water targets comprised \WatAoaReaches\ reaches (\WatAoaPct\%). These intersections depend on the panel of metals available in each matrix and on the hub-distance predictor geometry (Figure~\ref{fig:aoa}, Table~\ref{tab:aoa_mc}).
 
 The CatBoost applicability mask describes predictor similarity. Chromium was the only target with positive held-river skill for CatBoost. Only \PositiveLoroMetalsCount\ of \RequiredLoroMetalsCount\ CatBoost fits passed the held-river threshold. The best score was \MaxLoroRtwo. We therefore withheld composite risk mapping.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{fig_aoa_coverage.png}
-    \caption{Canonical Meyer--Pebesma Area of Applicability across $55,668$ HydroRIVERS reaches (\SedAoaPct\% multivariate six-metal sediment coverage shown in blue; \SedAoaMaskedPct\% masked outside empirical bounds in gray; composite multi-metal H{\aa}kanson RI extrapolation intentionally suppressed due to incomplete LORO transferability).}
+    \caption{Canonical Meyer--Pebesma Area of Applicability across $23,828$ Bangladesh-masked HydroRIVERS reaches (\SedAoaPct\% multivariate six-metal sediment coverage shown in blue; \SedAoaMaskedPct\% outside empirical bounds in gray; composite multi-metal H{\aa}kanson RI extrapolation suppressed because only \PositiveLoroMetalsCount/\RequiredLoroMetalsCount\ CatBoost targets achieved positive LORO $R^2_{\log}$).}
     \label{fig:aoa}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-\caption{Canonical Meyer--Pebesma Area of Applicability (AOA) coverage across $55,668$ HydroRIVERS reaches and outcomes of documented out-of-basin transferability gates.}
+\caption{Canonical Meyer--Pebesma Area of Applicability (AOA) coverage across $23,828$ Bangladesh-masked HydroRIVERS reaches and outcomes of documented out-of-basin transferability gates.}
 \label{tab:aoa_mc}
 \scriptsize
 \begin{tabularx}{\textwidth}{lrrXl}
@@ -178,7 +178,7 @@ The available rivers contribute unequal numbers of observations. P17 alone adds 
 
 \section{Conclusions}
 \label{sec:conclusions}
-Holding out entire corridors reduced apparent performance. The exploratory nickel pattern merits a prospective test using matched protocols in previously unsampled rivers and years. Without this evidence the fitted models should not guide national screening or remediation decisions.
+Holding out entire corridors reduced apparent performance sharply: sediment nickel dropped from positive coordinate-grouped skill to negative blocked and held-river scores, while chromium was the sole target with positive CatBoost held-river skill (\MaxLoroRtwo). For both nickel and copper, all spatial block radii and leave-one-river-out collapsed to a single partition. Prospective testing with matched protocols in previously unsampled rivers and years---alongside covariates beyond hand-picked hub distances---is required before fitted models can inform screening or remediation decisions.
 
 \section*{CRediT Authorship Contribution Statement}
 Contributor roles are withheld pending author confirmation.

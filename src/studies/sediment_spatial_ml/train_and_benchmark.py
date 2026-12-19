@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-scripts/prediction_model/train_and_benchmark.py
+src/studies/sediment_spatial_ml/train_and_benchmark.py
 
-Leak-free spatial ML benchmarking, conformal uncertainty quantification,
-Meyer-Pebesma Area of Applicability (AOA) extrapolation masking, TreeSHAP
-attribution, and correlated 10,000-iteration Monte Carlo risk forecasting
-across 55,668 Bangladesh HydroRIVERS reaches.
+Spatial-transferability validation benchmark across coordinate-grouped,
+DBSCAN spatial-block (10/25/50 km), leave-one-river-out (LORO),
+leave-one-study-out (LOSO), and disjoint forward-time splits, paired with
+group-aware cross-fitted Duan smearing calibration, TreeSHAP attribution,
+Meyer-Pebesma Area of Applicability (AOA) predictor-similarity masking across
+Bangladesh-masked HydroRIVERS reaches, and a per-metal LORO gate suppressing
+composite multi-metal Hakanson RI mapping when transfer fails.
 """
 
 from __future__ import annotations
@@ -44,6 +47,7 @@ from src.features.build_features import (
 )
 from src.features.metrics import (
     compute_aoa_dissimilarity,
+    cross_fitted_duan_smearing,
     duan_smearing_factor,
     evaluate_predictions,
     filter_disjoint_forward_time_indices,
@@ -206,6 +210,7 @@ def run_cv_regime(
     model_names.extend(["OrdinaryKriging_UTM45N", "RegressionKriging_CAT"])
     oof_preds = {m: np.full(len(sub), np.nan, dtype=float) for m in model_names}
     smear_per_model = {m: [] for m in model_names}
+    smear_methods = {m: "" for m in model_names}
     eval_mask = np.zeros(len(sub), dtype=bool)
 
     fold_id = np.full(len(sub), -1)
@@ -220,52 +225,95 @@ def run_cv_regime(
         eval_mask[va_idx] = True
         X_tr, X_va = X[tr_idx], X[va_idx]
         y_tr_log = y_log[tr_idx]
+        grp_tr = groups[tr_idx]
+        riv_tr = rivers[tr_idx]
         utm_tr, utm_va = utm_km[tr_idx], utm_km[va_idx]
 
-        # 1. FoldMean
+        # 1. FoldMean (cross-fitted inner Coord_Group smearing)
         mu_tr = float(np.mean(y_tr_log))
         oof_preds["FoldMean"][va_idx] = mu_tr
-        smear_per_model["FoldMean"].append(duan_smearing_factor(y_tr_log - mu_tr))
+        s_fm, m_fm, _ = cross_fitted_duan_smearing(
+            y_tr_log, grp_tr, lambda ti, vi: np.full(len(vi), float(np.mean(y_tr_log[ti])))
+        )
+        smear_per_model["FoldMean"].append(s_fm)
+        smear_methods["FoldMean"] = m_fm
 
-        # 2. RiverMean (falls back to global training mean on held-out rivers)
+        # 2. RiverMean (falls back to global training mean on held-out rivers; cross-fitted smearing)
         riv_means = (
-            pd.DataFrame({"r": rivers[tr_idx], "y": y_tr_log})
+            pd.DataFrame({"r": riv_tr, "y": y_tr_log})
             .groupby("r")["y"]
             .mean()
             .to_dict()
         )
         oof_preds["RiverMean"][va_idx] = [riv_means.get(r, mu_tr) for r in rivers[va_idx]]
-        tr_rm = np.array([riv_means[r] for r in rivers[tr_idx]])
-        smear_per_model["RiverMean"].append(duan_smearing_factor(y_tr_log - tr_rm))
 
-        # 3. ML architectures
+        def _fit_pred_rivmean(ti: np.ndarray, vi: np.ndarray) -> np.ndarray:
+            mu_in = float(np.mean(y_tr_log[ti]))
+            rm_in = pd.DataFrame({"r": riv_tr[ti], "y": y_tr_log[ti]}).groupby("r")["y"].mean().to_dict()
+            return np.array([rm_in.get(r, mu_in) for r in riv_tr[vi]], dtype=float)
+
+        s_rm, m_rm, _ = cross_fitted_duan_smearing(y_tr_log, grp_tr, _fit_pred_rivmean)
+        smear_per_model["RiverMean"].append(s_rm)
+        smear_methods["RiverMean"] = m_rm
+
+        # 3. ML architectures (cross-fitted inner Coord_Group smearing; never in-sample)
         models = _make_models(SEED)
+        tuned_params = None
         if tune_nested:
-            best_cb = _tune_catboost_inner(X_tr, y_tr_log, groups[tr_idx], n_trials=10, seed=SEED)
-            models["CatBoost_Optuna"] = CatBoostRegressor(thread_count=1, allow_writing_files=False, **best_cb)
+            tuned_params = _tune_catboost_inner(X_tr, y_tr_log, grp_tr, n_trials=10, seed=SEED)
+            models["CatBoost_Optuna"] = CatBoostRegressor(thread_count=1, allow_writing_files=False, **tuned_params)
+
+        def _make_clone(name: str):
+            if name == "CatBoost_Optuna" and tuned_params is not None:
+                return CatBoostRegressor(thread_count=1, allow_writing_files=False, **tuned_params)
+            return _make_models(SEED)[name]
 
         cat_tr_preds = None
+        cb_inner_cache: dict[tuple[bytes, bytes], tuple[np.ndarray, np.ndarray]] = {}
         for m_name, model in models.items():
             model.fit(X_tr, y_tr_log)
-            tr_hat = model.predict(X_tr)
             va_hat = model.predict(X_va)
             oof_preds[m_name][va_idx] = va_hat
-            smear_per_model[m_name].append(duan_smearing_factor(y_tr_log - tr_hat))
             if m_name == "CatBoost":
-                cat_tr_preds = tr_hat
+                cat_tr_preds = model.predict(X_tr)
 
-        # 4. Ordinary Kriging in metric UTM 45N
+            def _fit_pred_ml(ti: np.ndarray, vi: np.ndarray, _name: str = m_name) -> np.ndarray:
+                m_in = _make_clone(_name)
+                m_in.fit(X_tr[ti], y_tr_log[ti])
+                preds_vi = m_in.predict(X_tr[vi])
+                if _name == "CatBoost":
+                    cb_inner_cache[(ti.tobytes(), vi.tobytes())] = (y_tr_log[ti] - m_in.predict(X_tr[ti]), preds_vi)
+                return preds_vi
+
+            s_ml, m_ml, _ = cross_fitted_duan_smearing(y_tr_log, grp_tr, _fit_pred_ml)
+            smear_per_model[m_name].append(s_ml)
+            smear_methods[m_name] = m_ml
+
+        # 4. Ordinary Kriging in metric UTM 45N (unit smearing)
         ok_va = _fit_predict_kriging_utm45n(utm_tr, y_tr_log, utm_va)
         oof_preds["OrdinaryKriging_UTM45N"][va_idx] = ok_va
         smear_per_model["OrdinaryKriging_UTM45N"].append(1.0)
+        smear_methods["OrdinaryKriging_UTM45N"] = "Unit_OK"
 
-        # 5. Hybrid Regression Kriging (CatBoost trend + UTM 45N residual Kriging)
+        # 5. Hybrid Regression Kriging (CatBoost trend + UTM 45N residual Kriging; cross-fitted smearing)
         res_tr = y_tr_log - cat_tr_preds
         res_ok_va = _fit_predict_kriging_utm45n(utm_tr, res_tr, utm_va)
         oof_preds["RegressionKriging_CAT"][va_idx] = oof_preds["CatBoost"][va_idx] + res_ok_va
-        smear_per_model["RegressionKriging_CAT"].append(
-            duan_smearing_factor(y_tr_log - cat_tr_preds)
-        )
+
+        def _fit_pred_rk(ti: np.ndarray, vi: np.ndarray) -> np.ndarray:
+            key = (ti.tobytes(), vi.tobytes())
+            if key in cb_inner_cache:
+                res_in, cb_vi = cb_inner_cache[key]
+            else:
+                cb_in = _make_models(SEED)["CatBoost"]
+                cb_in.fit(X_tr[ti], y_tr_log[ti])
+                res_in = y_tr_log[ti] - cb_in.predict(X_tr[ti])
+                cb_vi = cb_in.predict(X_tr[vi])
+            return cb_vi + _fit_predict_kriging_utm45n(utm_tr[ti], res_in, utm_tr[vi])
+
+        s_rk, m_rk, _ = cross_fitted_duan_smearing(y_tr_log, grp_tr, _fit_pred_rk)
+        smear_per_model["RegressionKriging_CAT"].append(s_rk)
+        smear_methods["RegressionKriging_CAT"] = m_rk
 
         for name in model_names:
             fold_smear[name][va_idx] = smear_per_model[name][-1]
@@ -282,7 +330,8 @@ def run_cv_regime(
             Matrix=matrix_label, Metal=metal_label, Regime=regime_name, Fold=fold_id[eval_mask],
             Model=m_name, Observed=y_eval_native, Predicted_log=preds_log,
             Predicted_native=10**np.clip(preds_log,-6,6)*fold_smear[m_name][eval_mask],
-            Smear=fold_smear[m_name][eval_mask]))
+            Smear=fold_smear[m_name][eval_mask],
+            Smearing_Method=smear_methods[m_name]))
         rows.append({
             "Matrix": matrix_label,
             "Metal": metal_label,
@@ -293,6 +342,7 @@ def run_cv_regime(
             "Rivers": int(evaluated["River"].nunique()),
             "Studies": int(evaluated["Study_ID"].nunique()),
             "Duan_Smearing": round(avg_smear, 4),
+            "Smearing_Method": smear_methods[m_name],
             **{k: round(v, 4) for k, v in metrics_d.items()},
         })
 
@@ -307,7 +357,7 @@ def evaluate_matrix(
     eps: float,
     tune_nested: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Run all CV regimes, train full models, score 55,668 reaches + AOA + risk."""
+    """Run all CV regimes, train full models, score Bangladesh-masked reaches + AOA + risk."""
     bench_rows = []
     shap_rows = []
     reach_out = reaches_df[
@@ -417,7 +467,19 @@ def evaluate_matrix(
             iterations=150, depth=4, learning_rate=0.05, l2_leaf_reg=5.0, random_seed=SEED, verbose=0
         )
         cb_full.fit(X_all, y_all_log)
-        full_smear = duan_smearing_factor(y_all_log - cb_full.predict(X_all))
+
+        def _fit_pred_full_cb(ti: np.ndarray, vi: np.ndarray) -> np.ndarray:
+            cb_in = CatBoostRegressor(thread_count=1, allow_writing_files=False,
+                iterations=150, depth=4, learning_rate=0.05, l2_leaf_reg=5.0, random_seed=SEED, verbose=0
+            )
+            cb_in.fit(X_all[ti], y_all_log[ti])
+            return cb_in.predict(X_all[vi])
+
+        full_smear, full_smear_method, _ = cross_fitted_duan_smearing(
+            y_all_log, sub["Coord_Group"].values, _fit_pred_full_cb
+        )
+        reach_out[f"full_smear_{el}"] = round(float(full_smear), 4)
+        reach_out[f"full_smear_method_{el}"] = full_smear_method
 
         explainer = shap.TreeExplainer(cb_full)
         shap_vals = explainer.shap_values(X_all)
@@ -449,7 +511,7 @@ def evaluate_matrix(
             pred_log_means[el] = pred_reach_log
             primary_metals.append(el)
 
-    # Correlated multi-metal risk propagation across all 55,668 reaches
+        # Correlated multi-metal risk propagation across Bangladesh-masked reaches
     if primary_metals:
         res_df = pd.DataFrame({m: coord_oof_residuals[m] for m in primary_metals}).dropna(how="all")
         cov_mat = res_df.cov().fillna(0.0).values
@@ -611,19 +673,43 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
             fig.savefig(os.path.join(FIG_DIR_P5, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
             plt.close(fig)
 
-    # Fig 3: Canonical Meyer-Pebesma AOA Applicability Coverage Map across 55,668 Bangladesh Reaches
+    # Fig 3: Canonical Meyer-Pebesma AOA Applicability Coverage Map across Bangladesh-masked Reaches
     if reach_sed is not None and "In_AOA_All" in reach_sed.columns:
+        import json as _json
+        import geopandas as _gpd
+        from shapely.geometry import shape as _shape
+
+        bd_path = os.path.join(ROOT_DIR, "data", "raw", "bangladesh_boundary.geojson")
+        bd_gdf = None
+        if os.path.exists(bd_path):
+            bd_geom = _shape(_json.loads(open(bd_path, encoding="utf-8").read())["geometry"])
+            bd_gdf = _gpd.GeoDataFrame(geometry=[bd_geom], crs="EPSG:4326")
+
+        mc_path = os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv")
+        n_pos, n_req = 0, 6
+        if os.path.exists(mc_path):
+            mc_r = pd.read_csv(mc_path).iloc[0]
+            n_pos = int(mc_r["Positive_LORO_Metals"])
+            n_req = int(mc_r["Required_LORO_Metals"])
+
         fig, ax = plt.subplots(figsize=(7.5, 8.5), dpi=300)
+        if bd_gdf is not None:
+            bd_gdf.boundary.plot(ax=ax, color="#37474F", linewidth=0.9, zorder=3)
         out_aoa = reach_sed[reach_sed["In_AOA_All"] == 0]
         in_aoa = reach_sed[reach_sed["In_AOA_All"] == 1]
-        ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.2, label=f"Outside AOA / Extrapolation ({len(out_aoa):,} reaches)")
+        pct_in = 100.0 * len(in_aoa) / len(reach_sed)
+        ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.4, label=f"Outside AOA ({len(out_aoa):,} reaches, {100.0 - pct_in:.1f}%)")
         if "Prob_Very_High_Risk_RI600" in reach_sed.columns and reach_sed.get("Sediment_MC_Risk_Suppressed", pd.Series([0])).iloc[0] == 0:
             sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches)")
             plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via 10k-MC")
-            ax.set_title("National Bed-Sediment Risk Screening with Canonical Meyer-Pebesma AOA\n(Unmonitored Extrapolation Reaches Masked in Gray)", fontweight="bold")
+            ax.set_title(f"Bangladesh Bed-Sediment Risk Screening with AOA\n({len(reach_sed):,} HydroRIVERS reaches inside Bangladesh)", fontweight="bold")
         else:
-            ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c="#1565C0", s=2.5, label=f"Within Canonical AOA ({len(in_aoa):,} reaches)")
-            ax.set_title("National Area of Applicability (Canonical Meyer-Pebesma 2021)\n(Probabilistic National Extrapolation Suppressed: LORO R2 <= 0)", fontweight="bold")
+            ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c="#1565C0", s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches, {pct_in:.1f}%)")
+            ax.set_title(
+                f"Bangladesh HydroRIVERS Area of Applicability (Meyer-Pebesma 2021)\n"
+                f"Composite RI Suppressed ({n_pos}/{n_req} CatBoost Targets > 0 LORO R²; Similarity Only)",
+                fontweight="bold", fontsize=10.5
+            )
         ax.set_xlabel("Longitude (°E)")
         ax.set_ylabel("Latitude (°N)")
         ax.set_aspect("equal")
@@ -646,7 +732,7 @@ def main() -> None:
     args = parser.parse_args()
 
     print("=" * 78)
-    print("PUBLICATION HEAVY METAL PREDICTION PIPELINE (LEAK-FREE + AOA + MC RISK)")
+    print("BANGLADESH RIVER METAL SPATIAL-TRANSFER VALIDATION & AOA PIPELINE")
     print("=" * 78)
 
     sed_df, wat_df, reaches_df = build_all_tables()

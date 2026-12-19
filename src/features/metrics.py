@@ -340,3 +340,38 @@ def should_run_multimetal_ri_mc(
         "n_required": len(required_metals),
         "max_loro_r2": max_r2,
     }
+
+
+def cross_fitted_duan_smearing(
+    y_log_train: np.ndarray,
+    groups_train: np.ndarray,
+    fit_predict_fn,
+    max_splits: int = 5,
+    max_cap: float = 10.0,
+) -> tuple[float, str, np.ndarray]:
+    """
+    Estimate Duan (1983) smearing strictly from group-aware inner out-of-fold
+    predictions within the outer training set (never reusing in-sample residuals).
+
+    ``fit_predict_fn(tr_idx, va_idx)`` must fit solely on ``tr_idx`` and return
+    predictions on ``va_idx``.
+    """
+    from sklearn.model_selection import GroupKFold
+
+    y_arr = np.asarray(y_log_train, dtype=float)
+    grp_arr = np.asarray(groups_train)
+    unique_groups = np.unique(grp_arr)
+    n_splits = min(max_splits, len(unique_groups))
+    if n_splits < 2:
+        return 1.0, "Fallback_Unit_SingleGroup", np.zeros(0, dtype=float)
+
+    gkf = GroupKFold(n_splits=n_splits)
+    oof_preds = np.full(len(y_arr), np.nan, dtype=float)
+    for tr_in, va_in in gkf.split(y_arr, y_arr, groups=grp_arr):
+        oof_preds[va_in] = np.asarray(fit_predict_fn(tr_in, va_in), dtype=float)
+
+    if not np.all(np.isfinite(oof_preds)):
+        raise ValueError("Non-finite inner out-of-fold predictions during smearing calibration")
+    residuals = y_arr - oof_preds
+    smear = duan_smearing_factor(residuals, max_cap=max_cap)
+    return smear, f"CrossFitted_CoordGroup_{n_splits}Fold", residuals

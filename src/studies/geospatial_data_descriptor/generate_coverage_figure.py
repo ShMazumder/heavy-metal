@@ -1,14 +1,22 @@
 """Generate Figure 1 for Paper 4 (Data Descriptor) from normalized DB outputs."""
 
+import json
 from pathlib import Path
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import pandas as pd
+import shapely
+from shapely.geometry import shape
 
 
 def main() -> None:
     root = Path(__file__).resolve().parents[3]
-    reaches = gpd.read_file(root / "data/raw/hydrorivers_bangladesh.gpkg", layer="hydrorivers_bangladesh")
+    reaches_raw = gpd.read_file(root / "data/raw/hydrorivers_bangladesh.gpkg", layer="hydrorivers_bangladesh")
+    bd_geom = shape(json.loads((root / "data/raw/bangladesh_boundary.geojson").read_text(encoding="utf-8"))["geometry"])
+    bd_gdf = gpd.GeoDataFrame(geometry=[bd_geom], crs="EPSG:4326")
+    # Mask bounding-box clip strictly to Bangladesh polygon (matches Flagship & Paper 5)
+    pts_rep = reaches_raw.geometry.representative_point()
+    reaches = reaches_raw.loc[shapely.contains_xy(bd_geom, pts_rep.x.to_numpy(), pts_rep.y.to_numpy())].copy().reset_index(drop=True)
     stations = pd.read_csv(root / "data/processed/stations.csv")
     studies = pd.read_csv(root / "data/processed/studies.csv")
     matched = pd.read_csv(root / "data/processed/station_hydrorivers_matched.csv")
@@ -36,6 +44,7 @@ def main() -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 6.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
+    bd_gdf.boundary.plot(ax=ax1, color="#334155", linewidth=0.85, zorder=3)
     reaches.plot(ax=ax1, color="#cbd5e1", linewidth=0.35, zorder=1)
     major = reaches[(reaches["ORD_STRA"] >= 4) & (reaches["DIS_AV_CMS"] >= 50)]
     major.plot(ax=ax1, color="#64748b", linewidth=0.95, zorder=2, label="Major rivers (Strahler >= 4)")
@@ -77,9 +86,9 @@ def main() -> None:
     for bar, val in zip(bars, vals):
         ax2.text(bar.get_x() + bar.get_width() / 2.0, val + 1.2, f"{val:.1f}%", ha="center", va="bottom", fontweight="bold", fontsize=10)
     ax2.set_ylim(0, max(vals) + 12)
-    ax2.set_ylabel("National HydroRIVERS Length Covered (%)")
+    ax2.set_ylabel("Bangladesh HydroRIVERS Length Covered (%)")
     ax2.set_title(
-        f"B. Hydrographic Network Proximity Coverage\n(N = {len(reaches):,} HydroRIVERS reaches, {total_len:,.0f} km total)",
+        f"B. Hydrographic Network Proximity Coverage\n(N = {len(reaches):,} reaches inside Bangladesh, {total_len:,.0f} km total)",
         fontsize=10.5,
         fontweight="bold",
     )

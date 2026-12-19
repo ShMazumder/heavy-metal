@@ -175,9 +175,15 @@ class TestPredictionModelHelpers(unittest.TestCase):
         wat_row = aoa[aoa["Matrix"] == "Water"].iloc[0]
         for name, row in [("sediment", sed_row), ("water", wat_row)]:
             reaches = pd.read_parquet(out_dir / f"national_reaches_{name}_aoa_mc.parquet")
-            self.assertEqual(len(reaches), 55668)
+            self.assertEqual(len(reaches), 23828)
             self.assertEqual(int(row.Within_AOA_Reaches), int(reaches.In_AOA_All.sum()))
             self.assertAlmostEqual(float(row.Within_AOA_Pct), 100*reaches.In_AOA_All.mean(), places=2)
+
+        self.assertIn("Smearing_Method", cv.columns)
+        ok_methods = set(cv.loc[cv["Model"] == "OrdinaryKriging_UTM45N", "Smearing_Method"])
+        self.assertEqual(ok_methods, {"Unit_OK"})
+        non_ok_methods = set(cv.loc[cv["Model"] != "OrdinaryKriging_UTM45N", "Smearing_Method"])
+        self.assertTrue(all(m.startswith("CrossFitted_CoordGroup_") for m in non_ok_methods))
 
         mc_sum = pd.read_csv(out_dir / "sediment_mc_aoa_summary.csv")
         self.assertEqual(set(mc_sum["Subset"]), {"Suppressed_Incomplete_LORO_Transferability"})
@@ -193,6 +199,32 @@ class TestPredictionModelHelpers(unittest.TestCase):
         water_mc = pd.read_parquet(out_dir / "national_reaches_water_aoa_mc.parquet")
         self.assertTrue((water_mc["Water_MC_Risk_Suppressed"] == 1).all())
         self.assertNotIn("HI_Adult_Median", water_mc.columns)
+
+    def test_cross_fitted_duan_smearing_isolates_groups_and_exceeds_insample(self):
+        from src.features.metrics import cross_fitted_duan_smearing, duan_smearing_factor
+        from sklearn.tree import DecisionTreeRegressor
+
+        rng = np.random.default_rng(7)
+        groups = np.repeat(np.arange(10), 4)
+        X = rng.normal(size=(40, 5))
+        y = rng.normal(scale=0.6, size=40)
+
+        # In-sample residuals of an unpruned tree are zero -> optimistic unit smearing
+        dt_full = DecisionTreeRegressor(random_state=7).fit(X, y)
+        insample_smear = duan_smearing_factor(y - dt_full.predict(X))
+        self.assertAlmostEqual(insample_smear, 1.0, places=6)
+
+        seen_overlaps = []
+        def _fit_pred(tr_idx, va_idx):
+            seen_overlaps.append(len(set(groups[tr_idx]) & set(groups[va_idx])))
+            m = DecisionTreeRegressor(random_state=7).fit(X[tr_idx], y[tr_idx])
+            return m.predict(X[va_idx])
+
+        cf_smear, method, res = cross_fitted_duan_smearing(y, groups, _fit_pred)
+        self.assertTrue(method.startswith("CrossFitted_CoordGroup_"))
+        self.assertEqual(sum(seen_overlaps), 0)
+        self.assertEqual(len(res), len(y))
+        self.assertGreater(cf_smear, insample_smear)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
 # 🚀 Publication Launch Checklist (Authoritative: Option A — Review First)
 
+> [!WARNING]
+> **HISTORICAL / SUPERSEDED (predates commit `3664121`):** Use [PHASE_1_AUTHOR_TASKS.md](../PHASE_1_AUTHOR_TASKS.md) and [REVIEW_STATUS.md](../audits/REVIEW_STATUS.md) as the current pre-submission checklist.
+
 > [!IMPORTANT]
 > **Governing Publication Strategy:** See [brutal_repository_audit_and_roadmap.md](../audits/brutal_repository_audit_and_roadmap.md) (authoritative active roadmap) and [submission_and_venue_guide.md](../../manuscripts/shared/submission_and_venue_guide.md). Historical draft strategy notes are preserved in [archive/docs/plan_updated.md](../../archive/docs/plan_updated.md).
 > Submission bundles are built via `make bundles` (`scripts/package_submissions.sh`) into `manuscripts/submissions/`. No manuscript should be uploaded until it passes author metadata injection, verified artifact synchronization, and Zenodo deposition rules.

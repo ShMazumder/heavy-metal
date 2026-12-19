@@ -2,24 +2,29 @@
 """
 scripts/prediction_model/build_features.py
 
-Builds leak-free, Station_UID-normalized modeling tables for Bed Sediment and
-Surface Water trace metals alongside the 55,668-reach national inference grid.
+Builds Station_UID-normalized modeling tables for Bed Sediment and Surface
+Water trace metals alongside the Bangladesh-masked HydroRIVERS reach grid
+(vertex means strictly inside data/raw/bangladesh_boundary.geojson).
 
 All spatial projections and distances are computed in metric UTM Zone 45N (EPSG:32645).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import struct
 import numpy as np
 import pandas as pd
+import shapely
+from shapely.geometry import shape
 from pyproj import Transformer
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DB_PATH = os.path.join(ROOT_DIR, "data", "processed", "heavy_metal.db")
 GPKG_PATH = os.path.join(ROOT_DIR, "data", "raw", "hydrorivers_bangladesh.gpkg")
+BOUNDARY_PATH = os.path.join(ROOT_DIR, "data", "raw", "bangladesh_boundary.geojson")
 OUT_DIR = os.path.join(ROOT_DIR, "data", "results", "sediment_spatial_ml")
 
 WGS84_TO_UTM45N = Transformer.from_crs("EPSG:4326", "EPSG:32645", always_xy=True)
@@ -156,11 +161,23 @@ def build_all_tables() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     reaches["Reach_Lon"] = [c[0] for c in centroids]
     reaches["Reach_Lat"] = [c[1] for c in centroids]
     reaches = reaches.drop(columns=["geom"])
-    reaches = enrich_spatial_and_hydro_features(reaches, "Reach_Lat", "Reach_Lon")
 
+    # Keep full snapped reach attributes BEFORE masking the inference/AOA grid
+    # so border-river stations whose snapped reach midpoint falls just outside the polygon are NOT dropped.
     hydro_attrs = reaches[
         ["HYRIV_ID", "NEXT_DOWN", "MAIN_RIV", "LENGTH_KM", "DIST_DN_KM", "DIST_UP_KM", "CATCH_SKM"]
-    ]
+    ].copy()
+
+    # Mask bounding-box clip strictly to Bangladesh polygon for the inference/AOA grid (matches Flagship domain)
+    with open(BOUNDARY_PATH, encoding="utf-8") as fh:
+        bd_geom = shape(json.load(fh)["geometry"])
+    in_bd = shapely.contains_xy(
+        bd_geom, reaches["Reach_Lon"].to_numpy(), reaches["Reach_Lat"].to_numpy()
+    )
+    n_bbox = len(reaches)
+    reaches = reaches.loc[in_bd].reset_index(drop=True)
+    print(f"Masked HydroRIVERS bbox ({n_bbox:,} reaches) to Bangladesh boundary: {len(reaches):,} reaches")
+    reaches = enrich_spatial_and_hydro_features(reaches, "Reach_Lat", "Reach_Lon")
 
     con_db = sqlite3.connect(DB_PATH)
     studies_df = pd.read_sql_query(
