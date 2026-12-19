@@ -1,0 +1,2 @@
+Study_Identifier,Matrix,Station_or_Observation_Identifier,Metal,Previous_Database_Value,Second_Extractor_Value,Final_Agreed_Value,Final_Unit,Source_File_Name,Source_Page_Number,Source_Table_Name,Reason_For_Final_Decision,Adjudicator_Name,Tie_Breaker_Name_If_Used,Decision_Date_YYYY_MM_DD
+EXAMPLE_P99,Water,EXAMPLE_S1,Lead,0.050,0.005,0.005,milligrams per liter,EXAMPLE_P99.pdf,4,Table 2,Example row only - delete before submitting. Original table prints 5 micrograms per liter which equals 0.005 milligrams per liter.,Author 1 Name,Not needed,2026-12-20

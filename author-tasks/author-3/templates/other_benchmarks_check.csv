@@ -1,0 +1,39 @@
+Source_Document_Name,Year_and_Edition,Page_or_Table_Number,Metal,Limit_or_Baseline_Value,Unit,Matches_Current_benchmarks_py_Yes_or_No,Intended_Use_or_Important_Note
+Example_Source,2022 Fourth Edition,Example Table 1 page 10,Lead,0.010,milligrams per liter,Yes,Example row only - delete before submitting.
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Arsenic,,,,Check whether guideline is health-based or provisional
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Cadmium,,,,
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Chromium,,,,Check total compared to hexavalent
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Copper,,,,
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Nickel,,,,
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Lead,,,,Confirm provisional status
+World Health Organization Guidelines for Drinking-water Quality,4th edition with 2022 addenda,,Zinc,,,,Confirm aesthetic or acceptability note
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Arsenic,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Cadmium,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Chromium,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Copper,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Nickel,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Lead,,,,
+Food and Agriculture Organization Irrigation Water Criteria,Paper 29 (1985),,Zinc,,,,
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Arsenic,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Cadmium,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Chromium,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Copper,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Nickel,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Lead,,,,Mark explicitly as historical repealed rule
+Bangladesh Environment Conservation Rules 1997 (Historical),Schedule 3 (Repealed),,Zinc,,,,Mark explicitly as historical repealed rule
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Arsenic Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Arsenic Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Cadmium Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Cadmium Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Chromium Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Chromium Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Copper Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Copper Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Nickel Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Nickel Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Lead Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Lead Probable Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Zinc Threshold Effect Concentration,,,,
+MacDonald and others 2000 Freshwater Sediment Quality Guidelines,2000,,Zinc Probable Effect Concentration,,,,
+Wedepohl 1995 Upper Continental Crust Baselines,1995,,Iron / Chromium / Lead / Cadmium / Copper / Nickel / Arsenic,,,,Confirm each element on separate rows or in Notes
+Hakanson 1980 Toxic Biological Response Factors,1980,,Cadmium / Arsenic / Lead / Copper / Nickel / Chromium,,,,Confirm each factor on separate rows or in Notes

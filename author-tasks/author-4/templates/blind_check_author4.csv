@@ -1,0 +1,2 @@
+Study_Identifier,PDF_Viewer_Page,Table_Name,Matrix,River_Name,Station_Label,Season_Label,Sampling_Year,Metal,Raw_Printed_Value,Raw_Printed_Unit,Sample_Filtration_or_Digestion,Instrument_Reported,Numeric_Detection_Limit_Printed,Notes_on_Ambiguity
+EXAMPLE_P99,8,Table 3,Sediment,Example River,R1,Summer,2019,Copper,42.5,milligrams per kilogram dry weight,Total acid digestion using nitric acid and hydrochloric acid,Inductively Coupled Plasma Mass Spectrometry,Not stated,Example row only - delete before submitting. Copy the exact printed text. Do not convert units.

@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "title": "A Curated and Snapped Geospatial Database of Heavy Metal Concentrations in River Sediments and Waters Across Bangladesh (2010–2025)",
+    "upload_type": "dataset",
+    "description": "Review copy. Curated observations from Bangladesh rivers. 28 articles, 25 contributing reports, 253 surface-water rows and 242 sediment rows. Of 203 station identifiers, 92 carry coordinates (64 reported points and 28 proxies). See RELEASE_NOTES.md for corrections, source boundaries and unresolved checks.",
+    "creators": [],
+    "keywords": [
+      "heavy metals",
+      "river water quality",
+      "river sediments",
+      "Bangladesh",
+      "Bengal Delta",
+      "HydroSHEDS",
+      "geospatial database",
+      "trace elements",
+      "environmental monitoring",
+      "open data"
+    ],
+    "license": "cc-by-4.0",
+    "access_right": "open",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/ShMazumder/heavy-metal",
+        "relation": "isSupplementTo",
+        "scheme": "url"
+      }
+    ],
+    "version": "1.0.0",
+    "language": "eng",
+    "subjects": [
+      {
+        "term": "Environmental Chemistry",
+        "identifier": "http://id.loc.gov/authorities/subjects/sh85044203",
+        "scheme": "url"
+      },
+      {
+        "term": "Hydrology",
+        "identifier": "http://id.loc.gov/authorities/subjects/sh85063471",
+        "scheme": "url"
+      }
+    ],
+    "notes": "Companion dataset for a three-paper research program on heavy metal contamination in Bangladesh river systems: (1) Flagship systematic evidence appraisal and ECR 2023 statutory synthesis; (2) Geospatial data descriptor; (3) River-network spatial-block machine learning stress-test."
+  }
+}
