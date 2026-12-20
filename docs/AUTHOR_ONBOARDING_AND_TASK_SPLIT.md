@@ -34,29 +34,10 @@ After reviewing overlap risk, we consolidated the old 4-paper setup into **3 non
 
 ---
 
-## 2. Flowchart (Audit first, rerun once, proofread last)
+## 2. Flowchart (Superseded — see PHASE_1_AUTHOR_TASKS.md)
 
-```mermaid
-flowchart TD
-    S0["1. Upstream Data Audit (NOW) + Code & Test Fixes in Parallel"] --> S1A
-    S0 --> S1B
-    S0 --> S1C
-    S0 --> S1D
-
-    S1A["2A. 20% stratified PDF spot-check (P01-P28) + log"] --> S2["3. Freeze raw tables & exclusions"]
-    S1B["2B. Dual screening kappa (1,420 slice) + dual 8-domain CEE kappa (all 28)"] --> S2
-    S1C["2C. Targeted BanglaJOL / DoE / BWDB local search pass"] --> S2
-    S1D["2D. Author 1 merges statistical & ML pipeline fixes + tests"] --> S2
-
-    S2 --> S3["4. Re-run all scripts ONCE + auto-generate LaTeX macros + merge Flagship"]
-    S3 --> S4["5. Author 3 or 4 clean-room clone rerun + full proofreading & BibTeX check"]
-    S4 --> S5["6. Fill 4 real author blocks, ICMJE/CRediT, AI disclosure & Zenodo Sandbox test"]
-    S5 --> S6["7. Mint reserved Zenodo DOI (v1.0.0) -> make bundles & make test"]
-
-    S6 --> J1["8A. Flagship -> Env. Research ($0 Sub)"]
-    J1 --> J2["8B. Paper 4 -> Data in Brief Word (Group A waiver)"]
-    J2 --> J3["8C. Paper 5 -> J. Hazardous Materials ($0 Sub)"]
-```
+> [!NOTE]
+> The pre-audit Mermaid workflow (referencing unavailable 1,420-record screening exports and a BanglaJOL/DoE pass) has been retired. Follow the current fixed-corpus adjudication workflow in [PHASE_1_AUTHOR_TASKS.md](PHASE_1_AUTHOR_TASKS.md).
 
 ---
 

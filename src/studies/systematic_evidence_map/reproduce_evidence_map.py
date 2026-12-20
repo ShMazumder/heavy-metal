@@ -22,6 +22,7 @@ Computes:
 """
 
 import os
+import sys
 import json
 import sqlite3
 import struct
@@ -32,6 +33,12 @@ from matplotlib.path import Path
 import matplotlib.patches as patches
 from shapely.geometry import Point, shape
 from shapely.prepared import prep
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from src.common.plot_style import APPRAISAL_3, SEQ_BLUES_3, save_pub_fig
 
 # Deterministic seed
 np.random.seed(42)
@@ -342,14 +349,13 @@ ax.annotate("", xy=(5.3, 3.6), xytext=(4.8, 3.6), arrowprops=arrow)
 # Note: Reconstructed PRISMA flow estimates are archived historically (not emitted into active manuscript).
 print("Skipping active PRISMA flow diagram export (fixed-corpus edition; original screening logs unavailable).")
 
-# Figure 2: 8-Domain Quality Appraisal Matrix Heatmap
-fig, ax = plt.subplots(figsize=(12, 10), dpi=300)
-domains = ['Sampling_Design', 'Temporal_Design', 'Geographical_Provenance', 'Sample_Handling', 
+# Figure 2: 8-Domain Quality Appraisal Matrix Heatmap (with top summary bar & colorblind-safe palette)
+domains = ['Sampling_Design', 'Temporal_Design', 'Geographical_Provenance', 'Sample_Handling',
            'Analytical_Method', 'Analytical_QA_QC', 'Detection_Reporting', 'Statistical_Reporting']
-domain_labels = ['Sampling Design', 'Temporal Design', 'Spatial Provenance', 'Sample Handling',
-                 'Analytical Instrument', 'Analytical QA/QC', 'LOD / Non-Detects', 'Granular Reporting']
+domain_labels = ['Sampling\nDesign', 'Temporal\nDesign', 'Spatial\nProvenance', 'Sample\nHandling',
+                 'Analytical\nInstrument', 'Analytical\nQA/QC', 'LOD /\nNon-Detects', 'Granular\nReporting']
 
-score_matrix = np.zeros((len(df_appraisal), len(domains)))
+score_matrix = np.zeros((len(df_appraisal), len(domains)), dtype=int)
 for r_i, r_data in df_appraisal.iterrows():
     for c_i, d in enumerate(domains):
         val = str(r_data[d])
@@ -360,23 +366,71 @@ for r_i, r_data in df_appraisal.iterrows():
         else:
             score_matrix[r_i, c_i] = 0
 
-cmap = plt.cm.colors.ListedColormap(['#EF9A9A', '#FFF59D', '#A5D6A7'])
-cax = ax.matshow(score_matrix, cmap=cmap, aspect='auto')
+fig, (ax_sum, ax) = plt.subplots(
+    2, 1, figsize=(12.4, 11.4), dpi=300, sharex=True,
+    gridspec_kw={'height_ratios': [1.25, 8.8], 'hspace': 0.04}
+)
 
+n_tot = float(len(df_appraisal))
+pct_high = 100.0 * (score_matrix == 2).sum(axis=0) / n_tot
+pct_mod = 100.0 * (score_matrix == 1).sum(axis=0) / n_tot
+pct_low = 100.0 * (score_matrix == 0).sum(axis=0) / n_tot
+xs = np.arange(len(domains))
+ax_sum.bar(xs, pct_high, color=APPRAISAL_3[2], edgecolor='white', linewidth=0.8, width=0.72, label='High / Robust (+)')
+ax_sum.bar(xs, pct_mod, bottom=pct_high, color=APPRAISAL_3[1], edgecolor='white', linewidth=0.8, width=0.72, label='Moderate / Partial (~)')
+ax_sum.bar(xs, pct_low, bottom=pct_high + pct_mod, color=APPRAISAL_3[0], edgecolor='white', linewidth=0.8, width=0.72, label='Low / Unstated (−)')
+for j in range(len(domains)):
+    if pct_high[j] >= 16:
+        ax_sum.text(j, pct_high[j] / 2.0, f"{pct_high[j]:.0f}%", ha='center', va='center', fontsize=8, fontweight='bold', color='white')
+    if pct_low[j] >= 16:
+        ax_sum.text(j, pct_high[j] + pct_mod[j] + pct_low[j] / 2.0, f"{pct_low[j]:.0f}%", ha='center', va='center', fontsize=8, fontweight='bold', color='white')
+ax_sum.set_ylim(0, 100)
+ax_sum.set_ylabel('% of 28\narticles', fontsize=9, fontweight='bold')
+ax_sum.spines[['top', 'right']].set_visible(False)
+ax_sum.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
+ax_sum.legend(loc='upper center', bbox_to_anchor=(0.5, 1.38), ncol=3, frameon=True, fontsize=9.2)
+ax_sum.set_title("8-Domain CEE Critical Appraisal Matrix Across All 28 Source Articles", fontsize=13, fontweight='bold', pad=32)
+
+cmap = plt.cm.colors.ListedColormap(APPRAISAL_3)
+ax.imshow(score_matrix, cmap=cmap, aspect='auto', vmin=0, vmax=2, interpolation='nearest')
+glyph_map = {0: ('−', 'white'), 1: ('~', '#334155'), 2: ('+', 'white')}
+for r_i in range(score_matrix.shape[0]):
+    for c_i in range(score_matrix.shape[1]):
+        g, gcol = glyph_map[int(score_matrix[r_i, c_i])]
+        ax.text(c_i, r_i, g, ha='center', va='center', fontsize=9.5, fontweight='bold', color=gcol)
+
+ax.set_xticks(np.arange(-0.5, len(domains), 1), minor=True)
+ax.set_yticks(np.arange(-0.5, len(df_appraisal), 1), minor=True)
+ax.grid(which='minor', color='white', linestyle='-', linewidth=1.2)
+ax.tick_params(which='minor', bottom=False, left=False)
+
+quarantined_ids = {'P14', 'P21', 'P25'}
+ylabels = [
+    f"{r['Study_ID']}{'*' if r['Study_ID'] in quarantined_ids else ''} ({r['Author_Year']})"
+    for _, r in df_appraisal.iterrows()
+]
 ax.set_xticks(range(len(domains)))
-ax.set_xticklabels(domain_labels, rotation=45, ha='left', fontsize=10, fontweight='bold')
+ax.set_xticklabels(domain_labels, fontsize=9.2, fontweight='bold')
 ax.set_yticks(range(len(df_appraisal)))
-ax.set_yticklabels([f"{r['Study_ID']} ({r['Author_Year'].split(',')[0]})" for _, r in df_appraisal.iterrows()], fontsize=8)
+ax.set_yticklabels(ylabels, fontsize=8.0)
 
-cbar = fig.colorbar(cax, ticks=[0.33, 1.0, 1.66], fraction=0.03, pad=0.04)
-cbar.ax.set_yticklabels(['Low / Unstated', 'Moderate / Partial', 'High / Robust'], fontsize=10, fontweight='bold')
-ax.set_title("8-Domain CEE Critical Appraisal Matrix Across All 28 Source Articles", fontsize=13, fontweight='bold', pad=40)
+fig.text(
+    0.5, 0.012,
+    "* Quarantined duplicate/overlap campaigns (P14, P21, P25) appraised for corpus completeness; excluded from active numerical synthesis.",
+    ha='center', va='bottom', fontsize=8.3, style='italic', color='#475569'
+)
 
-plt.tight_layout()
-fig.savefig(f"{FIG_DIR}/fig2_quality_heatmap.png", dpi=300)
-fig.savefig(f"{OUT_DIR}/fig2_quality_appraisal_heatmap.png", dpi=300)
-plt.close()
-print("Saved fig2_quality_heatmap.png (8-Domain Quality Appraisal Heatmap)")
+fig.subplots_adjust(left=0.22, right=0.97, top=0.89, bottom=0.075)
+save_pub_fig(
+    fig,
+    f"{FIG_DIR}/fig2_quality_heatmap.png",
+    mirror_pngs=[f"{OUT_DIR}/fig2_quality_appraisal_heatmap.png"],
+    dpi=300,
+    bbox_inches='tight',
+    also_pdf=True,
+)
+plt.close(fig)
+print("Saved fig2_quality_heatmap.png (+ PDF & data/results mirror)")
 
 # -----------------------------------------------------------------------------
 # Figure 3: Dedicated Systematic Review Evidence Atlas & Surveillance Synthesis
@@ -415,15 +469,15 @@ for riv in sorted(master['River'].unique()):
 df_riv = pd.DataFrame(river_stats).sort_values(by='Studies_Count', ascending=True)
 
 y_pos = np.arange(len(df_riv))
-colors = {'Both': '#2E7D32', 'Water': '#0288D1', 'Sediment': '#E65100'}
+colors = {'Both': '#0072B2', 'Water': '#56B4E9', 'Sediment': '#E69F00'}
 bar_colors = [colors[m] for m in df_riv['Matrix_Type']]
 
-bars = ax1.barh(y_pos, df_riv['Studies_Count'], color=bar_colors, edgecolor='black', linewidth=0.8, height=0.65)
+bars = ax1.barh(y_pos, df_riv['Studies_Count'], color=bar_colors, edgecolor='#1e293b', linewidth=0.8, height=0.65)
 ax1.set_yticks(y_pos)
 ax1.set_yticklabels(df_riv['River'], fontsize=11, fontweight='bold')
-ax1.set_xlabel('Retained Reports Appearing in River (k)', fontsize=11, fontweight='bold')
+ax1.set_xlabel('Retained reports per river (k; multi-river reports counted once per river)', fontsize=10.2, fontweight='bold')
 ax1.set_title('(A) Retained Reports and Station Records by River\n(Multi-river reports counted in each sampled river)', fontsize=12, fontweight='bold')
-ax1.set_xlim(0, max(df_riv['Studies_Count']) + 4.2)
+ax1.set_xlim(0, max(df_riv['Studies_Count']) + 5.0)
 ax1.grid(axis='x', linestyle='--', alpha=0.5)
 
 # Annotate bars with physical station counts
@@ -440,9 +494,9 @@ for i, bar in enumerate(bars):
 
 # Custom legend for Panel A
 legend_elements = [
-    patches.Patch(facecolor='#2E7D32', edgecolor='black', label='Dual Matrix (Sediment + Water)'),
-    patches.Patch(facecolor='#0288D1', edgecolor='black', label='Surface Water Only'),
-    patches.Patch(facecolor='#E65100', edgecolor='black', label='Bed Sediment Only')
+    patches.Patch(facecolor='#0072B2', edgecolor='#1e293b', label='Dual Matrix (Sediment + Water)'),
+    patches.Patch(facecolor='#56B4E9', edgecolor='#1e293b', label='Surface Water Only'),
+    patches.Patch(facecolor='#E69F00', edgecolor='#1e293b', label='Bed Sediment Only')
 ]
 ax1.legend(handles=legend_elements, loc='lower right', fontsize=9, frameon=True)
 
@@ -520,46 +574,72 @@ pd.DataFrame([
 x = np.arange(len(populations))
 width = 0.25
 
-rects1 = ax2.bar(x - width, cov_10km, width, label='Buffer 10 km (Immediate Corridor)', color='#EF5350', edgecolor='black', linewidth=0.8)
-rects2 = ax2.bar(x, cov_25km, width, label='Buffer 25 km (Standard Regional Catchment)', color='#FFA726', edgecolor='black', linewidth=0.8)
-rects3 = ax2.bar(x + width, cov_50km, width, label='Buffer 50 km (Broad Macro-Basin)', color='#66BB6A', edgecolor='black', linewidth=0.8)
+rects1 = ax2.bar(x - width, cov_10km, width, label='≤10 km (vertex-mean straight-line)', color=SEQ_BLUES_3[2], edgecolor='#1e293b', linewidth=0.8)
+rects2 = ax2.bar(x, cov_25km, width, label='≤25 km (vertex-mean straight-line)', color=SEQ_BLUES_3[1], edgecolor='#1e293b', linewidth=0.8)
+rects3 = ax2.bar(x + width, cov_50km, width, label='≤50 km (vertex-mean straight-line)', color=SEQ_BLUES_3[0], edgecolor='#1e293b', linewidth=0.8)
+
+# Overlay GPS-only 25 km sensitivity diamonds from coverage_sensitivity.csv
+gps_sens_path = f"{OUT_DIR}/coverage_sensitivity.csv"
+if os.path.exists(gps_sens_path):
+    df_cs = pd.read_csv(gps_sens_path)
+    gps_vals = []
+    for mat_key in ['water', 'sediment', 'stations']:
+        row_g = df_cs[(df_cs['Matrix'] == mat_key) & (df_cs['Locations'] == 'GPS')]
+        gps_vals.append(float(row_g['Vertex_mean_pct'].iloc[0]) if not row_g.empty else np.nan)
+    ax2.scatter(x, gps_vals, marker='D', s=64, facecolor='white', edgecolor='#1e293b', linewidth=1.6, zorder=6,
+                label='GPS-only at ≤25 km (excl. proxy coords)')
+    for xi, gv in zip(x, gps_vals):
+        if np.isfinite(gv):
+            ax2.annotate(f"GPS:\n{gv:.1f}%", xy=(xi, gv), xytext=(0, -17), textcoords='offset points',
+                         ha='center', va='top', fontsize=7.0, fontweight='bold', color='#0f172a',
+                         bbox=dict(boxstyle='round,pad=0.12', fc='white', ec='none', alpha=0.80))
 
 ax2.set_ylabel('Percentage of National Major River Network Covered (%)', fontsize=11, fontweight='bold')
-ax2.set_title(f'(B) Comparative National Hydrographic Surveillance Coverage\n(HydroSHEDS Major River Network: {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km)', fontsize=12, fontweight='bold')
+ax2.set_title(f'(B) Comparative Major-Network Proximity Coverage\n(HydroSHEDS Major Rivers: {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km; Strahler ≥ 4, Q ≥ 50 m³/s)', fontsize=10.8, fontweight='bold')
 ax2.set_xticks(x)
 ax2.set_xticklabels(populations, fontsize=9.5, fontweight='bold')
-ax2.set_ylim(0, 75)
-ax2.axhline(100, color='gray', linestyle=':', linewidth=1)
+ax2.set_ylim(0, 76)
 ax2.axhline(50, color='gray', linestyle='--', linewidth=0.8, alpha=0.5)
 ax2.grid(axis='y', linestyle='--', alpha=0.5)
 
-# Value labels on bars
 def autolabel(rects):
     for rect in rects:
         h = rect.get_height()
         ax2.annotate(f"{h:.1f}%",
                     xy=(rect.get_x() + rect.get_width() / 2, h),
                     xytext=(0, 3), textcoords="offset points",
-                    ha='center', va='bottom', fontsize=8.5, fontweight='bold')
+                    ha='center', va='bottom', fontsize=8.3, fontweight='bold')
 
 autolabel(rects1)
 autolabel(rects2)
 autolabel(rects3)
 
-# Highlight surveillance gap annotation (water headline + all-literature context)
 unmon_wat_25 = round(100.0 - c_wat[2], 1)
 unmon_all_25 = round(100.0 - c_all[2], 1)
-ax2.text(1.92, 62, f"Unreported at 25 km:\nWater: {unmon_wat_25:.1f}%\nAll literature: {unmon_all_25:.1f}%",
-         ha='center', va='bottom', fontsize=9.2, fontweight='bold', color='#B71C1C',
-         bbox=dict(boxstyle="round,pad=0.4", fc="#FFEBEE", ec="#B71C1C", lw=1.2))
+ax2.text(1.92, 62.5, f"Unreported at ≤25 km:\nWater: {unmon_wat_25:.1f}%\nAll literature: {unmon_all_25:.1f}%",
+         ha='center', va='bottom', fontsize=8.9, fontweight='bold', color='#0f172a',
+         bbox=dict(boxstyle="round,pad=0.38", fc="#f1f5f9", ec="#475569", lw=1.1))
 
-ax2.legend(loc='upper left', fontsize=9, frameon=True)
+ax2.legend(loc='upper left', fontsize=8.3, frameon=True)
+
+fig.text(
+    0.74, -0.02,
+    "Note: 21 water-metal + 48 sediment-metal coords share 13 overlapping pairs (56 union), "
+    "plus 17 physchem-only coords (P16: 10, P26: 4, P07: 3) = 73 total unique pairs.",
+    ha='center', va='top', fontsize=7.6, color='#475569', style='italic'
+)
 
 plt.tight_layout()
-fig.savefig(f"{FIG_DIR}/fig3_evidence_map.png", dpi=300)
-fig.savefig(f"{OUT_DIR}/fig3_evidence_map.png", dpi=300)
-plt.close()
-print("Saved fig3_evidence_map.png (Dedicated Review Evidence Atlas & Multi-Matrix Surveillance Synthesis)")
+save_pub_fig(
+    fig,
+    f"{FIG_DIR}/fig3_evidence_map.png",
+    mirror_pngs=[f"{OUT_DIR}/fig3_evidence_map.png"],
+    dpi=300,
+    bbox_inches='tight',
+    also_pdf=True,
+)
+plt.close(fig)
+print("Saved fig3_evidence_map.png (+ PDF & data/results mirror)")
 
 print("\n" + "=" * 75)
 print("PAPER 3 CRITICAL EVIDENCE SYNTHESIS PIPELINE COMPLETED SUCCESSFULLY!")

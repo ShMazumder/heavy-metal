@@ -22,6 +22,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from src.common.benchmarks import SEDIMENT_SQG_MACDONALD2000, SEDIMENT_UCC_FE_MG_KG
+from src.common.plot_style import save_pub_fig
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from scipy.stats import spearmanr, norm
@@ -375,27 +376,47 @@ print("Skipping fig_prisma_2020_flow_diagram.png export (fixed-corpus edition; a
 
 # Figure 2: Meta-Regression Odds Ratio Forest Plot
 stable = df_meta_reg.loc[df_meta_reg.Wald_P_Val.notna()].copy()
-fig_f, ax_f = plt.subplots(figsize=(8,3.4), dpi=300,layout="constrained")
-names={"Is_High_Sens":"High-sensitivity method","Is_Urban_Corridor":"Urban corridor"}
-labels=[]
-for j,row in enumerate(stable.itertuples()):
-    labels.append(f"{row.Element}   {names.get(row.Covariate,row.Covariate)}")
-    ax_f.plot([row.OR_CI_Low,row.OR_CI_High],[j,j],color="#216881",lw=2)
-    ax_f.scatter(row.Odds_Ratio,j,c="#163650",zorder=3)
-    ax_f.text(1.03,j,f"{row.Odds_Ratio:.2f}  [{row.OR_CI_Low:.2f}, {row.OR_CI_High:.2f}]",
-              transform=ax_f.get_yaxis_transform(),ha="left",va="center",fontsize=9)
-ax_f.axvline(1,color="grey",linestyle="--",lw=1)
-ax_f.set_yticks(range(len(labels)),labels)
-ax_f.set_ylim(len(labels)-.5,-.5)
+fig_f, ax_f = plt.subplots(figsize=(9.4, 3.8), dpi=300, layout="constrained")
+names = {
+    "Is_High_Sens": "High-sensitivity vs. Flame-AAS",
+    "Is_Urban_Corridor": "Urban vs. non-urban corridor",
+}
+labels = []
+for j, row in enumerate(stable.itertuples()):
+    labels.append(f"{row.Element}   {names.get(row.Covariate, row.Covariate)}")
+    ax_f.plot([row.OR_CI_Low, row.OR_CI_High], [j, j], color="#0072B2", lw=2.3, solid_capstyle="round")
+    ax_f.scatter(row.Odds_Ratio, j, c="#0f172a", s=42, zorder=3)
+    ax_f.text(1.03, j, f"{int(row.N_Records)} / {int(row.K_Studies)}",
+              transform=ax_f.get_yaxis_transform(), ha="left", va="center", fontsize=8.8)
+    ax_f.text(1.16, j, f"{row.Odds_Ratio:.2f} [{row.OR_CI_Low:.2f}, {row.OR_CI_High:.2f}]",
+              transform=ax_f.get_yaxis_transform(), ha="left", va="center", fontsize=8.8)
+    ax_f.text(1.42, j, f"{row.Wald_P_Val:.3f}",
+              transform=ax_f.get_yaxis_transform(), ha="left", va="center", fontsize=8.8)
+
+# Column headers for right-hand aligned table
+ax_f.text(1.03, -0.62, "n / k", transform=ax_f.get_yaxis_transform(), ha="left", va="bottom", fontsize=8.8, fontweight="bold", color="#334155")
+ax_f.text(1.16, -0.62, "OR [95% CI]", transform=ax_f.get_yaxis_transform(), ha="left", va="bottom", fontsize=8.8, fontweight="bold", color="#334155")
+ax_f.text(1.42, -0.62, "p", transform=ax_f.get_yaxis_transform(), ha="left", va="bottom", fontsize=8.8, fontweight="bold", color="#334155")
+
+ax_f.axvline(1, color="#64748b", linestyle="--", lw=1.1)
+ax_f.set_yticks(range(len(labels)), labels, fontsize=9.4)
+ax_f.set_ylim(len(labels) - 0.5, -0.85)
 ax_f.set_xscale("log")
-ax_f.set_xlabel("Unadjusted odds ratio with nominal 95% interval")
-ax_f.set_title("Drinking-water reference exceedance",loc="left",weight="bold")
-ax_f.spines[["top","right","left"]].set_visible(False)
-fig_f.savefig(f"{OUT_DIR}/fig_meta_regression_forest_plot.png", dpi=300, bbox_inches='tight')
-os.makedirs('manuscripts/systematic_evidence_map', exist_ok=True)
-fig_f.savefig("manuscripts/systematic_evidence_map/fig_meta_regression_forest_plot.png", dpi=300, bbox_inches='tight')
+ax_f.set_xlim(0.08, 70)
+ax_f.set_xlabel("Unadjusted odds ratio (article-clustered nominal 95% CI)", fontsize=9.6)
+ax_f.set_title("WHO (2022) drinking-water reference exceedance (16 sparse contrasts omitted; see table)",
+               loc="left", weight="bold", fontsize=10.2, pad=10)
+ax_f.spines[["top", "right", "left"]].set_visible(False)
+save_pub_fig(
+    fig_f,
+    f"{OUT_DIR}/fig_meta_regression_forest_plot.png",
+    mirror_pngs=["manuscripts/systematic_evidence_map/fig_meta_regression_forest_plot.png"],
+    dpi=300,
+    bbox_inches="tight",
+    also_pdf=True,
+)
 plt.close(fig_f)
-print("Saved fig_meta_regression_forest_plot.png")
+print("Saved fig_meta_regression_forest_plot.png (+ PDF & manuscript mirror)")
 
 print("=" * 75)
 print("SYSTEMATIC REVIEW META-REGRESSION PIPELINE COMPLETED SUCCESSFULLY!")

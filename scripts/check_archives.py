@@ -26,6 +26,8 @@ for path in files:
             for pdf in folder.glob("*.pdf"):
                 assert pdf.name in names
                 doc=PdfReader(pdf)
+                if not pdf.with_suffix(".tex").exists():
+                    continue
                 text=" ".join(p.extract_text() for p in doc.pages)
                 assert "??" not in text
                 log=pdf.with_suffix(".log").read_text(errors="replace")

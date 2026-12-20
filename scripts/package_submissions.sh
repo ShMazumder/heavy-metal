@@ -16,8 +16,11 @@ rm -f \
     main.pdf main.tex supplement.pdf supplement.tex \
     references.bib results_macros.tex \
     elsarticle.cls elsarticle-harv.bst \
-    appraisal.tex coverage.tex sediment.tex campaign_sensitivity.tex reach_check.tex lead_sensitivity.tex fig2_quality_heatmap.png fig3_evidence_map.png \
-    fig_meta_regression_forest_plot.png cover_letter_env_res.md
+    appraisal.tex coverage.tex sediment.tex campaign_sensitivity.tex reach_check.tex lead_sensitivity.tex \
+    fig2_quality_heatmap.png fig2_quality_heatmap.pdf \
+    fig3_evidence_map.png fig3_evidence_map.pdf \
+    fig_meta_regression_forest_plot.png fig_meta_regression_forest_plot.pdf \
+    cover_letter_env_res.md
 )
 echo "Updated systematic_evidence_map_submission.zip"
 
@@ -26,7 +29,7 @@ echo "Updated systematic_evidence_map_submission.zip"
   cd manuscripts/geospatial_data_descriptor
   zip -q -r ../submissions/geospatial_data_descriptor_submission.zip \
     main.pdf main.docx main.tex references.bib \
-    concentrations.tex fig1_spatial_coverage.png cover_letter_data_in_brief.md
+    concentrations.tex fig1_spatial_coverage.png fig1_spatial_coverage.pdf cover_letter_data_in_brief.md
 )
 echo "Updated geospatial_data_descriptor_submission.zip"
 
@@ -36,7 +39,10 @@ echo "Updated geospatial_data_descriptor_submission.zip"
   zip -q -r ../submissions/sediment_spatial_ml_submission.zip \
     main.pdf main.tex references.bib results_macros.tex \
     elsarticle.cls elsarticle-harv.bst \
-    headline.tex nickel.tex validation.tex fig_cv_transferability.png fig_shap_drivers.png fig_aoa_coverage.png \
+    headline.tex nickel.tex validation.tex \
+    fig_cv_transferability.png fig_cv_transferability.pdf \
+    fig_shap_drivers.png fig_shap_drivers.pdf \
+    fig_aoa_coverage.png fig_aoa_coverage.pdf \
     cover_letter_jhm.md
 )
 echo "Updated sediment_spatial_ml_submission.zip"

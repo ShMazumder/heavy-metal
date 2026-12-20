@@ -39,6 +39,13 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from src.common.benchmarks import HAKANSON_TR, SEDIMENT_UCC_BASELINES, WATER_BENCHMARKS
+from src.common.plot_style import (
+    CV_PALETTE_4,
+    FEATURE_LABELS,
+    add_neighbor_labels,
+    add_scalebar_and_north,
+    save_pub_fig,
+)
 from src.features.build_features import (
     INFERENCE_FEATURES,
     OUT_DIR,
@@ -619,35 +626,73 @@ def evaluate_matrix(
 
 
 def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reach_sed: pd.DataFrame | None) -> None:
-    """Create 300 DPI publication diagnostic figures."""
+    """Create 300 DPI publication diagnostic figures (+ vector PDF mirrors)."""
+    os.makedirs(FIG_DIR_P5, exist_ok=True)
     # Fig 1: Interpolative CoordGrouped vs Out-of-Basin LORO & LOSO Transferability
+    regime_order = ["CoordGrouped_5Fold", "SpatialBlock_25km", "LOSO", "LORO"]
+    regime_labels = {
+        "CoordGrouped_5Fold": "Coord-grouped 5-fold",
+        "SpatialBlock_25km": "Spatial block (25 km)",
+        "LOSO": "Leave-one-study-out (LOSO)",
+        "LORO": "Leave-one-river-out (LORO)",
+    }
     sub = bench_df[
-        (bench_df["Model"].isin(["CatBoost", "RandomForest", "ElasticNet", "OrdinaryKriging_UTM45N", "RegressionKriging_CAT"]))
-        & (bench_df["CV_Regime"].isin(["CoordGrouped_5Fold", "SpatialBlock_25km", "LORO", "LOSO"]))
+        (bench_df["Model"] == "CatBoost")
+        & (bench_df["CV_Regime"].isin(regime_order))
     ].copy()
 
     if not sub.empty:
-        fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), dpi=300)
+        fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.9), dpi=300, sharey=True)
+        legend_handles, legend_labels = None, None
         for ax, mat in zip(axes, ["Sediment", "Water"]):
-            dm = sub[(sub["Matrix"] == mat) & (sub["Model"] == "CatBoost")]
+            dm = sub[sub["Matrix"] == mat]
             if dm.empty:
                 ax.axis("off")
                 continue
-            piv = dm.pivot(index="Metal", columns="CV_Regime", values="R2_log").reindex(
-                columns=["CoordGrouped_5Fold", "SpatialBlock_25km", "LOSO", "LORO"]
+            piv = dm.pivot(index="Metal", columns="CV_Regime", values="R2_log").reindex(columns=regime_order)
+            meta = dm.drop_duplicates("Metal").set_index("Metal")[["N_Eval", "Unique_Coords"]]
+            piv.plot(
+                kind="bar",
+                ax=ax,
+                color=CV_PALETTE_4,
+                edgecolor="#1e293b",
+                linewidth=0.75,
+                width=0.74,
+                legend=False,
             )
-            piv_plot = piv.clip(lower=-1.5)
-            piv_plot.plot(kind="bar", ax=ax, color=["#2E7D32", "#1565C0", "#FB8C00", "#C62828"], edgecolor="black", width=0.75)
-            ax.axhline(0.0, color="black", linewidth=1.0, linestyle="--")
-            ax.set_title(f"{mat}: CatBoost Generalization Hierarchy ($R^2_{{\\log10}}$)", fontweight="bold")
-            ax.set_ylabel("Out-of-Fold $R^2$ (log10 scale; clipped at -1.5)")
-            ax.set_ylim(-1.6, 0.85)
-            ax.grid(axis="y", linestyle=":", alpha=0.5)
-            ax.legend(title="Validation Regime", fontsize=8.5)
-        plt.tight_layout()
-        os.makedirs(FIG_DIR_P5, exist_ok=True)
-        fig.savefig(os.path.join(OUT_DIR, "fig_cv_transferability.png"), dpi=300, bbox_inches="tight")
-        fig.savefig(os.path.join(FIG_DIR_P5, "fig_cv_transferability.png"), dpi=300, bbox_inches="tight")
+            ax.axhline(0.0, color="#0f172a", linewidth=1.0, linestyle="--")
+            ax.set_title(f"{mat}: CatBoost Generalization Hierarchy ($R^2_{{\\log_{{10}}}}$)", fontweight="bold", fontsize=11.5)
+            ax.set_ylabel("Out-of-Fold $R^2_{\\log_{10}}$", fontsize=10.5)
+            ax.set_xlabel("Element (rows, unique coordinates)", fontsize=10)
+            tick_lbls = [
+                f"{m}\n(n={int(meta.loc[m, 'N_Eval'])},\n{int(meta.loc[m, 'Unique_Coords'])} pts)"
+                for m in piv.index
+            ]
+            ax.set_xticklabels(tick_lbls, rotation=0, fontsize=8.8)
+            ax.set_ylim(-1.38, 0.90)
+            ax.grid(axis="y", linestyle=":", alpha=0.55)
+            if legend_handles is None:
+                legend_handles, _ = ax.get_legend_handles_labels()
+                legend_labels = [regime_labels[r] for r in regime_order]
+
+        if legend_handles:
+            fig.legend(
+                legend_handles, legend_labels,
+                loc="lower center", bbox_to_anchor=(0.5, -0.02),
+                ncol=4, frameon=True, fontsize=9.2, title="Validation Regime", title_fontsize=9.2,
+            )
+        fig.text(
+            0.5, -0.075,
+            "Water Cu & Ni omitted (below sample/coordinate eligibility threshold). Single-run CatBoost defaults shown; see Table for all 10 models.",
+            ha="center", va="top", fontsize=8.2, style="italic", color="#475569",
+        )
+        plt.tight_layout(rect=[0, 0.06, 1, 1])
+        save_pub_fig(
+            fig,
+            os.path.join(OUT_DIR, "fig_cv_transferability.png"),
+            mirror_pngs=[os.path.join(FIG_DIR_P5, "fig_cv_transferability.png")],
+            dpi=300, bbox_inches="tight", also_pdf=True,
+        )
         plt.close(fig)
 
     # Fig 2: Dual-Panel Mean TreeSHAP Drivers (Sediment vs Surface Water Contrast)
@@ -655,22 +700,37 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
         sed_shap = shap_df[shap_df["Matrix"] == "Sediment"]
         wat_shap = shap_df[shap_df["Matrix"] == "Water"]
         if not sed_shap.empty:
-            fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
-            for ax, sub_s, title, col in [
-                (axes[0], sed_shap, "Bed Sediment Top 10 Drivers (Mean |TreeSHAP|)", "#1565C0"),
-                (axes[1], wat_shap, "Surface Water Contrast Top 10 Drivers (Mean |TreeSHAP|)", "#00838F"),
+            sed_top = sed_shap.groupby("Feature")["Mean_Abs_SHAP_Log10"].mean().sort_values(ascending=True).tail(10)
+            wat_top = wat_shap.groupby("Feature")["Mean_Abs_SHAP_Log10"].mean().sort_values(ascending=True).tail(10) if not wat_shap.empty else pd.Series(dtype=float)
+            max_x = max(float(sed_top.max()), float(wat_top.max()) if not wat_top.empty else 0.0) * 1.12
+            fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.6), dpi=300, sharex=True)
+            for ax, top_f, title, col in [
+                (axes[0], sed_shap.groupby("Feature")["Mean_Abs_SHAP_Log10"].mean().sort_values(ascending=True).tail(10),
+                 "Bed Sediment Top 10 Features\n(Mean across 6 metals; 5/6 LORO R² ≤ 0)", "#0072B2"),
+                (axes[1], wat_top,
+                 "Surface Water Top 10 Features\n(Mean across 4 metals; 4/4 LORO R² ≤ 0)", "#56B4E9"),
             ]:
-                if sub_s.empty:
+                if top_f.empty:
                     ax.axis("off")
                     continue
-                top_f = sub_s.groupby("Feature")["Mean_Abs_SHAP_Log10"].mean().sort_values(ascending=True).tail(10)
-                top_f.plot(kind="barh", ax=ax, color=col, edgecolor="black")
-                ax.set_title(title, fontweight="bold")
-                ax.set_xlabel("Mean |SHAP| impact on log10(concentration)")
-                ax.grid(axis="x", linestyle=":", alpha=0.5)
+                human_f = top_f.rename(index=lambda f: FEATURE_LABELS.get(f, f))
+                human_f.plot(kind="barh", ax=ax, color=col, edgecolor="#1e293b", linewidth=0.75)
+                ax.set_xlim(0, max_x)
+                ax.set_title(title, fontweight="bold", fontsize=10.8)
+                ax.set_xlabel("Mean |TreeSHAP| impact on $\\log_{10}$(concentration)", fontsize=9.8)
+                ax.set_ylabel("")
+                ax.grid(axis="x", linestyle=":", alpha=0.55)
+            fig.suptitle(
+                "Full-Data CatBoost Mean |TreeSHAP| — Descriptive Associations Only (Not Causal; Correlated Geography)",
+                fontweight="bold", fontsize=11.6, y=1.01,
+            )
             plt.tight_layout()
-            fig.savefig(os.path.join(OUT_DIR, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
-            fig.savefig(os.path.join(FIG_DIR_P5, "fig_shap_drivers.png"), dpi=300, bbox_inches="tight")
+            save_pub_fig(
+                fig,
+                os.path.join(OUT_DIR, "fig_shap_drivers.png"),
+                mirror_pngs=[os.path.join(FIG_DIR_P5, "fig_shap_drivers.png")],
+                dpi=300, bbox_inches="tight", also_pdf=True,
+            )
             plt.close(fig)
 
     # Fig 3: Canonical Meyer-Pebesma AOA Applicability Coverage Map across Bangladesh-masked Reaches
@@ -681,9 +741,27 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
 
         bd_path = os.path.join(ROOT_DIR, "data", "raw", "bangladesh_boundary.geojson")
         bd_gdf = None
+        bd_geom = None
         if os.path.exists(bd_path):
             bd_geom = _shape(_json.loads(open(bd_path, encoding="utf-8").read())["geometry"])
             bd_gdf = _gpd.GeoDataFrame(geometry=[bd_geom], crs="EPSG:4326")
+
+        # Load major river lines & unique sediment modeling coordinates (48 coords / 111 rows)
+        major_rivers = None
+        hr_path = os.path.join(ROOT_DIR, "data", "raw", "hydrorivers_bangladesh.gpkg")
+        if os.path.exists(hr_path) and bd_geom is not None:
+            import shapely as _shp
+            hr_raw = _gpd.read_file(hr_path, layer="hydrorivers_bangladesh")
+            hr_maj = hr_raw[(hr_raw["ORD_STRA"] >= 4) & (hr_raw["DIS_AV_CMS"] >= 50)].copy()
+            rpts = hr_maj.geometry.representative_point()
+            major_rivers = hr_maj.loc[_shp.contains_xy(bd_geom, rpts.x.to_numpy(), rpts.y.to_numpy())]
+
+        sed_coords = None
+        sed_tbl_path = os.path.join(OUT_DIR, "sediment_modeling_table.parquet")
+        if os.path.exists(sed_tbl_path):
+            stbl = pd.read_parquet(sed_tbl_path)
+            if {"Lat_WGS84", "Lon_WGS84"}.issubset(stbl.columns):
+                sed_coords = stbl[["Lat_WGS84", "Lon_WGS84"]].dropna().drop_duplicates()
 
         mc_path = os.path.join(OUT_DIR, "sediment_mc_aoa_summary.csv")
         n_pos, n_req = 0, 6
@@ -692,31 +770,54 @@ def generate_summary_figures(bench_df: pd.DataFrame, shap_df: pd.DataFrame, reac
             n_pos = int(mc_r["Positive_LORO_Metals"])
             n_req = int(mc_r["Required_LORO_Metals"])
 
-        fig, ax = plt.subplots(figsize=(7.5, 8.5), dpi=300)
+        fig, ax = plt.subplots(figsize=(8.0, 9.0), dpi=300)
         if bd_gdf is not None:
-            bd_gdf.boundary.plot(ax=ax, color="#37474F", linewidth=0.9, zorder=3)
+            bd_gdf.boundary.plot(ax=ax, color="#334155", linewidth=0.95, zorder=3)
         out_aoa = reach_sed[reach_sed["In_AOA_All"] == 0]
         in_aoa = reach_sed[reach_sed["In_AOA_All"] == 1]
-        pct_in = 100.0 * len(in_aoa) / len(reach_sed)
-        ax.scatter(out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CFD8DC", s=1.4, label=f"Outside AOA ({len(out_aoa):,} reaches, {100.0 - pct_in:.1f}%)")
+        n_tot_r = len(reach_sed)
+        pct_in = 100.0 * len(in_aoa) / n_tot_r
+        ax.scatter(
+            out_aoa["Reach_Lon"], out_aoa["Reach_Lat"], c="#CBD5E1", s=1.5, zorder=1,
+            label=f"Outside 6-metal sediment AOA ({len(out_aoa):,} / {n_tot_r:,}; {100.0 - pct_in:.1f}%)",
+        )
         if "Prob_Very_High_Risk_RI600" in reach_sed.columns and reach_sed.get("Sediment_MC_Risk_Suppressed", pd.Series([0])).iloc[0] == 0:
-            sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches)")
-            plt.colorbar(sc, ax=ax, label="P(Hakanson RI >= 600) via 10k-MC")
-            ax.set_title(f"Bangladesh Bed-Sediment Risk Screening with AOA\n({len(reach_sed):,} HydroRIVERS reaches inside Bangladesh)", fontweight="bold")
+            sc = ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c=in_aoa["Prob_Very_High_Risk_RI600"], cmap="YlOrRd", vmin=0, vmax=1, s=2.2, zorder=2, label=f"Within AOA ({len(in_aoa):,} reaches)")
+            plt.colorbar(sc, ax=ax, label="P(Hakanson RI ≥ 600) via 10k-MC")
+            ax.set_title(f"Bangladesh Bed-Sediment Risk Screening with AOA\n({n_tot_r:,} HydroRIVERS reaches inside Bangladesh)", fontweight="bold")
         else:
-            ax.scatter(in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c="#1565C0", s=2.2, label=f"Within AOA ({len(in_aoa):,} reaches, {pct_in:.1f}%)")
-            ax.set_title(
-                f"Bangladesh HydroRIVERS Area of Applicability (Meyer-Pebesma 2021)\n"
-                f"Composite RI Suppressed ({n_pos}/{n_req} CatBoost Targets > 0 LORO R²; Similarity Only)",
-                fontweight="bold", fontsize=10.5
+            ax.scatter(
+                in_aoa["Reach_Lon"], in_aoa["Reach_Lat"], c="#0072B2", s=2.0, zorder=2,
+                label=f"Within 6-metal sediment AOA ({len(in_aoa):,} / {n_tot_r:,}; {pct_in:.1f}%)",
             )
+            ax.set_title(
+                f"Bangladesh HydroRIVERS Area of Applicability (Meyer–Pebesma 2021)\n"
+                f"Predictor Similarity Only (vertex-mean clip); Composite Håkanson RI Suppressed ({n_pos}/{n_req} Targets > 0 LORO R²)",
+                fontweight="bold", fontsize=9.8,
+            )
+        if major_rivers is not None and not major_rivers.empty:
+            major_rivers.plot(ax=ax, color="#0f172a", linewidth=0.55, alpha=0.55, zorder=3.5, label="Major rivers (Strahler ≥ 4, Q ≥ 50 m³/s)")
+        if sed_coords is not None and not sed_coords.empty:
+            ax.scatter(
+                sed_coords["Lon_WGS84"], sed_coords["Lat_WGS84"],
+                s=34, facecolor="#E69F00", edgecolor="#0f172a", linewidth=0.8, zorder=5,
+                label=f"Sediment training coords (n={len(sed_coords)} unique; Cu=22 to Cd/Pb=48)",
+            )
+        ax.set_xlim(87.85, 92.85)
+        ax.set_ylim(20.55, 26.75)
+        add_neighbor_labels(ax, fontsize=7.5)
+        add_scalebar_and_north(ax, lon0=90.95, lat0=20.95, bar_km=100, north_xy=(92.42, 25.95), fontsize=8.2)
         ax.set_xlabel("Longitude (°E)")
         ax.set_ylabel("Latitude (°N)")
         ax.set_aspect("equal")
-        ax.legend(loc="lower left", fontsize=8.5, markerscale=4)
+        ax.legend(loc="lower left", fontsize=7.7, markerscale=1.4, frameon=True, framealpha=0.95)
         plt.tight_layout()
-        fig.savefig(os.path.join(OUT_DIR, "fig_aoa_coverage.png"), dpi=300, bbox_inches="tight")
-        fig.savefig(os.path.join(FIG_DIR_P5, "fig_aoa_coverage.png"), dpi=300, bbox_inches="tight")
+        save_pub_fig(
+            fig,
+            os.path.join(OUT_DIR, "fig_aoa_coverage.png"),
+            mirror_pngs=[os.path.join(FIG_DIR_P5, "fig_aoa_coverage.png")],
+            dpi=300, bbox_inches="tight", also_pdf=True,
+        )
         plt.close(fig)
 
 
@@ -729,7 +830,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train & benchmark Track A heavy metal prediction models.")
     parser.add_argument("--matrix", choices=["sediment", "water", "both"], default="both")
     parser.add_argument("--tune", action="store_true", help="Enable nested Optuna hyperparameter search")
+    parser.add_argument("--figures-only", action="store_true", help="Regenerate figures from saved CSV/Parquet results without retraining")
     args = parser.parse_args()
+
+    if args.figures_only:
+        bench_df = pd.read_csv(os.path.join(OUT_DIR, "cv_benchmark_all_models.csv"))
+        shap_df = pd.read_csv(os.path.join(OUT_DIR, "treeshap_feature_importance.csv"))
+        reach_sed = pd.read_parquet(os.path.join(OUT_DIR, "national_reaches_sediment_aoa_mc.parquet"))
+        generate_summary_figures(bench_df, shap_df, reach_sed)
+        print("Regenerated sediment_spatial_ml figures (+ PDF mirrors) from saved outputs.")
+        return
 
     print("=" * 78)
     print("BANGLADESH RIVER METAL SPATIAL-TRANSFER VALIDATION & AOA PIPELINE")

@@ -29,6 +29,13 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from src.common.benchmarks import ECR_2023_INLAND_SURFACE_WATER
+from src.common.plot_style import (
+    BENCHMARK_PALETTE_4,
+    SEQ_BLUES_3,
+    add_neighbor_labels,
+    add_scalebar_and_north,
+    save_pub_fig,
+)
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -1067,83 +1074,153 @@ bd97_err_hi = [float(df_exceed[df_exceed['Element']==el]['BD1997_Cluster_CI'].va
 fao_err_lo = [fao_pcts[i] - float(df_exceed[df_exceed['Element']==el]['FAO_Cluster_CI'].values[0].strip('[]%').split('–')[0]) for i, el in enumerate(elements)]
 fao_err_hi = [float(df_exceed[df_exceed['Element']==el]['FAO_Cluster_CI'].values[0].strip('[]%').split('–')[1]) - fao_pcts[i] for i, el in enumerate(elements)]
 
-rects1 = ax.bar(x - 1.5*width, who_pcts, width, yerr=[who_err_lo, who_err_hi], capsize=3, label='WHO Drinking Guideline (2022)', color='#d95f02', edgecolor='black', alpha=0.9)
-rects2 = ax.bar(x - 0.5*width, bd23_pcts, width, yerr=[bd23_err_lo, bd23_err_hi], capsize=3, label='Bangladesh ECR 2023 (Schedule 2)', color='#1b9e77', edgecolor='black', alpha=0.9)
-rects3 = ax.bar(x + 0.5*width, bd97_pcts, width, yerr=[bd97_err_lo, bd97_err_hi], capsize=3, label='Bangladesh ECR 1997 (Schedule 3)', color='#66c2a5', edgecolor='black', alpha=0.9)
-rects4 = ax.bar(x + 1.5*width, fao_pcts, width, yerr=[fao_err_lo, fao_err_hi], capsize=3, label='FAO Irrigation Guideline (1985)', color='#7570b3', edgecolor='black', alpha=0.9)
+rects1 = ax.bar(x - 1.5*width, who_pcts, width, yerr=[who_err_lo, who_err_hi], capsize=3, label='WHO Drinking Guideline (2022)', color=BENCHMARK_PALETTE_4[0], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+rects2 = ax.bar(x - 0.5*width, bd23_pcts, width, yerr=[bd23_err_lo, bd23_err_hi], capsize=3, label='Bangladesh ECR 2023 (Schedule 2)', color=BENCHMARK_PALETTE_4[1], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+rects3 = ax.bar(x + 0.5*width, bd97_pcts, width, yerr=[bd97_err_lo, bd97_err_hi], capsize=3, label='Bangladesh ECR 1997 (Schedule 3)', color=BENCHMARK_PALETTE_4[2], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+rects4 = ax.bar(x + 1.5*width, fao_pcts, width, yerr=[fao_err_lo, fao_err_hi], capsize=3, label='FAO Irrigation Guideline (1985)', color=BENCHMARK_PALETTE_4[3], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+
+# Overlay explicit 0% labels on zero-height bars so none look missing
+for grp in (rects1, rects2, rects3, rects4):
+    for rect in grp:
+        if rect.get_height() == 0:
+            ax.text(rect.get_x() + rect.get_width() / 2.0, 1.5, '0%', ha='center', va='bottom',
+                    fontsize=7.3, fontweight='bold', color='#1e293b')
+
+# Overlay study-weighted random-effects meta-analysis % for WHO 2022 (all 7 metals)
+who_re_vals = [float(df_exceed[df_exceed['Element']==el]['WHO_RE_Meta_Pct'].values[0]) for el in elements]
+ax.scatter(x - 1.5*width, who_re_vals, marker='D', s=44, facecolor='white', edgecolor='#0f172a',
+           linewidth=1.5, zorder=6, label='WHO 2022 study-weighted RE meta-estimate')
+
+# Sample size (n records / k studies) above each element group
+for i_el, el in enumerate(elements):
+    row_ex = df_exceed[df_exceed['Element']==el].iloc[0]
+    n_el, k_el = int(row_ex['N_Records']), int(row_ex['K_Studies'])
+    top_y = max(
+        who_pcts[i_el] + who_err_hi[i_el],
+        bd23_pcts[i_el] + bd23_err_hi[i_el],
+        bd97_pcts[i_el] + bd97_err_hi[i_el],
+        fao_pcts[i_el] + fao_err_hi[i_el],
+    )
+    ax.text(x[i_el], min(top_y + 3.0, 104.5), f"n={n_el} / k={k_el}", ha='center', va='bottom',
+            fontsize=8.0, fontweight='bold', color='#334155')
 
 ax.set_ylabel('Benchmark Exceedance Rate (% of Assayed Records)', fontsize=11, fontweight='bold')
-ax.set_title('Heavy Metal Benchmark Exceedances in Monitored Bangladesh River Corridors\n(Study-Level Cluster Bootstrap 95% Confidence Intervals)', fontsize=12, fontweight='bold', pad=12)
+ax.set_title('Heavy Metal Benchmark Exceedances in Monitored Bangladesh River Corridors\n(Screening Comparisons Only; Study-Level Cluster Bootstrap 95% CIs)', fontsize=12, fontweight='bold', pad=12)
 ax.set_xticks(x)
 ax.set_xticklabels([f"{benchmarks[el]['name']}\n({el})" for el in elements], fontsize=10, fontweight='bold')
-ax.set_ylim(0, 110)
+ax.set_ylim(0, 114)
 ax.grid(axis='y', linestyle='--', alpha=0.5)
 
 # Place legend cleanly below plot
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=True, fontsize=9.5)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=3, frameon=True, fontsize=8.8)
 plt.tight_layout()
 
-fig.savefig('data/results/surface_water_synthesis/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight')
+save_pub_fig(fig, 'data/results/surface_water_synthesis/guidelines_exceedance_rates.png', dpi=300, bbox_inches='tight', also_pdf=True)
 plt.close(fig)
-print("Saved fig1_exceedance.png (legend outside, ylim=110)")
+print("Saved guidelines_exceedance_rates.png (+ PDF)")
 
-# FIGURE 2: Seasonal Dilution / Contrast Boxplots
-fig, axes = plt.subplots(2, 4, figsize=(14, 8), dpi=300)
+# FIGURE 2: Tripartite Seasonal Contrast Boxplots (Winter / Pre-Monsoon / Monsoon)
+# Note: filename retains seasonal_dilution_boxplots.png for downstream stability; Pb & Ni medians are higher in monsoon.
+fig, axes = plt.subplots(2, 4, figsize=(15.2, 8.6), dpi=300)
 axes = axes.flatten()
+rng_jit = np.random.default_rng(42)
+season_colors = ['#0072B2', '#E69F00', '#56B4E9']
 
 for idx, el in enumerate(elements):
     ax = axes[idx]
     col = f"{el}_mg_L"
     d_v = sub_dry[col].dropna().values
+    p_v = sub_pre[col].dropna().values
     w_v = sub_wet[col].dropna().values
-    
-    bplot = ax.boxplot([d_v, w_v], tick_labels=['Winter\n(Dry)', 'Monsoon\n(Wet)'], patch_artist=True, widths=0.5, showfliers=False)
-    bplot['boxes'][0].set_facecolor('#e7298a')
-    bplot['boxes'][1].set_facecolor('#386cb0')
-    for b in bplot['boxes']:
-        b.set_edgecolor('black')
-        b.set_alpha(0.8)
-        
-    ax.set_title(f"{benchmarks[el]['name']} ({el})", fontsize=11, fontweight='bold')
+
+    bplot = ax.boxplot(
+        [d_v, p_v, w_v],
+        tick_labels=[f'Winter\n(n={len(d_v)})', f'Pre-Mon\n(n={len(p_v)})', f'Monsoon\n(n={len(w_v)})'],
+        patch_artist=True,
+        widths=0.52,
+        showfliers=False,
+        medianprops=dict(color='#0f172a', linewidth=1.8),
+    )
+    for box, fcol in zip(bplot['boxes'], season_colors):
+        box.set_facecolor(fcol)
+        box.set_edgecolor('#1e293b')
+        box.set_alpha(0.75)
+
+    # Overlay translucent raw points (outliers visible rather than suppressed)
+    for pos, vals in enumerate([d_v, p_v, w_v], start=1):
+        if len(vals) > 0:
+            xj = rng_jit.normal(pos, 0.06, size=len(vals))
+            ax.scatter(xj, vals, s=13, color='#0f172a', alpha=0.32, edgecolors='none', zorder=3)
+
+    # WHO 2022 reference line if within visible range
+    who_lim = benchmarks[el]['who']
+    data_max = max(float(np.max(v)) if len(v) else 0.0 for v in (d_v, p_v, w_v))
+    if who_lim <= data_max * 1.15:
+        ax.axhline(who_lim, color='#D55E00', linestyle='--', linewidth=1.2, zorder=2)
+    else:
+        ax.text(0.97, 0.94, f"WHO: {who_lim:g} mg/L\n(above axis)", transform=ax.transAxes,
+                ha='right', va='top', fontsize=7.0, color='#D55E00', fontweight='bold')
+
+    holm_row = df_seasonal[df_seasonal['Element']==el]
+    holm_txt = f"Dry vs Wet Holm p={float(holm_row['Holm_P'].values[0]):.2f}" if not holm_row.empty else ""
+    ax.set_title(f"{benchmarks[el]['name']} ({el})\n{holm_txt}", fontsize=10.2, fontweight='bold')
     ax.set_ylabel('Concentration (mg/L)', fontsize=9)
+    ax.tick_params(axis='x', labelsize=8.3)
     ax.grid(axis='y', linestyle=':', alpha=0.6)
-    
+
 axes[7].axis('off')
-handles = [mpatches.Patch(color='#e7298a', label='Winter Dry (Nov–Feb)'), mpatches.Patch(color='#386cb0', label='Monsoon Wet (Jun–Oct)')]
-axes[7].legend(handles=handles, loc='center', frameon=True, fontsize=11, title='Sampling Season')
+handles = [
+    mpatches.Patch(facecolor=season_colors[0], edgecolor='#1e293b', alpha=0.75, label='Winter Dry (Nov–Feb)'),
+    mpatches.Patch(facecolor=season_colors[1], edgecolor='#1e293b', alpha=0.75, label='Pre-Monsoon (Mar–May)'),
+    mpatches.Patch(facecolor=season_colors[2], edgecolor='#1e293b', alpha=0.75, label='Monsoon Wet (Jun–Oct)'),
+    plt.Line2D([0], [0], color='#D55E00', linestyle='--', lw=1.3, label='WHO Drinking Limit (2022)'),
+    plt.Line2D([0], [0], marker='o', color='none', markerfacecolor='#0f172a', alpha=0.45, markersize=5, label='Individual records'),
+]
+axes[7].legend(handles=handles, loc='center', frameon=True, fontsize=9.8, title='Legend', title_fontsize=10.5)
 
 plt.suptitle('Seasonal Contrast Dynamics of Heavy Metals in Bangladesh River Waters', fontsize=13, fontweight='bold', y=0.98)
-plt.tight_layout()
-fig.savefig('data/results/surface_water_synthesis/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight')
+plt.tight_layout(rect=[0, 0, 1, 0.96])
+save_pub_fig(fig, 'data/results/surface_water_synthesis/seasonal_dilution_boxplots.png', dpi=300, bbox_inches='tight', also_pdf=True)
 plt.close(fig)
-print("Saved fig2_dilution.png")
+print("Saved seasonal_dilution_boxplots.png (+ PDF)")
 
-# FIGURE 3: Spatial Coverage GIS Map (Strictly Clipped, No External Segments)
-fig, ax = plt.subplots(figsize=(10, 11), dpi=300)
+# FIGURE 3: Spatial Coverage GIS Map (Strictly Clipped, Colorblind-Safe, GPS vs Proxy)
+fig, ax = plt.subplots(figsize=(10.2, 11.2), dpi=300)
 
-# Draw Bangladesh administrative boundary outline
 for poly in bd_polys:
     bx, by = poly.vertices[:,0], poly.vertices[:,1]
-    ax.plot(bx, by, color='#333333', linewidth=1.2, zorder=2)
-ax.fill(*zip(*bd_polys[0].vertices), facecolor='#fcfcfc', zorder=1)
+    ax.plot(bx, by, color='#334155', linewidth=1.2, zorder=2)
+ax.fill(*zip(*bd_polys[0].vertices), facecolor='#f8fafc', zorder=1)
 
-# Color segments strictly by unrounded Haversine distance
+# Color segments strictly by unrounded Haversine distance (colorblind-safe sequential blues)
 lines_lt10 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 10.0].iterrows()]
 lines_10_25 = [r['Coords_Line'] for _, r in df_bd_major[(df_bd_major['Min_Dist_Hav_Raw_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_Raw_km'] <= 25.0)].iterrows()]
 lines_gt25 = [r['Coords_Line'] for _, r in df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] > 25.0].iterrows()]
 
 cov_10_pct_len = cov_hav_10 / tot_major_len * 100.0
 cov_10_25_pct_len = (cov_hav_25 - cov_hav_10) / tot_major_len * 100.0
-lc_gt25 = LineCollection(lines_gt25, colors='#de2d26', linewidths=1.2, alpha=0.85, zorder=3, label=f'Major Reaches > 25 km from Literature Sites ({unsamp_hav_25_pct_len:.1f}% length)')
-lc_10_25 = LineCollection(lines_10_25, colors='#fd8d3c', linewidths=1.3, alpha=0.9, zorder=4, label=f'Major Reaches 10–25 km from Literature Sites ({cov_10_25_pct_len:.1f}% length)')
-lc_lt10 = LineCollection(lines_lt10, colors='#31a354', linewidths=1.6, alpha=0.95, zorder=5, label=f'Major Reaches <= 10 km from Literature Sites ({cov_10_pct_len:.1f}% length)')
+lc_gt25 = LineCollection(lines_gt25, colors=SEQ_BLUES_3[2], linewidths=1.15, alpha=0.95, zorder=3, label=f'Major Reaches > 25 km ({unsamp_hav_25_pct_len:.1f}% length)')
+lc_10_25 = LineCollection(lines_10_25, colors=SEQ_BLUES_3[1], linewidths=1.45, alpha=0.95, zorder=4, label=f'Major Reaches 10–25 km ({cov_10_25_pct_len:.1f}% length)')
+lc_lt10 = LineCollection(lines_lt10, colors=SEQ_BLUES_3[0], linewidths=1.9, alpha=0.98, zorder=5, label=f'Major Reaches ≤ 10 km ({cov_10_pct_len:.1f}% length)')
 
 ax.add_collection(lc_gt25)
 ax.add_collection(lc_10_25)
 ax.add_collection(lc_lt10)
 
-# Plot sampling stations (24 unique coords)
-ax.scatter(station_coords[:,1], station_coords[:,0], c='#2b83ba', edgecolor='black', s=55, linewidth=1.0, zorder=6, label=f'Published Water Quality Sites (N={n_station_points})')
+# Classify the n_station_points unique water-metal coordinates as GPS vs Proxy
+st_lookup = pd.read_csv('data/processed/stations.csv').dropna(subset=['Lat_WGS84', 'Lon_WGS84']).copy()
+st_lookup['key'] = list(zip(st_lookup['Lat_WGS84'].round(5), st_lookup['Lon_WGS84'].round(5)))
+gps_keys = set(st_lookup.loc[st_lookup['Coord_Precision'] == 'EXACT_POINT_DD', 'key'])
+is_gps_arr = np.array([(round(float(la), 5), round(float(lo), 5)) in gps_keys for la, lo in station_coords])
+gps_pts = station_coords[is_gps_arr]
+prx_pts = station_coords[~is_gps_arr]
+
+if len(prx_pts) > 0:
+    ax.scatter(prx_pts[:,1], prx_pts[:,0], facecolors='white', edgecolor='#D55E00', s=62, linewidth=1.5, zorder=6,
+               label=f'Proxy water-metal coords (n={len(prx_pts)})')
+if len(gps_pts) > 0:
+    ax.scatter(gps_pts[:,1], gps_pts[:,0], facecolors='#D55E00', edgecolor='#0f172a', s=58, linewidth=0.9, zorder=6.5,
+               label=f'Reported GPS water-metal coords (n={len(gps_pts)})')
 
 # Dynamically prioritize top 15 unsampled major reaches (>25 km from any site, spaced >=22 km apart)
 def infer_reach_corridor_label(lat, lon, ord_stra):
@@ -1188,31 +1265,52 @@ for _, cand in cand_pool.iterrows():
 df_priority = pd.DataFrame(selected_priority)
 df_priority.to_csv('data/results/surface_water_synthesis/priority_future_monitoring_stations.csv', index=False)
 
-# Plot dynamically selected candidate monitoring stations
 ax.scatter(df_priority['Recommended_Longitude'], df_priority['Recommended_Latitude'],
-           c='#e41a1c', marker='*', s=140, edgecolor='black', linewidth=1.0, zorder=7,
-           label=f'{len(df_priority)} Prioritized Candidate Surveillance Reaches (Table 5)')
+           c='#E69F00', marker='*', s=175, edgecolor='#0f172a', linewidth=0.95, zorder=7,
+           label=f'{len(df_priority)} Candidate Unsampled Reaches (priority_future_monitoring_stations.csv)')
 
-ax.set_xlim(88.0, 92.7)
-ax.set_ylim(20.5, 26.7)
+# Zoom inset for dense Chattogram/Karnaphuli cluster
+ax_in = ax.inset_axes([0.04, 0.28, 0.25, 0.20])
+for poly in bd_polys:
+    ax_in.plot(poly.vertices[:,0], poly.vertices[:,1], color='#334155', linewidth=0.7, zorder=2)
+ax_in.add_collection(LineCollection(lines_gt25, colors=SEQ_BLUES_3[2], linewidths=1.1, zorder=3))
+ax_in.add_collection(LineCollection(lines_10_25, colors=SEQ_BLUES_3[1], linewidths=1.4, zorder=4))
+ax_in.add_collection(LineCollection(lines_lt10, colors=SEQ_BLUES_3[0], linewidths=1.8, zorder=5))
+if len(prx_pts) > 0:
+    ax_in.scatter(prx_pts[:,1], prx_pts[:,0], facecolors='white', edgecolor='#D55E00', s=36, linewidth=1.3, zorder=6)
+if len(gps_pts) > 0:
+    ax_in.scatter(gps_pts[:,1], gps_pts[:,0], facecolors='#D55E00', edgecolor='#0f172a', s=34, linewidth=0.8, zorder=6.5)
+ax_in.set_xlim(91.74, 92.12)
+ax_in.set_ylim(22.18, 22.58)
+ax_in.set_xticks([])
+ax_in.set_yticks([])
+ax_in.set_title('Karnaphuli cluster', fontsize=8.0, fontweight='bold', pad=2)
+for sp in ax_in.spines.values():
+    sp.set_edgecolor('#475569')
+    sp.set_linewidth(0.9)
+
+ax.set_xlim(87.85, 92.85)
+ax.set_ylim(20.55, 26.75)
 ax.set_aspect('equal')
+add_neighbor_labels(ax, fontsize=8.0)
+add_scalebar_and_north(ax, lon0=88.25, lat0=20.95, bar_km=100, north_xy=(92.42, 25.95), fontsize=8.8)
 ax.set_xlabel('Longitude (°E)', fontsize=10, fontweight='bold')
 ax.set_ylabel('Latitude (°N)', fontsize=10, fontweight='bold')
-ax.set_title(f'River Network Coverage of Compiled Heavy Metal Sampling Sites in Bangladesh\n(HydroSHEDS HydroRIVERS Major Stream Network, N = {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km)', fontsize=11, fontweight='bold', pad=12)
+ax.set_title(f'River Network Coverage of Compiled Heavy Metal Sampling Sites in Bangladesh\n(HydroSHEDS Major Rivers: N = {tot_major_reaches:,} Reaches, {tot_major_len:,.1f} km; Strahler ≥ 4, Q ≥ 50 m³/s)', fontsize=11, fontweight='bold', pad=12)
 
-ax.legend(loc='lower right', frameon=True, fontsize=8.5, framealpha=0.95)
+ax.legend(loc='lower right', frameon=True, fontsize=8.0, framealpha=0.95)
 ax.grid(linestyle=':', alpha=0.4)
 plt.tight_layout()
 
-fig.savefig('data/results/surface_water_synthesis/spatial_coverage_map.png', dpi=300, bbox_inches='tight')
+save_pub_fig(fig, 'data/results/surface_water_synthesis/spatial_coverage_map.png', dpi=300, bbox_inches='tight', also_pdf=True)
 plt.close(fig)
-print("Saved fig3_spatial_coverage_map.png (clean polygon clip with 15 candidate stations)")
+print(f"Saved spatial_coverage_map.png (+ PDF; {n_station_points} coords, {len(gps_pts)} GPS, {len(prx_pts)} proxy)")
 
 # GRAPHICAL ABSTRACT: 4-Panel Synthesis
 print("\n--- Generating Dedicated Graphical Abstract (4 Panels) ---")
-fig_ga, axes_ga = plt.subplots(2, 2, figsize=(13, 10), dpi=300)
+fig_ga, axes_ga = plt.subplots(2, 2, figsize=(13.6, 10.2), dpi=300)
 
-# Panel A: Regulatory Tightening (ECR 1997 vs ECR 2023 vs WHO)
+# Panel A: Regulatory Tightening (ECR 1997 vs ECR 2023 vs WHO — top 5 priority metals)
 ax_a = axes_ga[0, 0]
 ga_elements = ['Pb', 'Cd', 'Ni', 'Cr', 'As']
 ga_x = np.arange(len(ga_elements))
@@ -1221,67 +1319,85 @@ ga_w = 0.25
 p_who = [df_exceed[df_exceed['Element']==el]['WHO_Exceed_Pct'].values[0] for el in ga_elements]
 p_bd23 = [df_exceed[df_exceed['Element']==el]['BD2023_Exceed_Pct'].values[0] for el in ga_elements]
 p_bd97 = [df_exceed[df_exceed['Element']==el]['BD1997_Exceed_Pct'].values[0] for el in ga_elements]
+ga_ns = [int(df_exceed[df_exceed['Element']==el]['N_Records'].values[0]) for el in ga_elements]
 
-ax_a.bar(ga_x - ga_w, p_who, ga_w, label='WHO Drinking (2022)', color='#d95f02', edgecolor='black', alpha=0.9)
-ax_a.bar(ga_x, p_bd23, ga_w, label='Bangladesh ECR 2023 (Sched 2)', color='#1b9e77', edgecolor='black', alpha=0.9)
-ax_a.bar(ga_x + ga_w, p_bd97, ga_w, label='Bangladesh ECR 1997 (Sched 3)', color='#66c2a5', edgecolor='black', alpha=0.9)
+ax_a.bar(ga_x - ga_w, p_who, ga_w, label='WHO Drinking (2022)', color=BENCHMARK_PALETTE_4[0], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+ax_a.bar(ga_x, p_bd23, ga_w, label='Bangladesh ECR 2023 (Sched 2)', color=BENCHMARK_PALETTE_4[1], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
+ax_a.bar(ga_x + ga_w, p_bd97, ga_w, label='Bangladesh ECR 1997 (Sched 3)', color=BENCHMARK_PALETTE_4[2], edgecolor='#1e293b', linewidth=0.75, alpha=0.92)
 
 ax_a.set_xticks(ga_x)
-ax_a.set_xticklabels(ga_elements, fontsize=11, fontweight='bold')
+ax_a.set_xticklabels([f"{el}\n(n={n})" for el, n in zip(ga_elements, ga_ns)], fontsize=9.8, fontweight='bold')
 ax_a.set_ylabel('Exceedance Rate (% of Assayed Records)', fontsize=10, fontweight='bold')
 pb_who_val = float(df_exceed[df_exceed['Element']=='Pb']['WHO_Exceed_Pct'].values[0])
-ax_a.set_title(f'(A) Health Benchmark Exceedances in Monitored Corridors\n(Lead Benchmark Exceedance Matches WHO Guideline at {pb_who_val:.1f}%)', fontsize=11, fontweight='bold')
-ax_a.set_ylim(0, 105)
+ax_a.set_title(f'(A) Health Benchmark Exceedances (Core 5 Priority Metals)\n(Pb = {pb_who_val:.1f}% WHO; Cu, Zn, FAO 1985 omitted — see full chart)', fontsize=10.5, fontweight='bold')
+ax_a.set_ylim(0, 108)
 ax_a.grid(axis='y', linestyle='--', alpha=0.5)
-ax_a.legend(fontsize=8.5, frameon=True, loc='upper right')
+ax_a.legend(fontsize=8.2, frameon=True, loc='upper right')
 
-# Panel B: HPI Weighting Artifact (1/Si^2 quadratic scaling)
+# Panel B: Paired Horizontal Bar Chart — Theoretical Weight (1/Si) vs Realized Median Share in HPI
 ax_b = axes_ga[0, 1]
-metals_core = ['Cd', 'Pb', 'As', 'Cr']
-shares = [round(w_c4_pct[m], 1) for m in metals_core]
-colors_pie = ['#e41a1c', '#377eb8', '#ff7f00', '#4daf4a']
-ax_b.pie(shares, labels=[f"{m}\n({s:.1f}%)" for m, s in zip(metals_core, shares)],
-         colors=colors_pie, autopct='%1.1f%%', startangle=140,
-         textprops={'fontsize': 10, 'fontweight': 'bold'},
-         wedgeprops={'edgecolor': 'black', 'linewidth': 1})
-ax_b.set_title(f'(B) Linear Weights vs Realized Contributions in HPI\n(Core-4 Weights: Cd+Pb = {cd_pb_weight_share:.1f}%; Median Score Share: {cd_pb_realized_share_pct:.1f}%)', fontsize=11, fontweight='bold')
+metals_core = ['Cr', 'As', 'Pb', 'Cd']  # ascending bottom-to-top so Cd sits on top
+theo_shares = [round(w_c4_pct[m], 1) for m in metals_core]
+real_shares = [round(float(contrib_pct[m].median()), 1) for m in metals_core]
+yb = np.arange(len(metals_core))
+hb = 0.36
+b1 = ax_b.barh(yb + hb/2, theo_shares, hb, label='Theoretical weight (1/Sᵢ)', color='#0072B2', edgecolor='#1e293b', linewidth=0.75)
+b2 = ax_b.barh(yb - hb/2, real_shares, hb, label='Realized median score share', color='#E69F00', edgecolor='#1e293b', linewidth=0.75)
+for bar in b1:
+    ax_b.text(bar.get_width() + 1.0, bar.get_y() + bar.get_height()/2, f"{bar.get_width():.1f}%", va='center', fontsize=8.7, fontweight='bold', color='#0f172a')
+for bar in b2:
+    ax_b.text(bar.get_width() + 1.0, bar.get_y() + bar.get_height()/2, f"{bar.get_width():.1f}%", va='center', fontsize=8.7, fontweight='bold', color='#0f172a')
+ax_b.set_yticks(yb)
+ax_b.set_yticklabels(metals_core, fontsize=10.8, fontweight='bold')
+ax_b.set_xlim(0, 74)
+ax_b.set_xlabel('Share of Core-4 HPI (%)  (N = 93 complete cases)', fontsize=10, fontweight='bold')
+ax_b.set_title(f'(B) Linear Weights vs. Realized HPI Contributions\n(Cd+Pb: {cd_pb_weight_share:.1f}% weight vs. {cd_pb_realized_share_pct:.1f}% combined median share)', fontsize=10.5, fontweight='bold')
+ax_b.grid(axis='x', linestyle='--', alpha=0.5)
+ax_b.legend(fontsize=8.5, frameon=True, loc='lower right')
 
-# Panel C: Tripartite Seasonal Dynamics (Arsenic Peak)
+# Panel C: Tripartite Seasonal Dynamics (Arsenic Peak) with IQR bars & visible ECR 2023 line
 ax_c = axes_ga[1, 0]
-as_wet_n = int(df_seasonal[df_seasonal['Element']=='As']['N_Wet'].values[0])
-as_dry_n = int(df_seasonal[df_seasonal['Element']=='As']['N_Dry'].values[0])
-as_seasons = [f'Monsoon Wet\n(Jun–Oct, N={as_wet_n})', f'Winter Dry\n(Nov–Feb, N={as_dry_n})', f'Pre-Monsoon Peak\n(Mar–May, N={as_pre_n})']
-as_medians = [float(df_seasonal[df_seasonal['Element']=='As']['Wet_Median'].values[0]),
-              float(df_seasonal[df_seasonal['Element']=='As']['Dry_Median'].values[0]),
-              as_pre_med]
-bars_c = ax_c.bar(as_seasons, as_medians, color=['#386cb0', '#e7298a', '#fdb462'], edgecolor='black', width=0.55, alpha=0.9)
-ax_c.axhline(0.010, color='red', linestyle='--', linewidth=1.5, label='WHO Drinking Limit (0.010 mg/L)')
-ax_c.axhline(0.050, color='darkgreen', linestyle=':', linewidth=1.5, label='ECR 2023 Limit (0.050 mg/L)')
-ax_c.set_ylabel('Median Arsenic Concentration (mg/L)', fontsize=10, fontweight='bold')
-ax_c.set_title('(C) Tripartite Seasonal Arsenic Dynamics\n(Pre-Monsoon March–May Annual Concentration Peak)', fontsize=11, fontweight='bold')
-ax_c.set_ylim(0, 0.038)
-ax_c.grid(axis='y', linestyle='--', alpha=0.5)
-ax_c.legend(fontsize=8.5, frameon=True, loc='upper left')
+as_wet_vals = sub_wet['As_mg_L'].dropna().values
+as_dry_vals = sub_dry['As_mg_L'].dropna().values
+as_seasons = [f'Monsoon Wet\n(Jun–Oct, n={len(as_wet_vals)})', f'Winter Dry\n(Nov–Feb, n={len(as_dry_vals)})', f'Pre-Monsoon Peak\n(Mar–May, n={len(as_pre_vals)})']
+as_arrays = [as_wet_vals, as_dry_vals, as_pre_vals]
+as_medians = [float(np.median(v)) for v in as_arrays]
+as_q25 = [float(np.percentile(v, 25)) for v in as_arrays]
+as_q75 = [float(np.percentile(v, 75)) for v in as_arrays]
+as_err_lo = [m - q for m, q in zip(as_medians, as_q25)]
+as_err_hi = [q - m for m, q in zip(as_medians, as_q75)]
 
-# Panel D: Spatial Coverage & Monitoring Blind Spots
+ax_c.bar(as_seasons, as_medians, yerr=[as_err_lo, as_err_hi], capsize=4,
+         color=['#56B4E9', '#0072B2', '#E69F00'], edgecolor='#1e293b', linewidth=0.75, width=0.55, alpha=0.92,
+         error_kw=dict(ecolor='#0f172a', lw=1.3))
+ax_c.axhline(0.010, color='#D55E00', linestyle='--', linewidth=1.6, label='WHO Drinking Limit (0.010 mg/L)')
+ax_c.axhline(0.050, color='#0f172a', linestyle=':', linewidth=1.7, label='ECR 2023 Limit (0.050 mg/L)')
+ax_c.set_ylabel('Median Arsenic Concentration ± IQR (mg/L)', fontsize=10, fontweight='bold')
+ax_c.set_title('(C) Tripartite Seasonal Arsenic Dynamics\n(Pre-Monsoon March–May Median Peak; Holm p = 1.00 dry vs. wet)', fontsize=10.5, fontweight='bold')
+ax_c.set_ylim(0, max(0.058, max(as_q75) * 1.12))
+ax_c.grid(axis='y', linestyle='--', alpha=0.5)
+ax_c.legend(fontsize=8.3, frameon=True, loc='upper left')
+
+# Panel D: Spatial Coverage & Monitoring Blind Spots (UNROUNDED Haversine raw distance!)
 ax_d = axes_ga[1, 1]
-cov_labels = [f'Unmonitored\n>25 km\n({unsamp_hav_25_pct_len:.1f}%)', f'Buffer\n10–25 km\n({cov_10_25_pct_len:.1f}%)', f'Monitored\n<=10 km\n({cov_10_pct_len:.1f}%)']
-cov_lens = [unsamp_hav_25_len, 
-            df_bd_major[(df_bd_major['Min_Dist_Hav_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_km'] <= 25.0)]['LENGTH_KM'].sum(),
-            df_bd_major[df_bd_major['Min_Dist_Hav_km'] <= 10.0]['LENGTH_KM'].sum()]
-bars_d = ax_d.bar(cov_labels, cov_lens, color=['#de2d26', '#fd8d3c', '#31a354'], edgecolor='black', width=0.55, alpha=0.9)
+len_gt25_raw = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] > 25.0]['LENGTH_KM'].sum())
+len_10_25_raw = float(df_bd_major[(df_bd_major['Min_Dist_Hav_Raw_km'] > 10.0) & (df_bd_major['Min_Dist_Hav_Raw_km'] <= 25.0)]['LENGTH_KM'].sum())
+len_le10_raw = float(df_bd_major[df_bd_major['Min_Dist_Hav_Raw_km'] <= 10.0]['LENGTH_KM'].sum())
+cov_labels = [f'Unmonitored\n>25 km\n({unsamp_hav_25_pct_len:.1f}%)', f'Buffer\n10–25 km\n({cov_10_25_pct_len:.1f}%)', f'Monitored\n≤10 km\n({cov_10_pct_len:.1f}%)']
+cov_lens = [len_gt25_raw, len_10_25_raw, len_le10_raw]
+bars_d = ax_d.bar(cov_labels, cov_lens, color=[SEQ_BLUES_3[2], SEQ_BLUES_3[1], SEQ_BLUES_3[0]], edgecolor='#1e293b', linewidth=0.75, width=0.55, alpha=0.95)
 for bar in bars_d:
     yval = bar.get_height()
-    ax_d.text(bar.get_x() + bar.get_width()/2.0, yval + 60, f"{yval:.0f} km", ha='center', va='bottom', fontsize=9.5, fontweight='bold')
+    ax_d.text(bar.get_x() + bar.get_width()/2.0, yval + 60, f"{yval:,.1f} km", ha='center', va='bottom', fontsize=9.2, fontweight='bold')
 ax_d.set_ylabel('Major River Reach Length (km)', fontsize=10, fontweight='bold')
-ax_d.set_title(f'(D) Compiled River Network Surveillance Deficit\n({unsamp_hav_25_pct_len:.1f}% Major Network Uncovered; 15 Candidate Sectors Plotted)', fontsize=11, fontweight='bold')
-ax_d.set_ylim(0, 4300)
+ax_d.set_title(f'(D) Compiled River Network Surveillance Deficit\n({unsamp_hav_25_pct_len:.1f}% Uncovered at 25 km; Total = {sum(cov_lens):,.1f} km)', fontsize=10.5, fontweight='bold')
+ax_d.set_ylim(0, 4400)
 ax_d.grid(axis='y', linestyle='--', alpha=0.5)
 
 plt.tight_layout()
-fig_ga.savefig('data/results/surface_water_synthesis/graphical_abstract.png', dpi=300, bbox_inches='tight')
+save_pub_fig(fig_ga, 'data/results/surface_water_synthesis/graphical_abstract.png', dpi=300, bbox_inches='tight', also_pdf=True)
 plt.close(fig_ga)
-print("Saved graphical_abstract.png (4 panels)")
+print(f"Saved graphical_abstract.png (+ PDF; Panel D sum={sum(cov_lens):.1f} km vs total={tot_major_len:.1f} km)")
 
 # -----------------------------------------------------------------------------
 # 8. EXPORT RESULTS JSON & MACROS (PHASE 2)
